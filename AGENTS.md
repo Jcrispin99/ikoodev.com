@@ -1,28 +1,51 @@
 # ikoodev web
 
-This is the presentation site for ikoodev ("Código • Tutoriales • Tecnología"), a frontend-only project.
+This is ikoodev's presentation platform ("Código • Tutoriales • Tecnología"), a frontend-only project. It presents the company, shows the systems ikoodev has built, takes meeting requests and publishes its policies.
 
-Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, Vitest and Testing Library.
+Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motion, Vitest and Testing Library, Stryker.
 
 ## Commands
 
 | | |
 |---|---|
-| `npm run dev` | Dev server |
-| `npm test` | All tests (site behaviour, plus the skills and video tooling) |
+| `npm run dev` | Dev server. Draft projects are visible here. |
+| `npm test` | All tests |
 | `npm run typecheck` | `tsc -b`. It also type-checks the `.mjs` scripts through JSDoc. |
-| `npm run test:mutation` | Stryker on the tooling logic. Keep it at 100%. |
-| `npm run build` | Production build into `dist/` |
-| `npm run video:build` | Rebuilds `public/media/ikoodev-intro.mp4`, its poster, and `public/og-image.jpg` from `video/`. Needs ffmpeg. |
+| `npm run test:mutation` | Stryker on `scripts/` and `src/lib`. Keep it at 100%; mark only true equivalents with `Stryker disable` and a reason. |
+| `npm run build` | Production build into `dist/`. Drafts are excluded. |
+| `npm run video:build` | Rebuilds the intro film, its poster and `public/og-image.jpg` from `video/`. Needs ffmpeg. |
 | `npm run skills:sync` | Reinstalls the UI skills from `skills.manifest.json` |
+
+## Pages
+
+| Route | File |
+|---|---|
+| `/` | `pages/HomePage.tsx`: particle hero and pillars, projects bento, marquee, process, booking teaser, FAQ |
+| `/proyectos/:slug` | `pages/ProjectPage.tsx` |
+| `/agendar` (`?tipo=proyecto\|consultoria\|mentoria`) | `pages/BookingPage.tsx` |
+| `/legal/privacidad`, `/legal/terminos`, `/legal/cookies` | `pages/LegalPage.tsx` |
+| anything else | `pages/NotFoundPage.tsx` |
+
+**Deploy:** it is a single-page app, so the host must serve `index.html` for every path. `public/_redirects` (Netlify) and `vercel.json` (Vercel) already do that.
 
 ## Where things live
 
-- `src/content/site.ts` holds **all copy**. Change words there, not in components. Lines marked `VERIFY` are defaults written without the real ikoodev data. Confirm them before publishing.
-- `src/styles/index.css` holds the brand tokens (`@theme`), the hero intro keyframes, and `.wrap`.
-- `src/components/ui.ts` holds the shared button and heading class recipes. Reuse them instead of re-typing classes.
-- `DESIGN.md` explains the design system and its deliberate exceptions. **Read it before any UI change.**
-- `scripts/` holds the build tools. Their pure logic (`skills-plan`, `video-timeline`, `video-camera`) has tests in `tests/`.
+| What | Where |
+|---|---|
+| Copy (home, header, footer, FAQ) | `src/content/site.ts` |
+| Projects | `src/content/projects.ts`. Instructions are at the top of the file. Images go in `public/proyectos/<slug>/`. Set `status: 'published'` to show a project on the live site. |
+| Meeting types, days, hours, time zone | `src/content/booking.ts` |
+| Policies | `src/content/legal.ts`. Fill `entity`: anything left `null` shows as a highlighted `[completar: …]`. |
+| Pure logic (tested) | `src/lib/` (particles, booking, projects, bento) |
+| Brand tokens, motion CSS | `src/styles/index.css` |
+| Shared button recipes | `src/components/ui.ts` |
+| Design system and interaction inventory | `DESIGN.md`. **Read it before any UI change.** |
+
+Lines marked `VERIFY` are defaults written without real ikoodev data. Confirm them before publishing.
+
+## How meeting requests work
+
+The form validates in `lib/booking.ts`, then opens the visitor's mail app with the request already written, addressed to `site.contactEmail`. Nothing is stored. To book directly into a calendar instead (Cal.com, Calendly), replace `mailer.open` in `BookingPage` and update the privacy and cookie policies.
 
 ## UI skills (from ui-skills.com)
 
@@ -31,15 +54,15 @@ The same skills are installed for both agents:
 - Codex reads them from `.agents/skills/`.
 - Claude Code reads them from `.claude/skills/`.
 
-Pick the smallest set that fits the task, three at most (rule from `ui-skills-root`):
+Pick the smallest set that fits the task, three at most:
 
 | Task | Skills |
 |---|---|
 | A new section or a visual redesign | `frontend-design`, `landing-page` |
 | Polish or cleanup pass | `baseline-ui` |
 | Any animation or interaction | `emil-design-eng`, `fixing-motion-performance` |
-| Interactive controls, forms, contrast | `fixing-accessibility` |
-| Title, meta, Open Graph, structured data | `fixing-metadata` |
+| Forms, controls, contrast | `fixing-accessibility` |
+| Title, meta, Open Graph | `fixing-metadata` |
 | React component or performance work | `react-best-practices` |
 | Unsure which one applies | `ui-skills-root` |
 
@@ -49,7 +72,8 @@ To add a skill, add it to `skills.manifest.json` (its repo and path come from ht
 
 ## Working rules
 
-- Write the failing test first. Tests check what a visitor sees, such as roles, names and links, not implementation details.
-- Keep one idea in one place: copy in `site.ts`, tokens in `index.css`, recipes in `ui.ts`.
-- Before calling UI work done, look at a screenshot at 390px and 1440px, and check `prefers-reduced-motion`.
+- Write the failing test first. Tests check what a visitor sees (roles, names, links), not implementation details.
+- Put logic in `src/lib` as pure functions with tests; components only render.
+- Every hover effect also works on keyboard focus and never hides content on touch screens (`can-hover:`).
+- Before calling UI work done, walk the page in a real browser at 390px and 1440px, hovering and scrolling through every scene, and check `prefers-reduced-motion`.
 - Do not invent stats, clients, testimonials or contact data.

@@ -2,72 +2,88 @@
 
 Values live in `src/styles/index.css` (`@theme`). This file explains the reasons behind them. If the two disagree, the CSS is right and this file needs updating.
 
-## Idea
+## Direction
 
-The logo is an **i between code brackets**. The site reads it as "your idea, inside the code". The intro storyboard (`video/`) goes from night to a flash to white, and the page follows the same arc: a dark hero, light content, a dark close.
+The v2 brief combines two references:
 
-Spend the boldness in one place: the glowing symbol in the hero and its single intro sequence. Keep everything else quiet.
+- **Sorvine** (horizonx.so) gives the structure and the atmosphere. Everything sits on a near-black canvas made of glowing particles that form shapes, react to the pointer and morph across scroll scenes. Headlines come in two weights, the navigation is a pill, and a stepper tracks progress.
+- **Vallora Estate** gives the interaction layer. Lines rise into view, cards react on hover, a cursor label follows the pointer, a marquee rolls the tagline, a deck of cards fans open, and the footer ends on a giant wordmark.
+
+Applied to ikoodev, the logo is an **i between code brackets**, read as "your idea, inside the code". The particles gather into that symbol, then become `</>` (Código), a screen with a play button (Tutoriales) and a turning sphere (Tecnología).
 
 ## Colour
 
 | Token | Hex | Use |
 |---|---|---|
-| `noche` | `#08202F` | Dark surfaces (hero, film, contact, footer). A brand-tinted blue, never neutral black. |
-| `noche-2` | `#0C2A3D` | Raised surface on `noche` |
-| `tinta` | `#112E43` | Brand navy: text on light, the stem of the i |
-| `teal` | `#20A3AB` | Brand teal: graphics on any surface; **text only on `noche`** |
-| `teal-texto` | `#127880` | Teal for text on light surfaces |
-| `brillo` | `#6FE3E8` | Storyboard glow; on `noche` only, sparingly |
-| `niebla` | `#EEF4F5` | Light surfaces (a cool white, never cream) |
-| `bruma` | `#9DB4C0` | Secondary text on `noche` |
-| `pizarra` | `#4A6577` | Secondary text on light surfaces |
+| `abismo` | `#041119` | Deepest surface: the particle hero, header glass, footer |
+| `noche` | `#08202F` | Dark sections (projects, booking teaser) |
+| `noche-2` | `#0C2A3D` | Raised surface on dark |
+| `tinta` | `#112E43` | Brand navy: text on light |
+| `teal` | `#20A3AB` | Brand teal: graphics; **text only on dark** |
+| `teal-texto` | `#127880` | Teal for text on light |
+| `brillo` | `#6FE3E8` | Glow; dark surfaces only |
+| `niebla` | `#EEF4F5` | Light sections (a cool white, never cream) |
+| `bruma` | `#9DB4C0` | Secondary text on dark |
+| `pizarra` | `#4A6577` | Secondary text on light |
+| `error` | `#B3261E` | Form errors on light |
 
 Text pairs, measured (WCAG AA needs 4.5:1):
 
 | Pair | Ratio |
 |---|---|
+| niebla on abismo | 17.2 |
+| bruma on abismo | 8.8 |
+| teal on abismo, and abismo on teal (buttons) | 6.3 |
 | tinta on niebla | 12.6 |
-| niebla on noche | 15.0 |
-| bruma on noche | 7.7 |
 | pizarra on niebla | 5.5 |
-| teal on noche, and noche on teal (buttons) | 5.5 |
-| teal-texto on niebla / on white | 4.7 / 5.2 |
+| error on niebla | 5.9 |
+| teal-texto on niebla | 4.7 |
 | **teal on niebla** | **2.7. Do not use for text.** |
 
 ## Type
 
 - **Bricolage Grotesque Variable** is used for everything. Its optical-size axis tightens it at display sizes, so letter-spacing is never changed.
-- **JetBrains Mono** is used only for real code. It is never used for labels.
-- Headings use `text-balance`; paragraphs use `text-pretty`. Body lines stay under about 45ch.
+- Headlines use two weights: a light line, then a bold one (`Headline = { light, bold }` in `site.ts`).
+- Headings use `text-balance`; paragraphs use `text-pretty`.
 
-## Layout
+## Interaction inventory
 
-- The `.wrap` container is 76rem wide with 1.5rem to 2.5rem padding, on a 12-column grid from `md` up. Everything is left-aligned.
-- Services are three rows, each led by one tagline word set huge (Código, Tutoriales, Tecnología). They are not cards.
-- Only the process has numbers, because it is a real sequence. The logo's `>` chevron is the list marker and the step connector.
+| Where | What happens | Implementation |
+|---|---|---|
+| Hero and pillars | Particles form `<i>`, `</>`, ▶, then a sphere; the pointer pushes them away | `components/particles` (canvas) on top of `lib/particles` (pure, tested). An IntersectionObserver picks the scene; no scroll events. |
+| Headlines | The light and bold lines rise out of a mask | `RevealHeadline`: the heading drives its lines through variants, because a masked line never intersects by itself |
+| Primary CTAs | Lean towards the pointer (magnetic), press scale | `MagneticLink` (mouse only) |
+| Header and legal switch | A highlight slides to the hovered link | motion `layoutId` |
+| Projects bento | Cover zooms, the summary rises, the arrow turns teal, and a "Ver proyecto" label follows the cursor | `ProjectsBento`; on touch screens the summary is always visible (`can-hover:`) |
+| Marquee | Tagline rolls; slows on hover; paused off-screen | `.marquee` with `data-running` |
+| Process | A white tint rises in each card; the number turns teal | `.step-card` (`clip-path` on a small card) |
+| Booking teaser | A fanned deck opens on hover; the hovered card lifts | `BookingTeaser` (springs); a stacked list below `lg` |
+| Booking form | Cards lift on hover, check on select, live summary flips values | Native radios and checkbox |
+| FAQ | The question nudges right, plus turns to ×, the answer opens smoothly | Native `<details>` with `::details-content` |
+| Footer | Links underline from the left; giant cropped wordmark | `.link-draw` |
+| 404 | The `<i>` particles react to the pointer | `ParticleStage` |
 
-## Motion
+## Motion rules
 
-- **One orchestrated moment:** the hero intro. The stem rises, the brackets open, the dot drops, and a line of light crosses behind the symbol. It is CSS only and plays once.
-- Curves: `--ease-out-strong` and `--ease-drop` for the intro, `linear` for the light line (constant motion), and 150ms for hover and press feedback.
-- With `prefers-reduced-motion`, everything fades in and the line is removed.
-- The stem uses `clip-path` (a paint animation). It is allowed because the element is small (65×265 units) and the animation runs once.
+- **Animate:** only `transform` and `opacity`. The exceptions are small `clip-path` reveals on cards and canvas drawing.
+- **Easing:** the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for entrances and hovers; springs for anything that follows the pointer.
+- **Off-screen:** the particle loop stops when the canvas leaves the screen or the tab is hidden; the marquee pauses.
+- **Reduced motion:** particles are drawn already formed with no loop, headlines fade instead of rising, and the marquee, magnetic pull and cursor label are off.
+- **Touch:** hover-only content uses the `can-hover:` variant, so nothing is hidden on touch screens.
+- **Keyboard focus:** every hover effect also runs on `:focus-visible`.
 
 ## Deliberate exceptions to baseline-ui
 
 These are deliberate. Do not "fix" them.
 
-- Custom easing curves, from emil-design-eng, only for the hero intro.
-- A single gradient on the intro light line. It is the light falloff from the storyboard.
-- Glow only on the brand symbol in the dark hero. It is decoration, never an affordance.
-- Brand tokens and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
-- `cn` (clsx + tailwind-merge) is not installed yet. Add it the first time two class lists can conflict.
+- **Rich motion:** the client explicitly asked for it ("no hay nada al pasar cursor"). That overrides "never add animation unless requested".
+- **Custom easing curves**, from emil-design-eng.
+- **Gradients only where they model light or depth:** the particle glow, card shades and the hero vignette. Never as decoration.
+- **Brand tokens** and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
 
 ## Don'ts
 
 - Cream backgrounds, terracotta, purple or multicolour gradients.
-- ALL-CAPS eyebrow labels above headings, or mono micro-labels.
-- Identical rounded cards with the same grey shadow.
-- `→` appended to links and buttons.
-- Fade-and-slide-up on every section.
+- ALL-CAPS eyebrow labels above headings.
+- Numbers on content that is not a sequence. The process is a sequence, so it is numbered.
 - Stats, clients or testimonials that ikoodev hasn't confirmed.
