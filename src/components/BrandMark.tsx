@@ -12,7 +12,7 @@ type Props = {
 export function BrandMark({ variant, className }: Props) {
   const glow = variant === 'glow'
   return (
-    <svg viewBox="30 36 438 366" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="30 36 438 366" className={`overflow-visible ${className ?? ''}`} aria-hidden="true" focusable="false">
       <g
         fill="var(--color-teal)"
         style={glow ? { filter: 'drop-shadow(0 0 14px rgb(111 227 232 / 0.55))' } : undefined}

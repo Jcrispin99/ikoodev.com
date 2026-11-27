@@ -10,12 +10,6 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="intro relative isolate overflow-hidden bg-noche text-niebla"
     >
-      {/* Storyboard frame 1: a single line of light crossing the night. */}
-      <div
-        aria-hidden="true"
-        className="light-streak pointer-events-none absolute left-0 top-[58%] -z-10 h-[2px] w-[70vw] bg-[linear-gradient(90deg,transparent,var(--color-brillo)_60%,transparent)] shadow-[0_0_24px_6px_rgb(111_227_232/0.35)]"
-      />
-
       <div className="wrap grid min-h-[94dvh] items-center gap-8 pb-20 pt-28 md:grid-cols-12 md:gap-6 md:pt-32">
         <div className="intro-copy md:col-span-7">
           <h1
@@ -43,6 +37,12 @@ export function Hero() {
             aria-hidden="true"
             className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal/15"
           />
+          {/* Storyboard frames 1–2: a line of light crosses behind the symbol, never the copy. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -inset-x-[12%] -z-10 overflow-hidden">
+            <div className="absolute inset-x-0 top-[58%] -rotate-[14deg]">
+              <div className="light-streak h-[2px] w-full bg-[linear-gradient(90deg,transparent,var(--color-brillo)_55%,transparent)] shadow-[0_0_24px_6px_rgb(111_227_232/0.35)]" />
+            </div>
+          </div>
           <BrandMark variant="glow" className="w-44 sm:w-56 md:w-full md:max-w-[30rem]" />
         </div>
       </div>

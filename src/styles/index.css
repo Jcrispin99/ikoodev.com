@@ -62,17 +62,19 @@
 @keyframes bracket-open-right {
   from { opacity: 0; transform: translateX(-70px); }
 }
+/* Negative insets keep the stem's glow outside the clip once it has risen. */
 @keyframes stem-rise {
-  from { clip-path: inset(100% 0 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  from { clip-path: inset(100% -40px -40px -40px); }
+  to { clip-path: inset(-40px); }
 }
 @keyframes dot-drop {
   from { opacity: 0; transform: translateY(-90px); }
 }
 @keyframes light-cross {
-  from { transform: translateX(-60%) rotate(-14deg); opacity: 0; }
+  from { transform: translateX(-100%); opacity: 0; }
   15% { opacity: 1; }
-  to { transform: translateX(160%) rotate(-14deg); opacity: 0; }
+  85% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -91,7 +93,7 @@
   animation: dot-drop 600ms var(--ease-drop) 700ms both;
 }
 .intro .light-streak {
-  animation: light-cross 1300ms var(--ease-out-strong) 1000ms both;
+  animation: light-cross 1700ms linear 900ms both;
 }
 .intro .intro-copy {
   animation: fade-in 700ms ease-out 150ms both;

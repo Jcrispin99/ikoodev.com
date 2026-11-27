@@ -37,7 +37,7 @@ function CodeSample({ className }: { className: string }) {
   const str = 'text-teal'
   const muted = 'text-bruma'
   return (
-    <figure className={`${className} overflow-hidden rounded-2xl bg-noche text-[0.95rem] ring-1 ring-tinta/10`}>
+    <figure className={`${className} overflow-hidden rounded-2xl bg-noche text-[0.8rem] ring-1 sm:text-[0.95rem] ring-tinta/10`}>
       <figcaption className="border-b border-white/10 px-6 py-3 font-mono text-sm text-bruma">hola.js</figcaption>
       <pre className="overflow-x-auto px-6 py-6 font-mono leading-7">
         <code>
