@@ -1,12 +1,15 @@
 // Shared class recipes. One place decides what a button looks like.
 
 const base =
-  'inline-flex min-h-12 items-center justify-center rounded-full px-6 text-base font-semibold ' +
-  'transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.97]'
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold ' +
+  'transition-[background-color,color,box-shadow] duration-200 ease-out'
 
-export const buttonOnDark = `${base} bg-teal text-noche hover:bg-brillo`
-export const buttonOnLight = `${base} bg-tinta text-niebla hover:bg-noche`
-export const quietLinkOnDark =
-  'inline-flex min-h-12 items-center rounded-full px-4 font-medium text-niebla underline decoration-teal decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-brillo'
+/** Primary action on dark surfaces. */
+export const buttonOnDark = `${base} bg-teal text-abismo hover:bg-brillo hover:shadow-[0_0_32px_-4px_rgb(111_227_232/0.6)]`
+/** Primary action on light surfaces. */
+export const buttonOnLight = `${base} bg-tinta text-niebla hover:bg-abismo`
+/** Secondary action on dark surfaces. */
+export const ghostOnDark = `${base} text-niebla ring-1 ring-white/20 hover:bg-white/10 hover:ring-white/40`
 
-export const sectionTitle = 'text-balance text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[0.95]'
+export const sectionTitle = 'text-[clamp(2.5rem,6vw,5rem)]'
+export const eyebrowNum = 'text-sm font-medium tabular-nums text-teal'

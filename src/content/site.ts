@@ -1,22 +1,21 @@
-// Single source of truth for every word on the site.
-// Edit copy here; components only decide layout.
+// Single source of truth for the words on the site (home, header, footer).
+// Projects live in projects.ts, meetings in booking.ts, policies in legal.ts.
 //
-// Items marked VERIFY are reasonable defaults written without access to
-// ikoodev.com (it returned HTTP 525 while this was built). Confirm them.
+// Items marked VERIFY are defaults written without the real ikoodev data.
 
-export type SectionId = 'servicios' | 'proceso' | 'tutoriales' | 'contacto'
+export type HomeSectionId = 'proyectos' | 'proceso' | 'faq'
 
-export type NavItem = { label: string; sectionId: SectionId }
+/** Two-weight headline, as in the reference: a light line, then a bold one. */
+export type Headline = { light: string; bold: string }
 
 export type Pillar = {
+  id: 'codigo' | 'tutoriales' | 'tecnologia'
   /** One of the three words of the brand tagline. */
   word: string
-  title: string
-  summary: string
+  headline: Headline
+  body: string
   includes: readonly string[]
 }
-
-export type Step = { title: string; detail: string }
 
 export const site = {
   name: 'ikoodev',
@@ -28,77 +27,110 @@ export const site = {
   tutorialsUrl: undefined as string | undefined,
 
   nav: [
-    { label: 'Servicios', sectionId: 'servicios' },
-    { label: 'Proceso', sectionId: 'proceso' },
-    { label: 'Tutoriales', sectionId: 'tutoriales' },
-  ] satisfies readonly NavItem[],
+    { label: 'Proyectos', to: '/#proyectos' },
+    { label: 'Proceso', to: '/#proceso' },
+    { label: 'Preguntas', to: '/#faq' },
+  ],
+  bookCta: 'Agendar reunión',
 
   hero: {
-    title: 'Tu idea, dentro del código.',
-    lead: 'En ikoodev diseñamos y construimos webs, apps y sistemas a medida. Y enseñamos cómo se hacen en nuestros tutoriales.',
-    primaryCta: 'Cuéntanos tu proyecto',
-    secondaryCta: 'Ver tutoriales',
+    headline: { light: 'Tu idea,', bold: 'dentro del código.' } satisfies Headline,
+    lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
+    introCta: 'Ver la intro',
+    scrollHint: 'Desliza',
   },
 
-  services: {
-    title: 'Lo que hacemos',
-    intro:
-      'Código, tutoriales y tecnología. Las tres cosas salen del mismo lugar: escribir software todos los días.',
-    // VERIFY: services inferred from the brand tagline.
-    pillars: [
-      {
-        word: 'Código',
-        title: 'Desarrollo a medida',
-        summary: 'Webs, aplicaciones y sistemas internos hechos para tu forma de trabajar, no al revés.',
-        includes: ['Sitios y tiendas web', 'Aplicaciones web y móviles', 'Sistemas internos e integraciones'],
-      },
-      {
-        word: 'Tutoriales',
-        title: 'Aprende con nosotros',
-        summary: 'Explicamos en español, paso a paso, las herramientas que usamos en proyectos reales.',
-        includes: ['Guías desde cero', 'Proyectos completos', 'Buenas prácticas'],
-      },
-      {
-        word: 'Tecnología',
-        title: 'Asesoría técnica',
-        summary: 'Te ayudamos a elegir herramientas, ordenar tu stack y decidir con calma.',
-        includes: ['Elección de tecnologías', 'Revisión de código', 'Automatización de procesos'],
-      },
-    ] satisfies readonly Pillar[],
+  pillars: [
+    {
+      id: 'codigo',
+      word: 'Código',
+      headline: { light: 'Software a medida,', bold: 'hecho para durar.' },
+      body: 'Webs, aplicaciones y sistemas internos pensados para tu forma de trabajar, no al revés.',
+      includes: ['Sitios y tiendas web', 'Aplicaciones web y móviles', 'Sistemas internos e integraciones'],
+    },
+    {
+      id: 'tutoriales',
+      word: 'Tutoriales',
+      headline: { light: 'Aprende con nosotros,', bold: 'paso a paso.' },
+      body: 'Explicamos en español las herramientas que usamos en proyectos reales, desde cero.',
+      includes: ['Guías desde cero', 'Proyectos completos', 'Buenas prácticas'],
+    },
+    {
+      id: 'tecnologia',
+      word: 'Tecnología',
+      headline: { light: 'Decisiones técnicas,', bold: 'sin humo.' },
+      body: 'Te ayudamos a elegir herramientas, ordenar tu stack y automatizar lo repetitivo.',
+      includes: ['Elección de tecnologías', 'Revisión de código', 'Automatización de procesos'],
+    },
+  ] satisfies readonly Pillar[],
+  tutorialsCta: 'Ver tutoriales',
+  tutorialsPending: 'Los primeros tutoriales llegan pronto.',
+
+  projects: {
+    headline: { light: 'Sistemas que', bold: 'hemos construido.' } satisfies Headline,
+    intro: 'Cada proyecto empezó con una conversación. Entra a cualquiera para ver el reto, la solución y las herramientas.',
+    cardCta: 'Ver proyecto',
+    empty: 'Muy pronto publicaremos aquí nuestros casos. Mientras tanto, cuéntanos el tuyo.',
   },
 
   process: {
-    title: 'Cómo trabajamos',
+    headline: { light: 'Cómo', bold: 'trabajamos.' } satisfies Headline,
     steps: [
       { title: 'Escuchamos', detail: 'Entendemos tu negocio y el problema antes de hablar de tecnología.' },
       { title: 'Diseñamos', detail: 'Definimos alcance, pantallas y prioridades. Sabes qué recibes y cuándo.' },
       { title: 'Construimos', detail: 'Entregas cortas que puedes probar mientras avanzamos.' },
       { title: 'Acompañamos', detail: 'Publicamos, medimos y seguimos mejorando contigo después del lanzamiento.' },
-    ] satisfies readonly Step[],
+    ],
+  },
+
+  booking: {
+    headline: { light: '¿Hablamos?', bold: 'Agenda una reunión.' } satisfies Headline,
+    body: 'Elige el tipo de reunión, propón un día y una hora, y te confirmamos por correo.',
+    deckHint: 'Pasa el cursor sobre las tarjetas',
+  },
+
+  faq: {
+    headline: { light: 'Preguntas', bold: 'frecuentes.' } satisfies Headline,
+    items: [
+      {
+        q: '¿Cuánto cuesta un proyecto?',
+        a: 'Depende del alcance. Después de la primera reunión te enviamos una propuesta con precio, plazos y entregables por escrito.',
+      },
+      {
+        q: '¿Cuánto tiempo toma?',
+        a: 'Un sitio sencillo puede estar listo en semanas; un sistema a medida, en algunos meses. Lo definimos juntos en la propuesta.',
+      },
+      {
+        q: '¿Con qué tecnologías trabajan?',
+        a: 'Elegimos según el proyecto, no por moda. En cada caso de estudio verás las herramientas que usamos.',
+      },
+      {
+        q: '¿El código queda a mi nombre?',
+        a: 'La propiedad del código y de los accesos se acuerda por escrito en la propuesta, antes de empezar.',
+      },
+      {
+        q: '¿Dan soporte después del lanzamiento?',
+        a: 'Sí. Podemos acompañarte con mantenimiento y mejoras; las condiciones se acuerdan en la propuesta.',
+      },
+      {
+        q: '¿Las mentorías sirven si estoy empezando?',
+        a: 'Sí. Adaptamos cada sesión a tu nivel, desde los primeros pasos hasta temas avanzados.',
+      },
+    ],
   },
 
   film: {
-    title: 'Del código a la claridad',
-    body: 'Así nace nuestra marca: una línea de luz, dos corchetes y una idea en el centro.',
+    title: 'La intro de ikoodev',
     description:
       'Animación de la marca ikoodev: una línea de luz cruza un fondo azul noche, aparece el símbolo de la i entre corchetes, un destello da paso al logotipo completo sobre blanco y cierra con el lema Código, Tutoriales, Tecnología.',
     src: '/media/ikoodev-intro.mp4',
     poster: '/media/ikoodev-intro-poster.jpg',
   },
 
-  tutorials: {
-    title: 'Aprende con ikoodev',
-    body: 'Publicamos tutoriales gratuitos en español sobre desarrollo web, herramientas y buenas prácticas. Lo que aprendemos en cada proyecto, lo compartimos.',
-    cta: 'Ver tutoriales',
-    pending: 'Los primeros tutoriales llegan pronto.',
-  },
-
-  contact: {
-    title: 'Hablemos de tu proyecto.',
-    body: 'Escríbenos qué quieres construir y te respondemos con próximos pasos claros.',
-    emailSubject: 'Proyecto con ikoodev',
+  footer: {
+    closing: 'Hecho con código, en español.',
   },
 } as const
 
-export const mailto = (email: string, subject: string) =>
-  `mailto:${email}?subject=${encodeURIComponent(subject)}`
+export const mailto = (email: string, subject: string, body?: string) =>
+  `mailto:${email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`

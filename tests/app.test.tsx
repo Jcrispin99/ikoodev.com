@@ -1,89 +1,188 @@
 import { render, screen, within } from '@testing-library/react'
-import App from '../src/App'
-import { Tutorials } from '../src/components/Tutorials'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { routes } from '../src/routes'
+import { ProjectsBento } from '../src/components/home/ProjectsBento'
+import { MemoryRouter } from 'react-router'
 import { site } from '../src/content/site'
+import { legalDocs } from '../src/content/legal'
+import { visibleProjects } from '../src/lib/projects'
+import { projects } from '../src/content/projects'
+import { mailer } from '../src/lib/mailer'
 
-describe('ikoodev home page', () => {
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+describe('home page', () => {
   it('lets keyboard users skip straight to the main content', () => {
-    render(<App />)
+    renderAt('/')
     const skip = screen.getByRole('link', { name: /saltar al contenido/i })
-    const target = document.querySelector(skip.getAttribute('href')!)
-    expect(target).toBe(screen.getByRole('main'))
-  })
-
-  it('every navigation link leads to a section that exists on the page', () => {
-    render(<App />)
-    const nav = screen.getByRole('navigation', { name: /principal/i })
-    const links = within(nav).getAllByRole('link')
-
-    expect(links.length).toBeGreaterThanOrEqual(site.nav.length)
-    for (const link of links) {
-      const hash = link.getAttribute('href')!
-      expect(hash).toMatch(/^#/)
-      expect(document.querySelector(hash), `${hash} has no section`).not.toBeNull()
-    }
+    expect(document.querySelector(skip.getAttribute('href')!)).toBe(screen.getByRole('main'))
   })
 
   it('states the offer in a single top-level heading', () => {
-    render(<App />)
-    const h1s = screen.getAllByRole('heading', { level: 1 })
-    expect(h1s).toHaveLength(1)
-    expect(h1s[0]).toHaveTextContent(site.hero.title)
+    renderAt('/')
+    const [h1, ...rest] = screen.getAllByRole('heading', { level: 1 })
+    expect(rest).toHaveLength(0)
+    expect(h1).toHaveTextContent(`${site.hero.headline.light} ${site.hero.headline.bold}`)
   })
 
-  it('the main call to action opens an email to ikoodev', () => {
-    render(<App />)
-    const cta = screen.getByRole('link', { name: site.hero.primaryCta })
-    expect(cta.getAttribute('href')).toMatch(new RegExp(`^mailto:${site.contactEmail}\\?subject=`))
+  it('every header link leads to a section on the home page or to booking', () => {
+    renderAt('/')
+    const nav = screen.getByRole('navigation', { name: /principal/i })
+    for (const item of site.nav) {
+      const link = within(nav).getByRole('link', { name: item.label })
+      const id = link.getAttribute('href')!.split('#')[1]!
+      expect(document.getElementById(id), `#${id}`).not.toBeNull()
+    }
+    expect(screen.getAllByRole('link', { name: site.bookCta })[0]).toHaveAttribute('href', '/agendar')
   })
 
-  it('shows the contact address itself so it can be copied by hand', () => {
-    render(<App />)
-    const contact = document.getElementById('contacto')!
-    const email = within(contact).getByRole('link', { name: site.contactEmail })
-    expect(email.getAttribute('href')).toContain(`mailto:${site.contactEmail}`)
-  })
-
-  it('presents the three pillars of the brand tagline', () => {
-    render(<App />)
-    const services = document.getElementById('servicios')!
-    for (const pillar of site.services.pillars) {
-      expect(within(services).getByRole('heading', { name: pillar.title })).toBeInTheDocument()
+  it('walks through the three pillars of the tagline', () => {
+    renderAt('/')
+    for (const pillar of site.pillars) {
+      expect(screen.getByRole('heading', { level: 2, name: new RegExp(pillar.headline.bold) })).toBeInTheDocument()
     }
   })
 
-  it('reads the way of working as an ordered sequence of steps', () => {
-    render(<App />)
-    const process = document.getElementById('proceso')!
-    const items = within(within(process).getByRole('list')).getAllByRole('listitem')
-    expect(items.map((li) => within(li).getByRole('heading').textContent)).toEqual(
-      site.process.steps.map((s) => s.title),
-    )
-    expect(within(process).getByRole('list').tagName).toBe('OL')
+  it('links every visible project card to its own page', () => {
+    renderAt('/')
+    const section = document.getElementById('proyectos')!
+    for (const project of visibleProjects(projects, { includeDrafts: true })) {
+      const card = within(section).getByRole('link', { name: new RegExp(project.name) })
+      expect(card).toHaveAttribute('href', `/proyectos/${project.slug}`)
+    }
   })
 
-  it('offers the brand film with player controls, a poster and a text description', () => {
-    render(<App />)
-    const film = screen.getByRole('figure', { name: site.film.title })
-    const video = film.querySelector('video')!
-    expect(video).toHaveAttribute('controls')
-    expect(video).toHaveAttribute('poster', site.film.poster)
-    expect(video).toHaveAccessibleDescription(site.film.description)
+  it('plays the brand intro in a dialog with player controls', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(site.hero.introCta) }))
+    const dialog = screen.getByRole('dialog', { name: site.film.title })
+    expect(dialog.querySelector('video')).toHaveAttribute('controls')
+    await userEvent.click(within(dialog).getByRole('button', { name: /cerrar/i }))
+    expect(dialog).not.toHaveAttribute('open')
+  })
+
+  it('answers frequent questions in expandable items', () => {
+    renderAt('/')
+    const faq = document.getElementById('faq')!
+    for (const item of site.faq.items) {
+      expect(within(faq).getByText(item.q).closest('summary')).not.toBeNull()
+    }
+  })
+
+  it('offers each meeting type, pre-selected on the booking page', () => {
+    renderAt('/')
+    const link = screen.getByRole('link', { name: /Consultoría técnica/ })
+    expect(link).toHaveAttribute('href', '/agendar?tipo=consultoria')
   })
 })
 
-describe('tutorials section', () => {
-  it('links to the tutorials when their address is known', () => {
-    render(<Tutorials url="https://example.com/ikoodev" />)
-    expect(screen.getByRole('link', { name: site.tutorials.cta })).toHaveAttribute(
-      'href',
-      'https://example.com/ikoodev',
+describe('projects section without published work', () => {
+  it('invites to book a meeting instead of showing an empty grid', () => {
+    render(
+      <MemoryRouter>
+        <ProjectsBento projects={[]} />
+      </MemoryRouter>,
     )
+    expect(screen.getByText(site.projects.empty)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: site.bookCta })).toHaveAttribute('href', '/agendar')
+  })
+})
+
+describe('project page', () => {
+  const [project] = visibleProjects(projects, { includeDrafts: true })
+
+  it('tells the story of one system: challenge, solution, stack', () => {
+    renderAt(`/proyectos/${project!.slug}`)
+    expect(screen.getByRole('heading', { level: 1, name: project!.name })).toBeInTheDocument()
+    expect(screen.getByText(project!.challenge)).toBeInTheDocument()
+    expect(screen.getByText(project!.solution)).toBeInTheDocument()
+    const stack = screen.getByRole('list', { name: /tecnologías/i })
+    expect(within(stack).getAllByRole('listitem').map((li) => li.textContent)).toEqual([...project!.stack])
+    expect(screen.getAllByRole('link', { name: site.bookCta }).length).toBeGreaterThan(0)
   })
 
-  it('shows a "coming soon" note instead of a dead link while there is no address', () => {
-    render(<Tutorials url={undefined} />)
-    expect(screen.queryByRole('link', { name: site.tutorials.cta })).toBeNull()
-    expect(screen.getByText(site.tutorials.pending)).toBeInTheDocument()
+  it('shows a helpful not-found page for an unknown project', () => {
+    renderAt('/proyectos/no-existe')
+    expect(screen.getByRole('heading', { level: 1, name: /no encontramos/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /ver proyectos/i })).toHaveAttribute('href', '/#proyectos')
+  })
+})
+
+describe('legal pages', () => {
+  it('links the three policies from the footer of every page', () => {
+    renderAt('/')
+    const footer = screen.getByRole('contentinfo')
+    for (const doc of legalDocs) {
+      expect(within(footer).getByRole('link', { name: doc.title })).toHaveAttribute('href', `/legal/${doc.slug}`)
+    }
+  })
+
+  it.each(legalDocs.map((d) => [d.slug, d] as const))('renders the %s policy with all its sections', (slug, doc) => {
+    renderAt(`/legal/${slug}`)
+    expect(screen.getByRole('heading', { level: 1, name: doc.title })).toBeInTheDocument()
+    for (const section of doc.sections) {
+      expect(screen.getByRole('heading', { level: 2, name: section.heading })).toBeInTheDocument()
+    }
+  })
+})
+
+describe('booking page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('pre-selects the meeting type chosen on the home page', () => {
+    renderAt('/agendar?tipo=consultoria')
+    expect(screen.getByRole('radio', { name: /Consultoría técnica/ })).toBeChecked()
+  })
+
+  it('points out every missing field next to it, and moves focus to the first one', async () => {
+    renderAt('/agendar')
+    await userEvent.click(screen.getByRole('button', { name: /enviar solicitud/i }))
+    const name = screen.getByRole('textbox', { name: /nombre/i })
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveAccessibleDescription('Escribe tu nombre.')
+    expect(screen.getByRole('checkbox', { name: /acepto/i })).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByRole('radiogroup', { name: /tipo de reunión/i })).toHaveAccessibleDescription('Elige el tipo de reunión.')
+    expect(screen.getAllByRole('radio', { name: /Proyecto nuevo/ })[0]).toHaveFocus()
+  })
+
+  it('links the consent to the privacy policy', () => {
+    renderAt('/agendar')
+    const consent = screen.getByRole('checkbox', { name: /acepto/i }).closest('label')!
+    expect(within(consent).getByRole('link', { name: /política de privacidad/i })).toHaveAttribute('href', '/legal/privacidad')
+  })
+
+  it('opens an email to ikoodev with the full request and confirms what happens next', async () => {
+    const open = vi.spyOn(mailer, 'open').mockImplementation(() => {})
+    renderAt('/agendar')
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('radio', { name: /Proyecto nuevo/ }))
+    const [firstDay] = within(screen.getByRole('radiogroup', { name: /día/i })).getAllByRole('radio')
+    await user.click(firstDay!)
+    await user.click(screen.getByRole('radio', { name: '10:00' }))
+    await user.type(screen.getByRole('textbox', { name: /nombre/i }), 'Ana')
+    await user.type(screen.getByRole('textbox', { name: /correo/i }), 'ana@empresa.com')
+    await user.type(screen.getByRole('textbox', { name: /cuéntanos/i }), 'Un sistema de reservas')
+    await user.click(screen.getByRole('checkbox', { name: /acepto/i }))
+    await user.click(screen.getByRole('button', { name: /enviar solicitud/i }))
+
+    expect(open).toHaveBeenCalledTimes(1)
+    const url = open.mock.calls[0]![0]
+    expect(url).toMatch(new RegExp(`^mailto:${site.contactEmail}\\?subject=`))
+    expect(decodeURIComponent(url)).toContain('Tipo: Proyecto nuevo (30 min)')
+    expect(decodeURIComponent(url)).toContain('Un sistema de reservas')
+    expect(screen.getByRole('heading', { name: /tu solicitud está lista/i })).toBeInTheDocument()
+  })
+})
+
+describe('unknown address', () => {
+  it('shows the not-found page with a way home', () => {
+    renderAt('/no/existe')
+    expect(screen.getByRole('heading', { level: 1, name: /no encontramos/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /volver al inicio/i })).toHaveAttribute('href', '/')
   })
 })
