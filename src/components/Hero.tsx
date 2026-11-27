@@ -43,7 +43,7 @@ export function Hero() {
               <div className="light-streak h-[2px] w-full bg-[linear-gradient(90deg,transparent,var(--color-brillo)_55%,transparent)] shadow-[0_0_24px_6px_rgb(111_227_232/0.35)]" />
             </div>
           </div>
-          <BrandMark variant="glow" className="w-44 sm:w-56 md:w-full md:max-w-[30rem]" />
+          <BrandMark className="w-44 sm:w-56 md:w-full md:max-w-[30rem]" />
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ export function SiteHeader() {
     <header className="absolute inset-x-0 top-0 z-20 text-niebla">
       <div className="wrap flex items-center justify-between gap-6 py-5">
         <a href="#inicio" aria-label="ikoodev, ir al inicio" className="-m-2 rounded-lg p-2">
-          <Logo on="dark" className="h-10 w-auto md:h-12" />
+          <Logo className="h-10 w-auto md:h-12" />
         </a>
         <nav aria-label="Navegación principal">
           <ul className="flex items-center gap-1">
