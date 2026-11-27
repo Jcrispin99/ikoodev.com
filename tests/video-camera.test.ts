@@ -57,4 +57,53 @@ describe('planCamera', () => {
     const tooWide = { night: { from: 0.2, rate: 0 } } // logo at 20% needs a crop wider than the image
     expect(() => planCamera(shots, planTimeline(shots), { image, anchors, groups: tooWide })).toThrow(/still 1/)
   })
+
+  it('names the still when a logo shot has no measured anchor', () => {
+    const missing = [{ frame: 7, duration: 2, logo: 'night' }]
+    expect(() => planCamera(missing, planTimeline(missing), { image, anchors, groups })).toThrow(/still 7 has no measured/)
+  })
+
+  it('names the group when a shot refers to one that is not defined', () => {
+    const typo = [{ frame: 1, duration: 2, logo: 'nigth' }]
+    expect(() => planCamera(typo, planTimeline(typo), { image, anchors, groups })).toThrow(/unknown logo group "nigth"/)
+  })
+
+  it('starts the group clock at the group\'s first shot, not at the start of the film', () => {
+    const later = [
+      { frame: 9, duration: 2, zoom: [1, 1] as [number, number] },
+      { frame: 1, duration: 2, logo: 'night', transition: { type: 'fade', duration: 1 } },
+    ]
+    const [, logoShot] = planCamera(later, planTimeline(later), { image, anchors, groups })
+    expect(logoOnScreen(logoShot!, anchors[1], 0).width).toBeCloseTo(groups.night.from, 6)
+  })
+
+  it('checks the widest moment of a shot, so a pull-out that ends outside the still is refused', () => {
+    const pullOut = [{ frame: 9, duration: 2, zoom: [1.2, 0.9] as [number, number] }]
+    expect(() => planCamera(pullOut, planTimeline(pullOut), { image, anchors: {}, groups: {} })).toThrow(/still 9/)
+  })
+
+  describe('refuses a crop that leaves the still on any single side', () => {
+    // zoom 2 → crop is 800×450, i.e. 400 px either side of the centre horizontally, 225 vertically
+    const fixed = { g: { from: 0.5, rate: 0 } }
+    const cases = {
+      left: { span: 400, cx: 300, cy: 450 },
+      right: { span: 400, cx: 1300, cy: 450 },
+      top: { span: 400, cx: 800, cy: 150 },
+      bottom: { span: 400, cx: 800, cy: 750 },
+    }
+    for (const [side, anchor] of Object.entries(cases)) {
+      it(side, () => {
+        const one = [{ frame: 1, duration: 1, logo: 'g' }]
+        expect(() => planCamera(one, planTimeline(one), { image, anchors: { 1: anchor }, groups: fixed })).toThrow(/still 1/)
+      })
+    }
+
+    it('but accepts a crop that touches every edge within half a pixel of rounding', () => {
+      const one = [{ frame: 1, duration: 1, logo: 'g' }]
+      const touching = { 1: { span: 400, cx: 399.5, cy: 224.5 } }
+      const otherCorner = { 1: { span: 400, cx: 1200.5, cy: 675.5 } }
+      expect(() => planCamera(one, planTimeline(one), { image, anchors: touching, groups: fixed })).not.toThrow()
+      expect(() => planCamera(one, planTimeline(one), { image, anchors: otherCorner, groups: fixed })).not.toThrow()
+    })
+  })
 })

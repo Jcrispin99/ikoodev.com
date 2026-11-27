@@ -30,4 +30,18 @@ describe('planTimeline', () => {
       /shot 1/,
     )
   })
+
+  it('rejects a later shot without a transition, since xfade needs one between every pair', () => {
+    expect(() => planTimeline([{ duration: 2 }, { duration: 2 }])).toThrow(/shot 2 needs a transition/)
+  })
+
+  it('rejects a transition longer than the shot it leads into', () => {
+    expect(() =>
+      planTimeline([{ duration: 3 }, { duration: 1, transition: { type: 'fade', duration: 1.5 } }]),
+    ).toThrow(/shot 2/)
+  })
+
+  it('allows a transition exactly as long as the shots it joins', () => {
+    expect(planTimeline([{ duration: 2 }, { duration: 2, transition: { type: 'fade', duration: 2 } }]).total).toBe(2)
+  })
 })

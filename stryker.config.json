@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vite.config.ts"
+  },
+  "checkers": [],
+  "mutate": [
+    "scripts/skills-plan.mjs",
+    "scripts/video-timeline.mjs",
+    "scripts/video-camera.mjs",
+    "src/content/site.ts:103-104"
+  ],
+  "reporters": [
+    "clear-text",
+    "progress"
+  ],
+  "coverageAnalysis": "perTest",
+  "tempDirName": ".stryker-tmp",
+  "tsconfigFile": "skip-tsconfig-rewrite.json"
+}

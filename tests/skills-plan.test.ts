@@ -5,6 +5,7 @@ const skill = { name: 'baseline-ui', repo: 'ibelick/ui-skills', ref: 'main', pat
 const tree = [
   { path: 'skills/baseline-ui', type: 'tree' },
   { path: 'skills/baseline-ui/SKILL.md', type: 'blob' },
+  { path: 'skills/baseline-ui/rules', type: 'tree' },
   { path: 'skills/baseline-ui/rules/spacing rules.md', type: 'blob' },
   { path: 'skills/baseline-ui-extra/SKILL.md', type: 'blob' },
   { path: 'README.md', type: 'blob' },
