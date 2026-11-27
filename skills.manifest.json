@@ -1,0 +1,14 @@
+{
+  "source": "https://www.ui-skills.com/skills/registry.txt",
+  "skills": [
+    { "name": "ui-skills-root", "repo": "ibelick/ui-skills", "ref": "main", "path": "skills/ui-skills-root" },
+    { "name": "frontend-design", "repo": "anthropics/skills", "ref": "main", "path": "skills/frontend-design" },
+    { "name": "baseline-ui", "repo": "ibelick/ui-skills", "ref": "main", "path": "skills/baseline-ui" },
+    { "name": "landing-page", "repo": "MengTo/Skills", "ref": "main", "path": "agent-skills/web-design/landing-page" },
+    { "name": "emil-design-eng", "repo": "emilkowalski/skills", "ref": "main", "path": "skills/emil-design-eng" },
+    { "name": "fixing-accessibility", "repo": "ibelick/ui-skills", "ref": "main", "path": "skills/fixing-accessibility" },
+    { "name": "fixing-motion-performance", "repo": "ibelick/ui-skills", "ref": "main", "path": "skills/fixing-motion-performance" },
+    { "name": "fixing-metadata", "repo": "ibelick/ui-skills", "ref": "main", "path": "skills/fixing-metadata" },
+    { "name": "react-best-practices", "repo": "vercel-labs/agent-skills", "ref": "main", "path": "skills/react-best-practices" }
+  ]
+}
