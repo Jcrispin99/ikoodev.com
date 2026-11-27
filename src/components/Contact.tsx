@@ -1,5 +1,4 @@
 import { mailto, site } from '../content/site'
-import { BrandMark } from './BrandMark'
 
 export function Contact() {
   const { title, body, emailSubject } = site.contact
@@ -7,12 +6,8 @@ export function Contact() {
     <section
       id="contacto"
       aria-labelledby="contacto-title"
-      className="relative isolate overflow-hidden bg-noche py-28 text-niebla md:py-40"
+      className="bg-noche py-28 text-niebla md:py-40"
     >
-      <BrandMark
-        variant="flat"
-        className="pointer-events-none absolute -bottom-16 -right-24 -z-10 w-[26rem] opacity-[0.07] md:w-[40rem]"
-      />
       <div className="wrap">
         <h2
           id="contacto-title"

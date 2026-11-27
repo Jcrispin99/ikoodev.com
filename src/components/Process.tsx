@@ -22,7 +22,7 @@ export function Process() {
                   </span>
                 )}
               </div>
-              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
+              <h3 className="mt-6 text-balance text-xl font-semibold">{step.title}</h3>
               <p className="mt-2 max-w-[30ch] text-pretty leading-relaxed text-pizarra">{step.detail}</p>
             </li>
           ))}

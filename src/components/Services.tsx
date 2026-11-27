@@ -25,7 +25,7 @@ export function Services() {
                 {pillar.word}
               </p>
               <div className="lg:col-span-4">
-                <h3 className="text-2xl font-semibold">{pillar.title}</h3>
+                <h3 className="text-balance text-2xl font-semibold">{pillar.title}</h3>
                 <p className="mt-3 max-w-[40ch] text-pretty leading-relaxed text-pizarra">{pillar.summary}</p>
               </div>
               <ul className="chevron-list space-y-2.5 self-center lg:col-span-3">
