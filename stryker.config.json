@@ -12,8 +12,11 @@
     "src/lib/booking.ts",
     "src/lib/projects.ts",
     "src/lib/bento.ts",
+    "src/lib/marquee.ts",
     "src/lib/particles/shapes.ts",
     "src/lib/particles/physics.ts",
+    "src/lib/particles/svgPath.ts",
+    "src/lib/particles/choreography.ts",
     "src/content/site.ts:135-136"
   ],
   "reporters": [

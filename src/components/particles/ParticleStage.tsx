@@ -1,29 +1,49 @@
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'motion/react'
-import { createEngine, type Engine, type Placement, type SceneId } from './engine'
+import { useReducedMotion, type MotionValue } from 'motion/react'
+import { createEngine, type Engine, type StageScene } from './engine'
 
-type Props = { scene: SceneId; placement: Placement; className?: string }
+type Props = {
+  scenes: StageScene[]
+  /** 0 = first scene, 1 = second… A MotionValue (e.g. scroll progress) or a fixed number. */
+  progress: MotionValue<number> | number
+  className?: string
+}
 
-/** A canvas of particles that form `scene`, pushed aside by the pointer. Decorative. */
-export function ParticleStage({ scene, placement, className }: Props) {
+/** A canvas of particles playing `scenes` as `progress` moves; the pointer pushes them aside. Decorative. */
+export function ParticleStage({ scenes, progress, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<Engine | null>(null)
   const reducedMotion = useReducedMotion() ?? false
+  // the engine reads the latest props through refs, so it is created only once per motion preference
+  const scenesRef = useRef(scenes)
+  const progressRef = useRef(progress)
+  useEffect(() => {
+    scenesRef.current = scenes
+    progressRef.current = progress
+  })
 
-  // Imperative canvas engine: created once per motion preference.
   useEffect(() => {
     if (!canvas.current) return
-    engine.current = createEngine(canvas.current, { reducedMotion })
+    const read = () => {
+      const p = progressRef.current
+      return typeof p === 'number' ? p : p.get()
+    }
+    engine.current = createEngine(canvas.current, { reducedMotion, scenes: scenesRef.current, getProgress: read })
     return () => {
       engine.current?.destroy()
       engine.current = null
     }
   }, [reducedMotion])
 
-  const { cx, cy, size } = placement
   useEffect(() => {
-    engine.current?.show(scene, { cx, cy, size })
-  }, [scene, cx, cy, size, reducedMotion])
+    engine.current?.setScenes(scenes)
+  }, [scenes])
+
+  // with reduced motion there is no loop: redraw when the progress changes
+  useEffect(() => {
+    if (typeof progress === 'number') return
+    return progress.on('change', () => engine.current?.redraw())
+  }, [progress])
 
   return <canvas ref={canvas} aria-hidden="true" className={className} />
 }

@@ -1,4 +1,4 @@
-import { LOGO_INK_PATH, LOGO_TEAL_PATH, LOGO_VIEWBOX } from './logo-paths'
+import { LOGO_INK_PATH, LOGO_TEAL_PATH, LOGO_VIEWBOX } from '../lib/logo-paths'
 
 type Props = {
   className?: string

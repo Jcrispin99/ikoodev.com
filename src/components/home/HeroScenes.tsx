@@ -1,28 +1,29 @@
-import { motion, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useMemo, useRef } from 'react'
 import { site, type Pillar } from '../../content/site'
 import { useMediaQuery } from '../../lib/useMediaQuery'
-import type { Placement, SceneId } from '../particles/engine'
+import type { Placement, SceneId, StageScene } from '../particles/engine'
 import { ParticleStage } from '../particles/ParticleStage'
 import { buttonOnDark, ghostOnDark } from '../ui'
 import { MagneticLink } from '../ui/MagneticLink'
 import { Play } from '../ui/icons'
 import { IntroDialog, useIntroDialog } from './IntroDialog'
 
-const SCENES: SceneId[] = ['mark', 'code', 'play', 'sphere']
+/** One scene per block: the logo with the hero, then one per pillar. */
+const SCENES = ['logo', 'code', 'play', 'sphere'] as const satisfies readonly SceneId[]
 
-/** Where the particle shape sits for each scene, per layout. */
-const PLACEMENT: Record<'wide' | 'narrow', Record<SceneId, Placement>> = {
+/** Where each scene sits, per layout (size = its longer side, as a fraction of the stage's shorter side). */
+const PLACEMENT: Record<'wide' | 'narrow', Record<(typeof SCENES)[number], Placement>> = {
   wide: {
-    mark: { cx: 0.5, cy: 0.765, size: 0.34 },
+    logo: { cx: 0.5, cy: 0.77, size: 0.74 },
     code: { cx: 0.7, cy: 0.52, size: 0.5 },
-    play: { cx: 0.7, cy: 0.52, size: 0.5 },
+    play: { cx: 0.7, cy: 0.52, size: 0.52 },
     sphere: { cx: 0.7, cy: 0.52, size: 0.62 },
   },
   narrow: {
-    mark: { cx: 0.5, cy: 0.79, size: 0.68 },
+    logo: { cx: 0.5, cy: 0.79, size: 0.9 },
     code: { cx: 0.5, cy: 0.3, size: 0.8 },
-    play: { cx: 0.5, cy: 0.3, size: 0.8 },
+    play: { cx: 0.5, cy: 0.3, size: 0.85 },
     sphere: { cx: 0.5, cy: 0.3, size: 0.9 },
   },
 }
@@ -31,36 +32,29 @@ const EASE = [0.23, 1, 0.32, 1] as const
 
 /**
  * Hero + the three tagline pillars over one sticky particle canvas. The text
- * scrolls normally (readable and focusable); whichever block crosses the middle
- * of the screen tells the particles which shape to form.
+ * scrolls normally (readable and focusable). The particles follow the scroll
+ * continuously: block k fully on screen = scene k; in between, a mix.
  */
 export function HeroScenes() {
-  const [active, setActive] = useState(0)
-  const blocks = useRef<(HTMLElement | null)[]>([])
+  const section = useRef<HTMLElement>(null)
   const wide = useMediaQuery('(min-width: 768px)')
   const intro = useIntroDialog()
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
+  const progress = useTransform(scrollYProgress, (v) => v * (SCENES.length - 1))
+  const scenes = useMemo<StageScene[]>(() => {
+    const layout = PLACEMENT[wide ? 'wide' : 'narrow']
+    return SCENES.map((id) => ({ id, placement: layout[id] }))
+  }, [wide])
 
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.scene))
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    )
-    blocks.current.forEach((b) => b && io.observe(b))
-    return () => io.disconnect()
-  }, [])
-
-  const scene = SCENES[active] ?? 'mark'
   return (
-    <section aria-labelledby="hero-title" className="relative bg-abismo text-niebla">
+    <section ref={section} aria-labelledby="hero-title" className="relative bg-abismo text-niebla">
       <div className="sticky top-0 h-dvh overflow-hidden">
-        <ParticleStage scene={scene} placement={PLACEMENT[wide ? 'wide' : 'narrow'][scene]} className="absolute inset-0 size-full" />
+        <ParticleStage scenes={scenes} progress={progress} className="absolute inset-0 size-full" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,var(--color-abismo)_100%)]" />
       </div>
 
       <div className="relative -mt-[100dvh]">
-        <div ref={(el) => void (blocks.current[0] = el)} data-scene={0} className="wrap flex min-h-dvh flex-col items-center pt-32 text-center md:pt-36">
+        <div className="wrap flex min-h-dvh flex-col items-center pt-32 text-center md:pt-36">
           <h1 id="hero-title" className="text-balance text-[clamp(2.75rem,7.5vw,6.25rem)] leading-[0.98]">
             <HeroLine className="font-light" delay={0.1}>{site.hero.headline.light}</HeroLine>{' '}
             <HeroLine className="font-bold" delay={0.2}>{site.hero.headline.bold}</HeroLine>
@@ -88,7 +82,7 @@ export function HeroScenes() {
         </div>
 
         {site.pillars.map((pillar, i) => (
-          <PillarBlock key={pillar.id} pillar={pillar} index={i} ref={(el) => void (blocks.current[i + 1] = el)} />
+          <PillarBlock key={pillar.id} pillar={pillar} index={i} />
         ))}
       </div>
       <IntroDialog controller={intro} />
@@ -112,12 +106,12 @@ function HeroLine({ children, className, delay }: { children: string; className:
   )
 }
 
-type PillarProps = { pillar: Pillar; index: number; ref: (el: HTMLElement | null) => void }
+type PillarProps = { pillar: Pillar; index: number }
 
-function PillarBlock({ pillar, index, ref }: PillarProps) {
+function PillarBlock({ pillar, index }: PillarProps) {
   const isTutorials = pillar.id === 'tutoriales'
   return (
-    <article ref={ref} data-scene={index + 1} aria-labelledby={`pilar-${pillar.id}`} className="wrap flex min-h-dvh items-end pb-16 md:items-center md:pb-0">
+    <article aria-labelledby={`pilar-${pillar.id}`} className="wrap flex min-h-dvh items-end pb-16 md:items-center md:pb-0">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}

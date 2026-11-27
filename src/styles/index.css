@@ -29,7 +29,6 @@
 @layer base {
   html {
     color-scheme: dark light;
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     interpolate-size: allow-keywords;
   }
@@ -48,12 +47,6 @@
   }
   [id] {
     scroll-margin-top: 6rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
 }
 
@@ -127,24 +120,6 @@
     clip-path: inset(0 0 0 0);
   }
 
-  /* Marquee: runs only while on screen (data-running), slows on hover. */
-  .marquee {
-    animation: marquee 38s linear infinite;
-    animation-play-state: paused;
-  }
-  .marquee[data-running='true'] {
-    animation-play-state: running;
-  }
-  .marquee[data-running='true']:hover {
-    animation-duration: 90s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .marquee,
-    .marquee[data-running='true'] {
-      animation: none;
-    }
-  }
-
   /* FAQ: the answer's height animates where the browser supports ::details-content. */
   .faq-item::details-content {
     block-size: 0;
@@ -172,11 +147,6 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 @keyframes dialog-in {
   from {
     opacity: 0;
