@@ -28,6 +28,13 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 
 **Deploy:** it is a single-page app, so the host must serve `index.html` for every path. `public/_redirects` (Netlify) and `vercel.json` (Vercel) already do that.
 
+The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in `~/htdocs/ikoodev.com`:
+
+- **Node:** Vite needs Node 20.19+ (or 22.12+). Install it for the site user with nvm (`nvm install 22`); the distro's Node is too old.
+- **Update:** as the site user (`su - ikoodev`, not root), run `cd ~/htdocs/ikoodev.com && git pull && npm ci && npm run build`.
+- **Vhost:** serves `dist/` statically. The site's root is `…/ikoodev.com/dist` and `location /` uses `try_files $uri $uri/ /index.html;`.
+- **Do not** proxy the vhost to an app port. Nothing runs there, and the result is a 502.
+
 ## Where things live
 
 | What | Where |
