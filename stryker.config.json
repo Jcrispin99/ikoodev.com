@@ -9,7 +9,12 @@
     "scripts/skills-plan.mjs",
     "scripts/video-timeline.mjs",
     "scripts/video-camera.mjs",
-    "src/content/site.ts:103-104"
+    "src/lib/booking.ts",
+    "src/lib/projects.ts",
+    "src/lib/bento.ts",
+    "src/lib/particles/shapes.ts",
+    "src/lib/particles/physics.ts",
+    "src/content/site.ts:135-136"
   ],
   "reporters": [
     "clear-text",

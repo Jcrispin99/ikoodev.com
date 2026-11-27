@@ -7,18 +7,21 @@ function rows(spans: ReturnType<typeof bentoSpans>): number[] {
   const out: number[] = []
   let i = 0
   if (spans[0] === 'big') {
-    out.push(6, 6) // big (4, two rows) + small + small
+    // big (4 wide, two rows tall) must be followed by the two smalls stacked beside it
+    out.push(spans[1] === 'small' && spans[2] === 'small' ? 6 : -1, 6)
     i = 3
   }
   let row = 0
   for (; i < spans.length; i++) {
-    row += width[spans[i]!]
+    const w = width[spans[i] as keyof typeof width] as number | undefined
+    if (w === undefined) return [-1] // unknown span: not a valid layout
+    row += w
     if (row === 6) {
       out.push(row)
       row = 0
     }
   }
-  if (row) out.push(row)
+  if (row !== 0) out.push(row)
   return out
 }
 
@@ -32,5 +35,15 @@ describe('bentoSpans', () => {
   it('leads with a big card once there are at least three projects', () => {
     expect(bentoSpans(3)[0]).toBe('big')
     expect(bentoSpans(2)[0]).not.toBe('big')
+  })
+
+  it('pairs the remaining cards side by side, with a full-width card only for an odd one out', () => {
+    expect(bentoSpans(5)).toEqual(['big', 'small', 'small', 'half', 'half'])
+    expect(bentoSpans(6)).toEqual(['big', 'small', 'small', 'half', 'half', 'full'])
+    expect(bentoSpans(7)).toEqual(['big', 'small', 'small', 'half', 'half', 'half', 'half'])
+  })
+
+  it('returns no cards for no projects', () => {
+    expect(bentoSpans(0)).toEqual([])
   })
 })

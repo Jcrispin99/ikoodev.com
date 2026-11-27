@@ -36,6 +36,7 @@ export function createParticles(n: number, random: () => number, area: { width: 
     ty: new Float32Array(n),
     seed: new Float32Array(n),
   }
+  // Stryker disable next-line EqualityOperator: typed-array writes past the end are no-ops (equivalent)
   for (let i = 0; i < n; i++) {
     // start as a loose cloud: the symbol gathers out of it on first frames
     p.x[i] = random() * area.width
@@ -46,6 +47,7 @@ export function createParticles(n: number, random: () => number, area: { width: 
 }
 
 export function retarget(p: Particles, targets: readonly (readonly [number, number])[]): void {
+  // Stryker disable next-line EqualityOperator: typed-array writes past the end are no-ops (equivalent)
   for (let i = 0; i < p.n; i++) {
     const t = targets[i % targets.length]!
     p.tx[i] = t[0]
@@ -55,6 +57,7 @@ export function retarget(p: Particles, targets: readonly (readonly [number, numb
 
 export function step(p: Particles, pointer: { x: number; y: number } | null, f: Forces): void {
   const r2 = f.repelRadius * f.repelRadius
+  // Stryker disable next-line EqualityOperator: typed-array writes past the end are no-ops (equivalent)
   for (let i = 0; i < p.n; i++) {
     let vx = (p.vx[i]! + (p.tx[i]! - p.x[i]!) * f.stiffness) * f.damping
     let vy = (p.vy[i]! + (p.ty[i]! - p.y[i]!) * f.stiffness) * f.damping
@@ -62,7 +65,11 @@ export function step(p: Particles, pointer: { x: number; y: number } | null, f: 
       const dx = p.x[i]! - pointer.x
       const dy = p.y[i]! - pointer.y
       const d2 = dx * dx + dy * dy
-      if (d2 < r2 && d2 > 0.0001) {
+      // At d = radius the push is exactly 0, so < and <= agree (equivalent).
+      // Stryker disable next-line EqualityOperator
+      const near = d2 < r2
+      // d2 > 0 avoids 0/0 right under the pointer; any d > 0 is safe because dx/d is a unit vector.
+      if (near && d2 > 0) {
         const d = Math.sqrt(d2)
         const push = (1 - d / f.repelRadius) * f.repelForce
         vx += (dx / d) * push

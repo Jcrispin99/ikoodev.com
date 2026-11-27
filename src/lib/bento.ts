@@ -12,10 +12,3 @@ export function bentoSpans(count: number): BentoSpan[] {
   const tail: BentoSpan[] = Array.from({ length: rest }, (_, i) => (rest % 2 === 1 && i === rest - 1 ? 'full' : 'half'))
   return ['big', 'small', 'small', ...tail]
 }
-
-export const BENTO_CLASS: Record<BentoSpan, string> = {
-  big: 'md:col-span-4 md:row-span-2',
-  small: 'md:col-span-2',
-  half: 'md:col-span-3',
-  full: 'md:col-span-6',
-}

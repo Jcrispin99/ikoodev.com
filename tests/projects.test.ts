@@ -1,3 +1,4 @@
+import { mailto } from '../src/content/site'
 import { findProject, visibleProjects } from '../src/lib/projects'
 import type { Project } from '../src/content/projects'
 
@@ -33,5 +34,13 @@ describe('findProject', () => {
 
   it('does not expose a draft on the live site, even with its exact URL', () => {
     expect(findProject(projects, 'borrador', { includeDrafts: false })).toBeUndefined()
+  })
+})
+
+
+describe('mailto', () => {
+  it('encodes the subject and, when given, the body', () => {
+    expect(mailto('a@b.co', 'Hola ikoodev')).toBe('mailto:a@b.co?subject=Hola%20ikoodev')
+    expect(mailto('a@b.co', 'Hola', 'línea 1\nlínea 2')).toBe('mailto:a@b.co?subject=Hola&body=l%C3%ADnea%201%0Al%C3%ADnea%202')
   })
 })

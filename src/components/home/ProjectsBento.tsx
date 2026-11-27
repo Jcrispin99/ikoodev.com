@@ -7,8 +7,15 @@ import { buttonOnDark, sectionTitle } from '../ui'
 import { ArrowUpRight } from '../ui/icons'
 import { MagneticLink } from '../ui/MagneticLink'
 import { ProjectCover } from '../ui/ProjectCover'
-import { BENTO_CLASS, bentoSpans } from '../../lib/bento'
+import { bentoSpans, type BentoSpan } from '../../lib/bento'
 import { RevealHeadline } from '../ui/RevealHeadline'
+
+const BENTO_CLASS: Record<BentoSpan, string> = {
+  big: 'md:col-span-4 md:row-span-2',
+  small: 'md:col-span-2',
+  half: 'md:col-span-3',
+  full: 'md:col-span-6',
+}
 
 export function ProjectsBento({ projects }: { projects: readonly Project[] }) {
   const [hovering, setHovering] = useState(false)

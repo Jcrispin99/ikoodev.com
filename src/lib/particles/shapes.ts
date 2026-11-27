@@ -13,8 +13,8 @@ export type Shape = {
   viewBox: readonly [number, number, number, number]
   regions: readonly Region[]
   holes?: readonly Region[]
-  /** Where the glowing "idea" orb sits, in viewBox units. */
-  glow: Pt
+  /** Where the glowing "idea" orb sits, in viewBox units (shapes drawn under another's glow omit it). */
+  glow?: Pt
 }
 
 const LEFT_BRACKET: Region = { kind: 'polygon', points: [[179, 126], [42, 240], [179, 354], [198, 331], [89, 240], [198, 149]] }
@@ -38,7 +38,6 @@ export const SHAPES = {
     viewBox: [40, 90, 420, 300],
     regions: [{ kind: 'rect', x: 50, y: 100, w: 400, h: 260, r: 28 }],
     holes: [{ kind: 'polygon', points: [[80, 130], [420, 130], [420, 330], [80, 330]] }],
-    glow: [250, 230],
   },
   playButton: {
     viewBox: [40, 90, 420, 300],
@@ -49,6 +48,7 @@ export const SHAPES = {
 
 export function containsPoint(shape: Shape, x: number, y: number): boolean {
   const inside = (r: Region) => inRegion(r, x, y)
+  // Stryker disable next-line ArrayDeclaration: any non-region fallback contains nothing (equivalent)
   return shape.regions.some(inside) && !(shape.holes ?? []).some(inside)
 }
 
@@ -63,8 +63,8 @@ function inRegion(r: Region, x: number, y: number): boolean {
   }
 }
 
+/** Inside when within `r` of the inner rectangle (the rect shrunk by its corner radius). */
 function inRoundedRect(r: Extract<Region, { kind: 'rect' }>, x: number, y: number): boolean {
-  if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) return false
   const cx = Math.min(Math.max(x, r.x + r.r), r.x + r.w - r.r)
   const cy = Math.min(Math.max(y, r.y + r.r), r.y + r.h - r.r)
   return (x - cx) ** 2 + (y - cy) ** 2 <= r.r ** 2
@@ -76,6 +76,7 @@ function inPolygon(points: readonly Pt[], x: number, y: number): boolean {
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [xi, yi] = points[i]!
     const [xj, yj] = points[j]!
+    // Stryker disable next-line EqualityOperator: casting the ray left or right gives the same parity (equivalent)
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
   }
   return inside
@@ -98,7 +99,7 @@ export function samplePoints(shape: Shape, count: number, random: () => number):
 }
 
 /** Glow position normalised like samplePoints. */
-export function glowPoint(shape: Shape): [number, number] {
+export function glowPoint(shape: Shape & { glow: Pt }): [number, number] {
   const [vx, vy, vw, vh] = shape.viewBox
   const scale = Math.max(vw, vh)
   return [(shape.glow[0] - vx - vw / 2) / scale, (shape.glow[1] - vy - vh / 2) / scale]
@@ -108,12 +109,14 @@ const SPHERE_RADIUS = 0.45
 
 /** Evenly spread points on a sphere (Fibonacci lattice), turned by `angle` radians and tilted. */
 export function spherePoints(count: number, angle: number): [number, number, number][] {
+  // Stryker disable next-line ArithmeticOperator: π(3+√5) is the same angle negated, a mirrored lattice (equivalent)
   const golden = Math.PI * (3 - Math.sqrt(5))
   const tilt = 0.4
   const out: [number, number, number][] = []
   for (let i = 0; i < count; i++) {
     const y = 1 - (i / Math.max(1, count - 1)) * 2
     const ring = Math.sqrt(1 - y * y)
+    // Stryker disable next-line ArithmeticOperator: the spin direction is not specified (equivalent)
     const theta = golden * i + angle
     const x = Math.cos(theta) * ring
     const z = Math.sin(theta) * ring
@@ -126,6 +129,8 @@ export function spherePoints(count: number, angle: number): [number, number, num
 }
 
 /** Small deterministic PRNG (mulberry32). */
+// Stryker disable all: changing the mixing constants yields another valid PRNG; only determinism and
+// range are behaviour, and those are tested.
 export function seededRandom(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -136,3 +141,4 @@ export function seededRandom(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+// Stryker restore all

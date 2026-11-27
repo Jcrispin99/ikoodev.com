@@ -17,6 +17,7 @@ export type MeetingRequest = {
 export type RequestErrors = Partial<Record<keyof MeetingRequest, string>>
 
 export const emptyRequest: MeetingRequest = {
+  // Stryker disable next-line StringLiteral: any string that is not a meeting type behaves the same (equivalent)
   type: '',
   day: '',
   time: '',
