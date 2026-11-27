@@ -11,6 +11,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, Vitest and Testing 
 | `npm run dev` | Dev server |
 | `npm test` | All tests (site behaviour, plus the skills and video tooling) |
 | `npm run typecheck` | `tsc -b`. It also type-checks the `.mjs` scripts through JSDoc. |
+| `npm run test:mutation` | Stryker on the tooling logic. Keep it at 100%. |
 | `npm run build` | Production build into `dist/` |
 | `npm run video:build` | Rebuilds `public/media/ikoodev-intro.mp4`, its poster, and `public/og-image.jpg` from `video/`. Needs ffmpeg. |
 | `npm run skills:sync` | Reinstalls the UI skills from `skills.manifest.json` |
