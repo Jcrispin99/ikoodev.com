@@ -1,0 +1,141 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import 'tailwindcss';
+
+/* Brand tokens. Values come from the official logo (navy #112E43, teal #20A3AB)
+   and the intro storyboard (deep night blue, cool white, cyan glow).
+   Contrast pairs that are allowed for text are listed in DESIGN.md. */
+@theme {
+  --color-noche: #08202f;      /* dark surfaces (hero, film, contact) */
+  --color-noche-2: #0c2a3d;    /* raised surface on noche */
+  --color-tinta: #112e43;      /* brand navy: text on light, the "i" stem */
+  --color-teal: #20a3ab;       /* brand teal: graphics, text on noche only */
+  --color-teal-texto: #127880; /* teal for text on light (4.7:1 on niebla) */
+  --color-brillo: #6fe3e8;     /* storyboard glow, on noche only, sparingly */
+  --color-niebla: #eef4f5;     /* light surfaces */
+  --color-bruma: #9db4c0;      /* secondary text on noche (7.7:1) */
+  --color-pizarra: #4a6577;    /* secondary text on light (5.5:1) */
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion: one orchestrated moment (hero intro). Curves from emil-design-eng. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drop: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-niebla font-display text-tinta antialiased;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-teal);
+    color: var(--color-noche);
+  }
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Hero intro: brackets open, stem rises, dot drops, light crosses ---------- */
+
+@keyframes bracket-open-left {
+  from { opacity: 0; transform: translateX(70px); }
+}
+@keyframes bracket-open-right {
+  from { opacity: 0; transform: translateX(-70px); }
+}
+@keyframes stem-rise {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes dot-drop {
+  from { opacity: 0; transform: translateY(-90px); }
+}
+@keyframes light-cross {
+  from { transform: translateX(-60%) rotate(-14deg); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translateX(160%) rotate(-14deg); opacity: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.intro .mark-bracket-left {
+  animation: bracket-open-left 800ms var(--ease-out-strong) 250ms both;
+}
+.intro .mark-bracket-right {
+  animation: bracket-open-right 800ms var(--ease-out-strong) 250ms both;
+}
+.intro .mark-stem {
+  animation: stem-rise 650ms var(--ease-out-strong) 0ms both;
+}
+.intro .mark-dot {
+  animation: dot-drop 600ms var(--ease-drop) 700ms both;
+}
+.intro .light-streak {
+  animation: light-cross 1300ms var(--ease-out-strong) 1000ms both;
+}
+.intro .intro-copy {
+  animation: fade-in 700ms ease-out 150ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro .mark-bracket-left,
+  .intro .mark-bracket-right,
+  .intro .mark-stem,
+  .intro .mark-dot {
+    animation: fade-in 400ms ease-out both;
+  }
+  .intro .light-streak {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Chevron bullet: the logo's ">" used as list marker */
+.chevron-list > li {
+  position: relative;
+  padding-inline-start: 1.25rem;
+}
+.chevron-list > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5em;
+  width: 0.5rem;
+  height: 0.7rem;
+  background: var(--color-teal);
+  clip-path: polygon(0 0, 30% 0, 100% 50%, 30% 100%, 0 100%, 70% 50%);
+}
+
+@layer components {
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 76rem;
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 48rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+}

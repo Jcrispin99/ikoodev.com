@@ -31,6 +31,7 @@ for (const skill of manifest.skills) {
   console.log(`✓ ${skill.name.padEnd(28)} ${plan.length / AGENT_ROOTS.length} file(s)  ← ${skill.repo}`)
 }
 
+/** @param {string} repo @param {string} ref @returns {Promise<import('./skills-plan.mjs').TreeEntry[]>} */
 async function repoTree(repo, ref) {
   const key = `${repo}@${ref}`
   if (!trees.has(key)) {
@@ -43,6 +44,7 @@ async function repoTree(repo, ref) {
   return trees.get(key)
 }
 
+/** @param {string} url @param {string} dest */
 async function download(url, dest) {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
