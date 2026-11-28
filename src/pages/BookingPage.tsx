@@ -5,6 +5,7 @@ import { availability, meetingTypes } from '../content/booking'
 import { mailto, site } from '../content/site'
 import { composeRequest, emptyRequest, upcomingDays, validateRequest, type MeetingRequest, type RequestErrors } from '../lib/booking'
 import { mailer } from '../lib/mailer'
+import { submitRequest } from '../lib/api'
 import { buttonOnLight } from '../components/ui'
 import { ArrowUpRight, Check } from '../components/ui/icons'
 
@@ -21,28 +22,49 @@ export function BookingPage() {
   })
   const [days] = useState(() => upcomingDays(new Date(), availability.days, availability.weekdays))
   const [attempted, setAttempted] = useState(false)
-  const [sentUrl, setSentUrl] = useState<string | null>(null)
+  /** After sending: saved in our system, or (fallback) handed to the visitor's mail app. */
+  const [outcome, setOutcome] = useState<{ kind: 'saved' } | { kind: 'mail'; url: string } | null>(null)
+  const [sending, setSending] = useState(false)
+  const [serverErrors, setServerErrors] = useState<RequestErrors>({})
+  const [notice, setNotice] = useState<string | null>(null)
+  const [honeypot, setHoneypot] = useState('')
   const fields = useRef<Partial<Record<Focusable, HTMLElement | null>>>({})
   const bind = (key: Focusable) => (el: HTMLElement | null) => {
     fields.current[key] = el
   }
 
-  const errors: RequestErrors = attempted ? validateRequest(form) : {}
+  const errors: RequestErrors = attempted ? { ...serverErrors, ...validateRequest(form) } : {}
   const set = <K extends keyof MeetingRequest>(key: K, value: MeetingRequest[K]) => setForm((f) => ({ ...f, [key]: value }))
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    setAttempted(true)
-    const found = validateRequest(form)
+  const focusFirst = (found: RequestErrors) => {
     const first = ORDER.find((k) => found[k])
-    if (first) {
-      fields.current[first]?.focus()
+    if (first) fields.current[first]?.focus()
+    return Boolean(first)
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (sending) return
+    setAttempted(true)
+    setNotice(null)
+    setServerErrors({})
+    if (focusFirst(validateRequest(form))) return
+
+    setSending(true)
+    const result = await submitRequest(form, honeypot)
+    setSending(false)
+    if (result.kind === 'saved') return setOutcome({ kind: 'saved' })
+    if (result.kind === 'invalid') {
+      setServerErrors(result.errors)
+      focusFirst(result.errors)
       return
     }
+    if (result.kind === 'busy') return setNotice(result.message)
+    // our system is unreachable: hand the request to the visitor's mail app so it is not lost
     const { subject, body } = composeRequest(form, availability.timeZoneLabel)
     const url = mailto(site.contactEmail, subject, body)
     mailer.open(url)
-    setSentUrl(url)
+    setOutcome({ kind: 'mail', url })
   }
 
   const type = meetingTypes.find((t) => t.id === form.type)
@@ -64,8 +86,10 @@ export function BookingPage() {
 
       <section className="bg-niebla py-16 text-tinta md:py-24">
         <div className="wrap grid gap-12 lg:grid-cols-12">
-          {sentUrl ? (
-            <Sent url={sentUrl} />
+          {outcome?.kind === 'saved' ? (
+            <Saved email={form.email.trim()} />
+          ) : outcome?.kind === 'mail' ? (
+            <Sent url={outcome.url} />
           ) : (
             <form noValidate onSubmit={submit} className="space-y-14 lg:col-span-8">
               <Step n={1} id="tipo" title="Tipo de reunión" error={errors.type}>
@@ -158,11 +182,23 @@ export function BookingPage() {
               </Step>
 
               <div className="flex flex-wrap items-center gap-5 border-t border-tinta/15 pt-8">
-                <button type="submit" className={`${buttonOnLight} group active:scale-[0.97]`}>
-                  Enviar solicitud
+                {/* Honeypot: invisible to people, filled by bots; the server discards those. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+                  <label>
+                    Sitio web
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                  </label>
+                </div>
+                <button type="submit" disabled={sending} aria-busy={sending} className={`${buttonOnLight} group active:scale-[0.97] disabled:opacity-70`}>
+                  {sending ? 'Enviando…' : 'Enviar solicitud'}
                   <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </button>
-                <p className="text-sm text-pizarra">Se abrirá tu app de correo con el mensaje listo para enviar.</p>
+                <p className="text-sm text-pizarra">Te responderemos por correo para confirmar la reunión.</p>
+                {notice && (
+                  <p role="alert" className="w-full text-sm font-medium text-error">
+                    {notice}
+                  </p>
+                )}
               </div>
             </form>
           )}
@@ -259,6 +295,25 @@ function Summary({ label, value }: { label: string; value: string | null }) {
             </motion.span>
           </AnimatePresence>
         </dd>
+      </div>
+    </div>
+  )
+}
+
+function Saved({ email }: { email: string }) {
+  return (
+    <div className="lg:col-span-8">
+      <span className="grid size-14 place-items-center rounded-full bg-teal text-abismo">
+        <Check className="size-7" />
+      </span>
+      <h2 className="mt-8 text-[clamp(2rem,4vw,3rem)] font-bold leading-tight">Recibimos tu solicitud.</h2>
+      <p className="mt-4 max-w-[52ch] text-pretty text-lg leading-relaxed text-pizarra">
+        Te escribiremos a <strong className="font-semibold text-tinta">{email}</strong> para confirmar el día y la hora, o proponerte otro horario. Revisa también tu carpeta de spam.
+      </p>
+      <div className="mt-8">
+        <Link to="/" className="inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-tinta ring-1 ring-tinta/20 transition-colors hover:bg-white">
+          Volver al inicio
+        </Link>
       </div>
     </div>
   )

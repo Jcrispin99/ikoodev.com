@@ -156,8 +156,7 @@ describe('booking page', () => {
     expect(within(consent).getByRole('link', { name: /política de privacidad/i })).toHaveAttribute('href', '/legal/privacidad')
   })
 
-  it('opens an email to ikoodev with the full request and confirms what happens next', async () => {
-    const open = vi.spyOn(mailer, 'open').mockImplementation(() => {})
+  async function fillAndSend() {
     renderAt('/agendar')
     const user = userEvent.setup()
     await user.click(screen.getByRole('radio', { name: /Proyecto nuevo/ }))
@@ -169,13 +168,43 @@ describe('booking page', () => {
     await user.type(screen.getByRole('textbox', { name: /cuéntanos/i }), 'Un sistema de reservas')
     await user.click(screen.getByRole('checkbox', { name: /acepto/i }))
     await user.click(screen.getByRole('button', { name: /enviar solicitud/i }))
+  }
+  const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
+  it('saves the request in ikoodev\'s system and says what happens next', async () => {
+    const send = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply(201, { ok: true }))
+    const open = vi.spyOn(mailer, 'open').mockImplementation(() => {})
+    await fillAndSend()
+
+    expect(send).toHaveBeenCalledTimes(1)
+    const [url, init] = send.mock.calls[0]!
+    expect(url).toBe('/api/solicitudes')
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(String(init?.body))).toMatchObject({ type: 'proyecto', time: '10:00', name: 'Ana', email: 'ana@empresa.com', message: 'Un sistema de reservas', consent: true, website: '' })
+    expect(await screen.findByRole('heading', { name: /recibimos tu solicitud/i })).toBeInTheDocument()
+    expect(screen.getByText(/ana@empresa\.com/)).toBeInTheDocument()
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('asks to wait a moment when too many requests come from the same place', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply(429, { ok: false, error: 'Demasiadas solicitudes. Inténtalo en unos minutos.' }))
+    const open = vi.spyOn(mailer, 'open').mockImplementation(() => {})
+    await fillAndSend()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/demasiadas solicitudes/i)
+    expect(open).not.toHaveBeenCalled()
+  })
+
+  it('falls back to an email with the full request if the system cannot be reached, so no contact is lost', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
+    const open = vi.spyOn(mailer, 'open').mockImplementation(() => {})
+    await fillAndSend()
+
+    expect(await screen.findByRole('heading', { name: /tu solicitud está lista/i })).toBeInTheDocument()
     expect(open).toHaveBeenCalledTimes(1)
     const url = open.mock.calls[0]![0]
     expect(url).toMatch(new RegExp(`^mailto:${site.contactEmail}\\?subject=`))
     expect(decodeURIComponent(url)).toContain('Tipo: Proyecto nuevo (30 min)')
     expect(decodeURIComponent(url)).toContain('Un sistema de reservas')
-    expect(screen.getByRole('heading', { name: /tu solicitud está lista/i })).toBeInTheDocument()
   })
 })
 

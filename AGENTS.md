@@ -31,9 +31,9 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in `~/htdocs/ikoodev.com`:
 
 - **Node:** Vite needs Node 20.19+ (or 22.12+). Install it for the site user with nvm (`nvm install 22`); the distro's Node is too old.
-- **Update:** as the site user (`su - ikoodev`, not root), run `cd ~/htdocs/ikoodev.com && git pull && npm ci && npm run build`.
+- **Update:** as the site user (`su - ikoodev`, not root), run `cd ~/htdocs/ikoodev.com && git pull && npm ci && npm run build`. Then, as root, run `systemctl restart ikoodev-api`.
 - **Vhost:** serves `dist/` statically. The site's root is `…/ikoodev.com/dist` and `location /` uses `try_files $uri $uri/ /index.html;`.
-- **Do not** proxy the vhost to an app port. Nothing runs there, and the result is a 502.
+- **Proxy only `/api/` and `/admin`** to the app port (3000). The rest of the site is static: proxying `/` would hide it and give a 502 whenever the API is down.
 
 ## Where things live
 
@@ -52,7 +52,20 @@ Lines marked `VERIFY` are defaults written without real ikoodev data. Confirm th
 
 ## How meeting requests work
 
-The form validates in `lib/booking.ts`, then opens the visitor's mail app with the request already written, addressed to `site.contactEmail`. Nothing is stored. To book directly into a calendar instead (Cal.com, Calendly), replace `mailer.open` in `BookingPage` and update the privacy and cookie policies.
+The form validates with `lib/booking.ts`, then POSTs to `/api/solicitudes`. A small Node API in `server/` (built-in `node:http` and `node:sqlite`, no dependencies) checks the request again with the same rules, plus types, length caps and a honeypot field. It stores the request in SQLite.
+
+- `GET /admin` lists the requests and `GET /admin/solicitudes.csv` exports them. Both use HTTP Basic, user `admin`, password `ADMIN_PASSWORD`.
+- If the API can't be reached, the form opens the visitor's mail app with the request written, so no contact is lost.
+- Requests are rate-limited per visitor (5 per 10 minutes).
+
+Locally, run `npm run build && npm run api` (port 3000); `npm run dev` and `vite preview` proxy `/api` and `/admin` to it.
+
+On the VPS, the API runs as the systemd service `ikoodev-api`, as user `ikoodev`:
+
+- The database is `/home/ikoodev/data/contactos.db`.
+- Environment variables live in `/home/ikoodev/.config/ikoodev-api.env`.
+- nginx proxies `/api/` and `/admin` to port 3000.
+- After `npm run build`, run `systemctl restart ikoodev-api` (as root).
 
 ## UI skills (from ui-skills.com)
 

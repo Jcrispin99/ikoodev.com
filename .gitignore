@@ -6,3 +6,5 @@ reports
 .DS_Store
 *.log
 *.tsbuildinfo
+dist-server
+data/

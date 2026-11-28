@@ -52,7 +52,8 @@ export const legalDocs: readonly LegalDoc[] = [
               'Si llegamos a trabajar juntos: los datos necesarios para la propuesta, el contrato y la facturación.',
             ],
           },
-          'No usamos herramientas de analítica, publicidad ni seguimiento en este sitio. El servicio de hosting puede registrar datos técnicos mínimos (como la dirección IP y el navegador) por seguridad, durante un tiempo limitado.',
+          'Las solicitudes de reunión se guardan en una base de datos de nuestro propio servidor, a la que solo accede el equipo de ikoodev.',
+          'No usamos herramientas de analítica, publicidad ni seguimiento en este sitio. El servidor puede registrar datos técnicos mínimos (como la dirección IP y el navegador) por seguridad, durante un tiempo limitado.',
         ],
       },
       {
