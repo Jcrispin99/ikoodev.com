@@ -41,10 +41,22 @@ describe('home page', () => {
 
   it('has someone coding in the workshop who waves back when greeted', async () => {
     renderAt('/')
-    const greeting = screen.getByRole('status')
+    const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
+    const coder = within(workshop).getAllByRole('listitem').find((room) => within(room).queryByRole('button', { name: 'Saludar a quien programa' }))!
+    const greeting = within(coder).getByRole('status')
     expect(greeting).toBeEmptyDOMElement()
-    await userEvent.click(screen.getByRole('button', { name: /saludar a quien programa/i }))
+    await userEvent.click(within(coder).getByRole('button', { name: 'Saludar a quien programa' }))
     expect(greeting).toHaveTextContent('¡Hola! Gracias por pasar.')
+  })
+
+  it('makes every room in the workshop do something when clicked, and say so', async () => {
+    renderAt('/')
+    const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
+    const rooms = within(workshop).getAllByRole('listitem')
+    for (const [i, room] of workshopRooms.entries()) {
+      await userEvent.click(within(rooms[i]!).getByRole('button', { name: room.reaction.button }))
+      expect(within(rooms[i]!).getByRole('status')).toHaveTextContent(room.reaction.reply)
+    }
   })
 
   it('lets visitors pause the workshop', async () => {

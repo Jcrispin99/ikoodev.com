@@ -14,6 +14,9 @@ export type Gesture = 'waves' | 'films' | 'jumps' | 'points'
 
 export type Looks = { skin: string; hair: string; top: string; long?: boolean; gesture: Gesture }
 
+/** What a drawing does when someone clicks it: the button's name, and what it answers in its bubble. */
+export type Reaction = { button: string; reply: string }
+
 /** A window and the wall around it, as cards and covers show it. */
 export type RoomWindowLook = { id: WindowId; wall: string; glass: string }
 
@@ -25,6 +28,8 @@ export type Room = RoomWindowLook & {
   caption: string
   /** Sign colour on that wall. */
   ink: string
+  /** Clicking the window: the room does its thing and says so. */
+  reaction: Reaction
   /** Pops above the room once per loop; rooms take turns (`turn`, seconds into the 18 s loop). */
   bubble?: { title: string; detail: string; turn: number }
   /** Someone outside, on the sidewalk. */
@@ -42,6 +47,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#20a3ab',
     ink: '#041119',
     glass: '#e9f8f8',
+    reaction: { button: 'Publicar la página', reply: '¡Publicada! Ya está en línea.' },
     bubble: { title: 'Web en línea', detail: 'recién publicada', turn: 0.4 },
     visitor: { skin: SKIN.media, hair: HAIR.negro, top: '#ffffff', long: true, gesture: 'jumps' },
   },
@@ -52,6 +58,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#112e43',
     ink: '#ffffff',
     glass: '#d4f1f3',
+    reaction: { button: 'Mandar un aviso al celular', reply: '¡Ding! Te llegó un aviso.' },
     visitor: { skin: SKIN.oscura, hair: HAIR.negro, top: '#6fe3e8', gesture: 'films' },
   },
   {
@@ -61,6 +68,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#dff1f2',
     ink: '#112e43',
     glass: '#0c2a3d',
+    reaction: { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' },
     bubble: { title: 'Tests en verde', detail: 'todo pasa', turn: 6.4 },
   },
   {
@@ -70,6 +78,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#127880',
     ink: '#ffffff',
     glass: '#e9f8f8',
+    reaction: { button: 'Saludar a la cámara', reply: '¡Hola! Empezamos la clase.' },
     bubble: { title: 'Clase grabada', detail: 'lista para editar', turn: 12.4 },
   },
   {
@@ -79,6 +88,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#8fd8dc',
     ink: '#112e43',
     glass: '#ffffff',
+    reaction: { button: 'Actualizar el panel', reply: 'Listo: el panel está al día.' },
     visitor: { skin: SKIN.clara, hair: HAIR.cano, top: '#112e43', gesture: 'points' },
   },
   {
@@ -88,6 +98,7 @@ export const workshopRooms: readonly Room[] = [
     wall: '#1d4f69',
     ink: '#ffffff',
     glass: '#041119',
+    reaction: { button: 'Despertar al gato', reply: '¡Miau! Todo sigue en línea.' },
   },
 ]
 
@@ -99,6 +110,3 @@ export const backRooms: readonly RoomWindowLook[] = [
 
 /** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */
 export const motionButton = { pause: 'Pausar', play: 'Mover' } as const
-
-/** The room where someone codes and waves back. */
-export const greeting = { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' } as const

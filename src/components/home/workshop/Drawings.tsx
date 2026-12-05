@@ -194,9 +194,13 @@ const Servidores = () => (
     {/* the cat */}
     <path className="tail" d="M60 22c-10 0-14 8-8 12" {...line(4, '#8a9aa6')} />
     <ellipse cx="80" cy="23" rx="20" ry="8" fill="#8a9aa6" />
-    <circle cx="98" cy="21" r="7.5" fill="#8a9aa6" />
-    <path d="M93 16l1-8 5 5zM101 15l4-6 1 7z" fill="#8a9aa6" />
-    <path d="M97 22c1 1 2 1 3 0" {...line(1.4, DARK)} />
+    <g className="cat-head">
+      <circle cx="98" cy="21" r="7.5" fill="#8a9aa6" />
+      <path d="M93 16l1-8 5 5zM101 15l4-6 1 7z" fill="#8a9aa6" />
+      <path className="cat-asleep" d="M97 22c1 1 2 1 3 0" {...line(1.4, DARK)} />
+      {/* awake: clicked */}
+      <circle className="cat-awake" cx="98.5" cy="21" r="1.9" fill={DARK} />
+    </g>
     <g className="zzz" fill={INK.brillo}>
       <text x="108" y="12" style={nth(0)}>z</text>
       <text x="116" y="6" style={nth(1)}>z</text>

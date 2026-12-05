@@ -134,26 +134,9 @@
 .visitor { position: absolute; z-index: 1; left: calc(122 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(58 * var(--u)); pointer-events: none; }
 .person { width: 100%; overflow: visible; }
 
-/* Greeting the coder: the whole window is the button. */
-.greet { position: absolute; left: calc(14 * var(--u)); top: calc(62 * var(--u)); width: calc(164 * var(--u)); height: calc(176 * var(--u)); padding: 0; border: 0; border-radius: calc(10 * var(--u)); background: none; cursor: pointer; touch-action: manipulation; }
-.greet:focus-visible { outline: 3px solid var(--color-brillo); outline-offset: 3px; }
-.hello {
-  position: absolute;
-  z-index: 3;
-  left: calc(58 * var(--u));
-  top: calc(84 * var(--u));
-  padding: calc(8 * var(--u)) calc(12 * var(--u));
-  border-radius: calc(10 * var(--u));
-  background: #fff;
-  color: var(--color-tinta);
-  font-size: calc(14 * var(--u));
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  transform-origin: 0 100%;
-}
-.hello:empty { opacity: 0; }
-.hello:not(:empty) { animation: pop 0.35s var(--ease-out-strong); }
+/* In the workshop each room's window is its button, and the answer pops on the window. */
+.room .react { inset: auto; left: calc(14 * var(--u)); top: calc(62 * var(--u)); width: calc(164 * var(--u)); height: calc(176 * var(--u)); border-radius: calc(10 * var(--u)); }
+.room .reply { left: calc(18 * var(--u)); top: calc(78 * var(--u)); max-width: calc(176 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); font-size: calc(14 * var(--u)); }
 
 .hint { position: absolute; left: var(--edge); bottom: max(6px, calc(8 * var(--u))); color: var(--color-brillo); font-size: 1rem; font-weight: 500; }
 .if-wide { display: none; }
@@ -213,11 +196,41 @@
 .arm-back { transform-origin: 60px 38px; }
 .head { transform-origin: 48px 26px; }
 
-/* Greeted: the coder faces you with a hand up (even with reduced motion). */
-.is-greeted .coder .face-side { opacity: 0; }
-.is-greeted .coder .face-front { opacity: 1; }
-.is-greeted .coder .head { transform: rotate(-4deg); }
-.is-greeted .coder .arm-wave { transform: rotate(122deg); }
+/* A drawing that answers a click: an invisible button covers it, and a bubble says what happened. */
+.react { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; touch-action: manipulation; }
+.react:focus-visible { outline: 3px solid var(--color-brillo); outline-offset: 3px; }
+.reply {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  top: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-tinta);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  pointer-events: none;
+  transform-origin: 0 100%;
+}
+.reply:empty { opacity: 0; }
+.reply:not(:empty) { animation: pop 0.35s var(--ease-out-strong); }
+
+.cat-head { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 0.3s var(--ease-out-strong); }
+.cat-awake { opacity: 0; }
+
+/* Answering a click. The still picture of each answer reads without motion too (reduced motion). */
+.is-reacting .coder .face-side { opacity: 0; }
+.is-reacting .coder .face-front { opacity: 1; }
+.is-reacting .coder .head { transform: rotate(-4deg); }
+.is-reacting .coder .arm-wave { transform: rotate(122deg); }
+.is-reacting .drawing-tutoriales .arm { transform: rotate(84deg); }
+.is-reacting .cat-asleep, .is-reacting .zzz { opacity: 0; }
+.is-reacting .cat-awake { opacity: 1; }
+.is-reacting .cat-head { transform: translateY(-2px) rotate(-12deg); }
 
 /* ---------- Motion: only inside a live scene, which pauses off screen or on its button ---------- */
 
@@ -249,11 +262,6 @@
 .live .coder .face-front { animation: face-front 10s infinite; }
 .live .coder .arm-wave { animation: coder-wave 10s ease-in-out infinite; }
 .live .coder .arm-type { animation: typing 0.32s ease-in-out infinite alternate; }
-.live .is-greeted .coder .face-side,
-.live .is-greeted .coder .face-front,
-.live .is-greeted .coder .head,
-.live .is-greeted .coder .arm-type { animation: none; }
-.live .is-greeted .coder .arm-wave { animation: wave-now 0.9s ease-in-out infinite; }
 
 /* Tutoriales: recording light, a presenter who talks with the hands. */
 .live .drawing-tutoriales .arm { animation: talk 1.6s ease-in-out infinite alternate; }
@@ -271,6 +279,41 @@
 .live .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
 
 .is-still * { animation-play-state: paused !important; }
+
+/* ---------- Answering a click: plays even in a paused scene, since the visitor asked for it ---------- */
+
+.is-still.is-reacting *, .is-still .is-reacting * { animation-play-state: running !important; }
+
+/* Web: the page builds again at once and the visitor jumps for joy. */
+.is-reacting .build > * { animation: build-now 0.5s calc(var(--i) * 0.08s) both; }
+.room-web.is-reacting .visitor { animation: none; }
+.room-web.is-reacting .leg-a, .room-web.is-reacting .leg-b { animation: none; }
+.room-web.is-reacting .person-jumps { animation: hop 0.5s ease-in-out infinite; }
+.room-web.is-reacting .arm-jumps { animation: cheer 0.5s ease-in-out infinite alternate; }
+
+/* Apps: every notification at once, and the bell rings. */
+.is-reacting .notify > g { animation: build-now 0.4s calc(var(--i) * 0.12s) both; }
+.is-reacting .ring { animation: ring 0.9s ease-in-out infinite; }
+
+/* Código: faces you and waves. */
+.is-reacting .coder .face-side,
+.is-reacting .coder .face-front,
+.is-reacting .coder .head,
+.is-reacting .coder .arm-type { animation: none; }
+.is-reacting .coder .arm-wave { animation: wave-now 0.9s ease-in-out infinite; }
+
+/* Tutoriales: the presenter waves at the camera, which records. */
+.is-reacting .drawing-tutoriales .arm { animation: hi 0.45s ease-in-out infinite alternate; }
+.is-reacting .rec { animation: blink 0.35s steps(2, jump-none) infinite alternate; }
+
+/* Sistemas: the bars jump up, the donut whirls, the visitor points. */
+.is-reacting .grow rect { animation: bars-now 0.7s calc(var(--i) * 0.08s) both; }
+.is-reacting .donut { animation: spin 0.9s linear infinite; }
+.is-reacting .arm-points { animation: point 0.35s ease-in-out infinite alternate; }
+
+/* Servidores: the cat wakes up and the lights race. */
+.is-reacting .tail { animation: wag 0.3s ease-in-out infinite alternate; }
+.is-reacting .led { animation: blink 0.25s steps(2, jump-none) calc(var(--i) * -0.07s) infinite alternate; }
 
 @keyframes light { 0% { opacity: 0.15; } 40% { opacity: 0.9; } 55% { opacity: 0.3; } 100% { opacity: 1; } }
 @keyframes announce { 0% { transform: scale(0); } 2% { transform: scale(1.1); } 3.5%, 93% { transform: scale(1); } 95%, 100% { transform: scale(0); } }
@@ -291,6 +334,11 @@
 @keyframes talk { from { transform: rotate(20deg); } to { transform: rotate(52deg); } }
 @keyframes grow { 0% { transform: scaleY(0.15); } 12%, 85% { transform: none; } 100% { transform: scaleY(0.15); } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes build-now { from { transform: scale(0.4); opacity: 0; } }
+@keyframes bars-now { 0% { transform: scaleY(0.2); } 70% { transform: scaleY(1.12); } 100% { transform: none; } }
+@keyframes hop { 0%, 100% { transform: none; } 45% { transform: translateY(calc(-13 * var(--u))); } }
+@keyframes cheer { from { transform: rotate(40deg); } to { transform: rotate(70deg); } }
+@keyframes hi { from { transform: rotate(64deg); } to { transform: rotate(104deg); } }
 @keyframes point { from { transform: rotate(14deg); } to { transform: rotate(30deg); } }
 @keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
 @keyframes zzz { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(6px, -10px); opacity: 0; } }

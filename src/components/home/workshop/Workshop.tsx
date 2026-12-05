@@ -1,14 +1,13 @@
 // The night workshop: a row of lit rooms, one per thing ikoodev does, on a
 // street that scrolls sideways on phones. Everything is measured in --u (one
 // unit of a 1280-wide drawing), so it scales as one picture.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { greeting, workshopRooms, type Room } from '../../../content/workshop'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { workshopRooms, type Room } from '../../../content/workshop'
 import { Check } from '../../ui/icons'
 import { Drawing } from './Drawings'
 import { LiveScene } from './LiveScene'
 import { DARK, Person } from './Person'
-
-const GREETING_MS = 4200
+import { Answer, useReaction } from './Reaction'
 
 /** The city behind: dark blocks with a few lit windows, some of which blink. */
 const Skyline = () => (
@@ -50,10 +49,11 @@ function RoomFacade({ room }: { room: Room }) {
   )
 }
 
-function RoomItem({ room, greeted, onGreet }: { room: Room; greeted: boolean; onGreet: () => void }) {
+function RoomItem({ room }: { room: Room }) {
+  const [reacting, react] = useReaction()
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li className={`room room-${room.id}${greeted ? ' is-greeted' : ''}`} style={turn}>
+    <li className={`room room-${room.id}${reacting ? ' is-reacting' : ''}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
@@ -70,19 +70,13 @@ function RoomItem({ room, greeted, onGreet }: { room: Room; greeted: boolean; on
           <Person looks={room.visitor} />
         </div>
       )}
-      {room.id === 'codigo' && (
-        <>
-          <button type="button" className="greet" aria-label={greeting.button} onClick={onGreet} />
-          <p role="status" className="hello">{greeted ? greeting.reply : ''}</p>
-        </>
-      )}
+      <Answer reaction={room.reaction} reacting={reacting} onReact={react} />
     </li>
   )
 }
 
 export function Workshop() {
   const scroller = useRef<HTMLDivElement>(null)
-  const [greeted, setGreeted] = useState(false)
 
   // On narrow screens the street is wider than the screen: start with the coder in the middle.
   useEffect(() => {
@@ -95,12 +89,6 @@ export function Workshop() {
     box.scrollLeft += room.left + room.width / 2 - (view.left + view.width / 2)
   }, [])
 
-  useEffect(() => {
-    if (!greeted) return
-    const timer = setTimeout(() => setGreeted(false), GREETING_MS)
-    return () => clearTimeout(timer)
-  }, [greeted])
-
   return (
     <LiveScene name="el taller" className="workshop">
       <div ref={scroller} className="scroller">
@@ -109,14 +97,14 @@ export function Workshop() {
           <Rig />
           <ul className="rooms" aria-label="El taller de ikoodev, de noche">
             {workshopRooms.map((room) => (
-              <RoomItem key={room.id} room={room} greeted={greeted} onGreet={() => setGreeted(true)} />
+              <RoomItem key={room.id} room={room} />
             ))}
           </ul>
         </div>
       </div>
       <p className="hint" aria-hidden="true">
-        <span className="if-narrow">Desliza y saluda</span>
-        <span className="if-wide">Saluda a quien programa</span>
+        <span className="if-narrow">Desliza y toca las salas</span>
+        <span className="if-wide">Haz clic en las salas</span>
       </p>
     </LiveScene>
   )
