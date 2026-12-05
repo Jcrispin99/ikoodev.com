@@ -101,6 +101,8 @@
 .room { position: relative; width: calc(192 * var(--u)); height: calc(270 * var(--u)); }
 .facade { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .drawing { overflow: hidden; }
+/* The words inside a drawing (the room signs, the cat's zzz) are picture, not text: copying a section leaves them out. */
+.facade, .drawing { user-select: none; }
 .room-sign { font: 800 20px var(--font-display); }
 .poster-text { font: 800 12px var(--font-display); }
 .zzz { font: 700 11px var(--font-display); }
