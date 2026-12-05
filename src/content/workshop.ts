@@ -109,7 +109,7 @@ export const backRooms: readonly RoomWindowLook[] = [
 ]
 
 /** Who moves on the street, in front of the rooms. */
-export type MoverId = 'bit' | 'robot' | 'dron'
+export type MoverId = 'kody' | 'robot' | 'dron'
 export type Mover = {
   id: MoverId
   /** What it is and does, for people who do not see the drawing. */
@@ -118,12 +118,12 @@ export type Mover = {
   reaction: Reaction
 }
 
-/** Bit is ikoodev's mascot. The robot and the drone carry a v1.0: what ikoodev delivers. */
+/** Kody is ikoodev's mascot. The robot and the drone carry a v1.0: what ikoodev delivers. */
 export const street: readonly Mover[] = [
   {
-    id: 'bit',
-    caption: 'Bit, el robot de ikoodev, pasea por la vereda y saluda.',
-    reaction: { button: 'Saludar a Bit', reply: '¡Hola! Soy Bit.' },
+    id: 'kody',
+    caption: 'Kody, el robot de ikoodev, pasea por la vereda y saluda.',
+    reaction: { button: 'Saludar a Kody', reply: '¡Hola! Soy Kody.' },
   },
   {
     id: 'robot',
@@ -137,7 +137,7 @@ export const street: readonly Mover[] = [
   },
 ]
 
-/** Below the workshop Bit peeks into a section once, from behind an edge, and says this. */
+/** Below the workshop Kody peeks into a section once, from behind an edge, and says this. */
 export const peekLines = {
   pillars: 'Esto es lo que hacemos.',
   projects: '¡Mira estos proyectos!',

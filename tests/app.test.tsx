@@ -59,11 +59,11 @@ describe('home page', () => {
     }
   })
 
-  it('has Bit, a delivery robot and a drone on the street, each answering a click', async () => {
+  it('has Kody, a delivery robot and a drone on the street, each answering a click', async () => {
     renderAt('/')
     const movers = within(screen.getByRole('list', { name: 'En la calle' })).getAllByRole('listitem')
     expect(movers).toHaveLength(street.length)
-    expect(movers[0]).toHaveTextContent(/Bit, el robot de ikoodev/)
+    expect(movers[0]).toHaveTextContent(/Kody, el robot de ikoodev/)
     for (const [i, mover] of street.entries()) {
       expect(movers[i]).toHaveTextContent(mover.caption)
       await userEvent.click(within(movers[i]!).getByRole('button', { name: mover.reaction.button }))
@@ -115,7 +115,7 @@ describe('home page', () => {
     }
   })
 
-  it('has Bit peek into each section below the workshop, with a line of its own', () => {
+  it('has Kody peek into each section below the workshop, with a line of its own', () => {
     renderAt('/')
     const sections = {
       pillars: screen.getByRole('region', { name: 'Lo que hacemos' }),
@@ -129,12 +129,12 @@ describe('home page', () => {
     }
   })
 
-  it('has Bit say hello at the end of the page', async () => {
+  it('has Kody say hello at the end of the page', async () => {
     renderAt('/')
     const closing = screen.getByRole('region', { name: new RegExp(site.closing.lines[0]) })
-    const bit = street.find((mover) => mover.id === 'bit')!
-    await userEvent.click(within(closing).getByRole('button', { name: bit.reaction.button }))
-    expect(within(closing).getByRole('status')).toHaveTextContent(bit.reaction.reply)
+    const kody = street.find((mover) => mover.id === 'kody')!
+    await userEvent.click(within(closing).getByRole('button', { name: kody.reaction.button }))
+    expect(within(closing).getByRole('status')).toHaveTextContent(kody.reaction.reply)
   })
 
   it('links every visible project card to its own page', () => {

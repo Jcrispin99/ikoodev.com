@@ -1,6 +1,6 @@
 import { peek, type PeekState } from '../src/lib/peek'
 
-describe('Bit peeking into a section', () => {
+describe('Kody peeking into a section', () => {
   it('waits out of sight until the section is seen, then peeks out', () => {
     expect(peek('waiting', 'timeUp')).toBe('waiting')
     expect(peek('waiting', 'pointed')).toBe('waiting')

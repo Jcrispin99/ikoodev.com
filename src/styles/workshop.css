@@ -134,14 +134,14 @@
 .visitor { position: absolute; z-index: 1; left: calc(122 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(58 * var(--u)); pointer-events: none; }
 .person { width: 100%; overflow: visible; }
 
-/* The street: Bit and the delivery robot on the sidewalk, the drone in the sky. Nearer than the
+/* The street: Kody and the delivery robot on the sidewalk, the drone in the sky. Nearer than the
    visitors (their feet are lower), so they pass in front of them, never behind. Still = each at its spot. */
 .street { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0; list-style: none; overflow: hidden; pointer-events: none; }
 .mover { position: absolute; left: 0; }
 .walker { position: relative; pointer-events: auto; }
 .walker svg { display: block; width: 100%; overflow: visible; }
-.mover-bit { top: calc(289 * var(--u)); width: calc(72 * var(--u)); }
-.mover-bit .walker { transform: translateX(calc(1090 * var(--u))); }
+.mover-kody { top: calc(289 * var(--u)); width: calc(72 * var(--u)); }
+.mover-kody .walker { transform: translateX(calc(1090 * var(--u))); }
 .mover-robot { top: calc(289 * var(--u)); width: calc(101 * var(--u)); }
 .mover-robot .walker { transform: translateX(calc(80 * var(--u))); }
 .mover-dron { top: calc(4 * var(--u)); width: calc(168 * var(--u)); }
@@ -149,7 +149,7 @@
 .mover .react { border-radius: calc(14 * var(--u)); }
 .mover .reply { top: auto; bottom: calc(100% + 4 * var(--u)); left: calc(-10 * var(--u)); max-width: none; white-space: nowrap; padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); font-size: calc(14 * var(--u)); }
 .mover-dron .reply { top: calc(100% + 4 * var(--u)); bottom: auto; left: calc(20 * var(--u)); }
-.bit-hello { font: 900 12px var(--font-display); opacity: 0; }
+.kody-hello { font: 900 12px var(--font-display); opacity: 0; }
 .box-text { font: 900 13px var(--font-display); }
 
 /* In the workshop each room's window is its button, and the answer pops on the window. */
@@ -250,33 +250,33 @@
 .reply:empty { opacity: 0; }
 .reply:not(:empty) { animation: pop 0.35s var(--ease-out-strong); }
 
-.bit-arm { transform-origin: 10px 66px; transition: transform 0.3s var(--ease-out-strong); }
+.kody-arm { transform-origin: 10px 66px; transition: transform 0.3s var(--ease-out-strong); }
 .robot-lid { transform-origin: 104px 33px; transition: transform 0.35s var(--ease-out-strong); }
 .robot-box { opacity: 0; transform: translateY(26px); transition: transform 0.4s var(--ease-out-strong) 0.15s, opacity 0.2s 0.15s; }
 .drone-box { transition: transform 0.9s cubic-bezier(0.55, 0, 1, 0.45); }
 .rotor { transform-box: fill-box; transform-origin: center; }
-/* Bit at the end of the page, right of the call to action: still, points at the button, looks at you,
+/* Kody at the end of the page, right of the call to action: still, points at the button, looks at you,
    waves when you point at the button or at it. Its bubble opens to the left, toward the page. */
-.closing-bit svg { display: block; width: 100%; overflow: visible; }
-.closing-bit .bit-arm { transform: rotate(52deg); }
-.closing-bit .react { border-radius: 16px; }
-.closing-bit .reply { left: auto; right: 62%; top: -8px; max-width: none; white-space: nowrap; transform-origin: 100% 100%; }
+.closing-kody svg { display: block; width: 100%; overflow: visible; }
+.closing-kody .kody-arm { transform: rotate(52deg); }
+.closing-kody .react { border-radius: 16px; }
+.closing-kody .reply { left: auto; right: 62%; top: -8px; max-width: none; white-space: nowrap; transform-origin: 100% 100%; }
 @media (hover: hover) and (pointer: fine) {
-  .closing:has(a:hover) .bit-arm, .closing-bit:hover .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
+  .closing:has(a:hover) .kody-arm, .closing-kody:hover .kody-arm { animation: kody-wave 0.5s ease-in-out infinite alternate; }
 }
-.closing:has(a:focus-visible) .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
+.closing:has(a:focus-visible) .kody-arm { animation: kody-wave 0.5s ease-in-out infinite alternate; }
 .cat-head { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 0.3s var(--ease-out-strong); }
 .cat-awake { opacity: 0; }
 
-/* Bit peeking over the edge of a card, once per section (BitPeek.tsx, lib/peek.ts).
+/* Kody peeking over the edge of a card, once per section (KodyPeek.tsx, lib/peek.ts).
    It rises from behind the edge, says its line, and sinks back; a click makes it wave first. */
 .peek { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 .peek-clip { width: 72px; height: 58px; overflow: hidden; }
-.peek-bit { width: 72px; transform: translateY(100%); transition: transform 0.45s var(--ease-out-strong); cursor: pointer; }
-.peek-bit svg { display: block; width: 100%; overflow: visible; }
-.peek-out .peek-bit, .peek-held .peek-bit, .peek-waving .peek-bit { transform: none; pointer-events: auto; }
-.peek-waving .peek-bit { transition-delay: 0s; }
-.peek-gone .peek-bit { transition-duration: 0.3s; transition-timing-function: ease-in; }
+.peek-kody { width: 72px; transform: translateY(100%); transition: transform 0.45s var(--ease-out-strong); cursor: pointer; }
+.peek-kody svg { display: block; width: 100%; overflow: visible; }
+.peek-out .peek-kody, .peek-held .peek-kody, .peek-waving .peek-kody { transform: none; pointer-events: auto; }
+.peek-waving .peek-kody { transition-delay: 0s; }
+.peek-gone .peek-kody { transition-duration: 0.3s; transition-timing-function: ease-in; }
 .peek-line {
   margin: 0 0 22px;
   padding: 7px 11px;
@@ -295,14 +295,14 @@
 }
 .peek-out .peek-line, .peek-held .peek-line { opacity: 1; transform: none; transition-delay: 0.25s; }
 .peek-hand { transform-box: fill-box; transform-origin: center; }
-.peek-waving .bit-eyes { opacity: 0; }
-.peek-waving .bit-hello { opacity: 1; }
+.peek-waving .kody-eyes { opacity: 0; }
+.peek-waving .kody-hello { opacity: 1; }
 .peek-waving .peek-hand { animation: peek-wave 0.22s ease-in-out infinite alternate; }
 
 /* Answering a click. The still picture of each answer reads without motion too (reduced motion). */
-.is-reacting .bit-eyes { opacity: 0; }
-.is-reacting .bit-hello { opacity: 1; }
-.is-reacting .bit-arm { transform: rotate(122deg); }
+.is-reacting .kody-eyes { opacity: 0; }
+.is-reacting .kody-hello { opacity: 1; }
+.is-reacting .kody-arm { transform: rotate(122deg); }
 .is-reacting .robot-lid { transform: rotate(30deg); }
 .is-reacting .robot-box { opacity: 1; transform: none; }
 .is-reacting .drone-strings { opacity: 0; }
@@ -322,10 +322,10 @@
 
   & .bubble { animation: announce 18s var(--turn, 0s) infinite both; }
 
-  /* The street: Bit strolls and idles, the robot rolls back and forth, the drone crosses the sky. */
-  & .mover-bit .walker { animation: bit-walk 22s ease-in-out infinite; }
-  & .bit-body { animation: idle 0.6s ease-in-out infinite alternate; }
-  & .bit-light { animation: blink 1.2s steps(2, jump-none) infinite alternate; }
+  /* The street: Kody strolls and idles, the robot rolls back and forth, the drone crosses the sky. */
+  & .mover-kody .walker { animation: kody-walk 22s ease-in-out infinite; }
+  & .kody-body { animation: idle 0.6s ease-in-out infinite alternate; }
+  & .kody-light { animation: blink 1.2s steps(2, jump-none) infinite alternate; }
   & .mover-robot .walker { animation: robot-roll 20s ease-in-out infinite; }
   & .robot { animation: idle 0.3s ease-in-out infinite alternate; }
   & .mover-dron .walker { animation: fly 18s linear -6s infinite; }
@@ -417,8 +417,8 @@
 .is-reacting .donut { animation: spin 0.9s linear infinite; }
 .is-reacting .arm-points { animation: point 0.35s ease-in-out infinite alternate; }
 
-/* The street: Bit waves, and whoever answers stops walking (even in a paused scene, since it answers). */
-.is-reacting .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
+/* The street: Kody waves, and whoever answers stops walking (even in a paused scene, since it answers). */
+.is-reacting .kody-arm { animation: kody-wave 0.5s ease-in-out infinite alternate; }
 .is-reacting .walker { animation-play-state: paused !important; }
 
 /* Servidores: the cat wakes up and the lights race. */
@@ -444,14 +444,14 @@
 @keyframes talk { from { transform: rotate(20deg); } to { transform: rotate(52deg); } }
 @keyframes grow { 0% { transform: scaleY(0.15); } 12%, 85% { transform: none; } 100% { transform: scaleY(0.15); } }
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes bit-walk { 0%, 14% { transform: translateX(calc(1090 * var(--u))); } 40%, 60% { transform: translateX(calc(700 * var(--u))); } 86%, 100% { transform: translateX(calc(1090 * var(--u))); } }
+@keyframes kody-walk { 0%, 14% { transform: translateX(calc(1090 * var(--u))); } 40%, 60% { transform: translateX(calc(700 * var(--u))); } 86%, 100% { transform: translateX(calc(1090 * var(--u))); } }
 @keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(560 * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
 @keyframes fly { from { transform: translateX(calc(1300 * var(--u))); } 75%, to { transform: translateX(calc(-180 * var(--u))); } }
 @keyframes idle { to { transform: translateY(-1.5px); } }
 @keyframes hover { 50% { transform: translateY(-5px); } }
 @keyframes rotor { 50% { transform: scaleX(0.3); } }
 @keyframes peek-wave { to { transform: translateY(-12px); } }
-@keyframes bit-wave { from { transform: rotate(108deg); } to { transform: rotate(140deg); } }
+@keyframes kody-wave { from { transform: rotate(108deg); } to { transform: rotate(140deg); } }
 @keyframes ride { 0% { transform: translateX(-14px); opacity: 0; } 15%, 70% { opacity: 1; } 90%, 100% { transform: translateX(46px); opacity: 0; } }
 @keyframes tick { 0%, 80% { transform: none; } 88% { transform: scale(1.3); } 100% { transform: none; } }
 @keyframes build-now { from { transform: scale(0.4); opacity: 0; } }
@@ -477,6 +477,6 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-bit *, .peek * { animation: none !important; transition: none !important; }
+  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-kody *, .peek * { animation: none !important; transition: none !important; }
   .pause { display: none; }
 }

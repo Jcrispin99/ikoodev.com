@@ -1,4 +1,4 @@
-// Bit peeking into a section of the page: it waits out of sight, peeks out once
+// Kody peeking into a section of the page: it waits out of sight, peeks out once
 // when the section is seen, stays while someone points at it, waves when
 // clicked, and then hides for good.
 
@@ -13,7 +13,7 @@ const NEXT: { readonly [S in PeekState]: Partial<Record<PeekEvent, PeekState>> }
   gone: {},
 }
 
-/** What Bit does next. Anything that cannot happen in a state leaves it as it is. */
+/** What Kody does next. Anything that cannot happen in a state leaves it as it is. */
 export function peek(state: PeekState, event: PeekEvent): PeekState {
   return NEXT[state][event] ?? state
 }

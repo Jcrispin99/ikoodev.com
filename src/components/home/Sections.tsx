@@ -8,11 +8,11 @@ import { mailto, site, type Pillar } from '../../content/site'
 import { peekLines, street, workshopRooms, type RoomId } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
-import { BitPeek } from './BitPeek'
+import { KodyPeek } from './KodyPeek'
 import { RoomWindow } from './workshop/Drawings'
 import { LiveScene, useGaze } from './workshop/LiveScene'
 import { Answer, useReaction } from './workshop/Reaction'
-import { Bit } from './workshop/Street'
+import { Kody } from './workshop/Street'
 
 const block = 'py-[clamp(56px,7.5vw,96px)]'
 const lede = 'max-w-[38rem] text-[clamp(1.0625rem,1.5vw,1.1875rem)] text-pretty'
@@ -55,7 +55,7 @@ export function Pillars() {
           <li key={pillar.id} className="flex flex-col">
             <div className="relative">
               <PillarWindow pillar={pillar} />
-              {pillar.id === 'tutoriales' && <BitPeek line={peekLines.pillars} className="bottom-full right-6" />}
+              {pillar.id === 'tutoriales' && <KodyPeek line={peekLines.pillars} className="bottom-full right-6" />}
             </div>
             <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
             <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
@@ -122,7 +122,7 @@ export function ProcessSteps() {
         <ol className="mt-[clamp(28px,3.4vw,44px)] grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title} className="group relative grid content-start gap-5">
-              {i === 2 && <BitPeek line={peekLines.process} className="bottom-full right-6" />}
+              {i === 2 && <KodyPeek line={peekLines.process} className="bottom-full right-6" />}
               <div aria-hidden="true" className="grid min-h-[11.75rem] content-center gap-2.5 rounded-2xl bg-white p-6 leading-snug text-tinta motion-safe:transition-transform motion-safe:duration-200 can-hover:group-hover:-translate-y-1">
                 {STEP_CARDS[i]}
               </div>
@@ -152,9 +152,9 @@ export function Meetings() {
           <h2 id="agendar-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
           <p className={`mt-3 text-pizarra ${lede}`}>{body}</p>
         </div>
-        {/* On a phone the list sits right under the text: room for Bit to peek without covering it. */}
+        {/* On a phone the list sits right under the text: room for Kody to peek without covering it. */}
         <div className="relative max-md:mt-8">
-          <BitPeek line={peekLines.meetings} className="bottom-full right-6" />
+          <KodyPeek line={peekLines.meetings} className="bottom-full right-6" />
           <ul className="grid gap-3">
             {meetingTypes.map((type, i) => (
               <li key={type.id}>
@@ -190,7 +190,7 @@ export function Faq() {
           <p className={`mt-4 text-pizarra ${lede}`}>{site.faqNote}</p>
         </div>
         <div className="relative max-md:mt-8">
-          <BitPeek line={peekLines.faq} className="bottom-full right-0" />
+          <KodyPeek line={peekLines.faq} className="bottom-full right-0" />
           {site.faq.items.map((item) => (
             <details key={item.q} name="faq" className="faq-item group border-t-2 border-tinta last:border-b-2">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-[18px] text-[clamp(1.125rem,1.6vw,1.3125rem)] font-bold leading-snug [&::-webkit-details-marker]:hidden">
@@ -206,25 +206,25 @@ export function Faq() {
   )
 }
 
-const BIT = street.find((mover) => mover.id === 'bit')!
+const KODY = street.find((mover) => mover.id === 'kody')!
 
-/** Bit, the mascot, at the end: looks at you, waves when you point at the button, says hello when clicked. */
-function ClosingBit() {
+/** Kody, the mascot, at the end: looks at you, waves when you point at the button, says hello when clicked. */
+function ClosingKody() {
   const self = useRef<HTMLDivElement>(null)
   const [reacting, react] = useReaction()
   useGaze(self, true)
   return (
     <div
       ref={self}
-      className={`closing-bit${reacting ? ' is-reacting' : ''} relative col-start-2 row-start-2 w-24 self-end md:row-span-2 md:row-start-1 md:w-[clamp(150px,14vw,200px)]`}
+      className={`closing-kody${reacting ? ' is-reacting' : ''} relative col-start-2 row-start-2 w-24 self-end md:row-span-2 md:row-start-1 md:w-[clamp(150px,14vw,200px)]`}
     >
-      <Bit />
-      <Answer reaction={BIT.reaction} reacting={reacting} onReact={react} />
+      <Kody />
+      <Answer reaction={KODY.reaction} reacting={reacting} onReact={react} />
     </div>
   )
 }
 
-/** The closing: the call to action on the left, and Bit on the right pointing at it (beside the button on a phone). */
+/** The closing: the call to action on the left, and Kody on the right pointing at it (beside the button on a phone). */
 export function Closing() {
   const [first, second] = site.closing.lines
   return (
@@ -240,7 +240,7 @@ export function Closing() {
             <a href={mailto(site.contactEmail, 'Hola, ikoodev')} className="font-bold underline underline-offset-4">{site.contactEmail}</a>
           </p>
         </div>
-        <ClosingBit />
+        <ClosingKody />
       </div>
     </section>
   )
