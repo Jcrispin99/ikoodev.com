@@ -203,7 +203,18 @@
 .ring { transform-origin: 50% 0; }
 .tail { transform-origin: 100% 100%; }
 .coder .head { transform-origin: 38px 102px; }
-.coder .face-front { opacity: 0; }
+.face-front { opacity: 0; }
+/* Pointing at a room (or focusing its window): whoever is in it turns to look at you, and the cat peeks. */
+@media (hover: hover) and (pointer: fine) {
+  .sees-you:hover .face-side, .sees-you:hover .cat-asleep { opacity: 0; }
+  .sees-you:hover .face-front, .sees-you:hover .cat-awake { opacity: 1; }
+  .sees-you:hover .coder :is(.face-side, .face-front, .head) { animation: none; }
+  .sees-you:hover .coder .head { transform: rotate(-4deg); }
+}
+.sees-you:has(:focus-visible) :is(.face-side, .cat-asleep) { opacity: 0; }
+.sees-you:has(:focus-visible) :is(.face-front, .cat-awake) { opacity: 1; }
+.sees-you:has(:focus-visible) .coder :is(.face-side, .face-front, .head) { animation: none; }
+.sees-you:has(:focus-visible) .coder .head { transform: rotate(-4deg); }
 .coder .arm-wave { transform-origin: 30px 116px; }
 .coder .arm-type { transform-origin: 44px 116px; }
 .leg-a { transform-origin: 39.5px 64px; }

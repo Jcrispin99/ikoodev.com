@@ -34,7 +34,7 @@ export function Bit() {
         <rect x="4" y="12" width="56" height="40" rx="12" fill={INK.hielo} stroke={DARK} strokeWidth="4" />
         <rect x="11" y="19" width="42" height="26" rx="7" fill={DARK} />
         <g className="bit-eyes">
-          <g className="eyes">
+          <g className="eyes" data-reach="4">
             <rect x="17" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
             <rect x="33" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
           </g>
@@ -64,7 +64,7 @@ const DeliveryRobot = () => (
     </g>
     <path d="M64 49l12 8-12 8" {...line(4, INK.teal)} />
     <rect x="6" y="43" width="36" height="22" rx="7" fill={DARK} />
-    <g className="eyes">
+    <g className="eyes" data-reach="4">
       <circle cx="16" cy="54" r="3.6" fill={INK.brillo} />
       <circle cx="28" cy="54" r="3.6" fill={INK.brillo} />
     </g>
@@ -96,7 +96,7 @@ const Drone = () => (
       </g>
       <rect x="38" y="14" width="74" height="34" rx="17" fill={INK.teal} stroke={DARK} strokeWidth="4" />
       <rect x="56" y="21" width="38" height="18" rx="9" fill={DARK} />
-      <g className="eyes">
+      <g className="eyes" data-reach="3">
         <circle cx="68" cy="30" r="3.6" fill={INK.brillo} />
         <circle cx="82" cy="30" r="3.6" fill={INK.brillo} />
       </g>

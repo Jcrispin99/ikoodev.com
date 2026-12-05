@@ -1,4 +1,4 @@
-// Someone standing in the street. 64 × 104, looks left, feet on the sidewalk.
+// Someone standing in the street. 64 × 104, looks left (or at you), feet on the sidewalk.
 // Ported from Reeleando (site/ui/Person.tsx); "points" is new.
 import type { Looks } from '../../../content/workshop'
 
@@ -51,8 +51,20 @@ export function Person({ looks }: { looks: Looks }) {
         <g className="head">
           <circle cx="48" cy="13" r="12.5" fill={skin} />
           <path d="M35 13C33-4 63-6 61 13c-3-7-8-8-13-8s-10 1-13 8z" fill={hair} />
-          <circle cx="39.5" cy="14" r="1.7" fill={DARK} />
-          <path d="M38 19c2 2 4 2 6 .5" fill="none" stroke={DARK} strokeWidth="1.6" strokeLinecap="round" />
+          <g className="face-side">
+            <g className="eyes">
+              <circle cx="39.5" cy="14" r="1.7" fill={DARK} />
+            </g>
+            <path d="M38 19c2 2 4 2 6 .5" fill="none" stroke={DARK} strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          {/* turned toward you, when you point at their room */}
+          <g className="face-front">
+            <g className="eyes">
+              <circle cx="43.5" cy="14.5" r="1.7" fill={DARK} />
+              <circle cx="52.5" cy="14.5" r="1.7" fill={DARK} />
+            </g>
+            <path d="M45 19.5c2 2.2 4 2.2 6 0" fill="none" stroke={DARK} strokeWidth="1.6" strokeLinecap="round" />
+          </g>
         </g>
         <Arm looks={looks} />
       </g>

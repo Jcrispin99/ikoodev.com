@@ -123,13 +123,17 @@ const Codigo = () => (
         <circle cx="38" cy="90" r="12" fill={SKIN} />
         <g className="face-side">
           <path d="M26 90c-2-16 22-18 24-4-6-6-14-6-20 0-1 2-3 3-4 4z" fill={DARK} />
-          <circle cx="45" cy="90" r="1.6" fill={DARK} />
+          <g className="eyes">
+            <circle cx="45" cy="90" r="1.6" fill={DARK} />
+          </g>
           <path d="M44 96c1.5 1 3 1 4 0" {...line(1.5, DARK)} />
         </g>
         <g className="face-front">
           <path d="M26 90c-2-17 26-17 24 0-3-6-7-8-12-8s-9 2-12 8z" fill={DARK} />
-          <circle cx="34" cy="91" r="1.6" fill={DARK} />
-          <circle cx="42" cy="91" r="1.6" fill={DARK} />
+          <g className="eyes">
+            <circle cx="34" cy="91" r="1.6" fill={DARK} />
+            <circle cx="42" cy="91" r="1.6" fill={DARK} />
+          </g>
           <path d="M34 96c2 2.5 6 2.5 8 0" {...line(1.6, DARK)} />
         </g>
       </g>

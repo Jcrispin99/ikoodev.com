@@ -54,7 +54,7 @@ function RoomItem({ room }: { room: Room }) {
   const [reacting, react] = useReaction()
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li className={`room room-${room.id}${reacting ? ' is-reacting' : ''}`} style={turn}>
+    <li className={`room room-${room.id} sees-you${reacting ? ' is-reacting' : ''}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
