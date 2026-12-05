@@ -44,6 +44,10 @@ if (typeof window !== 'undefined') {
     this.dispatchEvent(new Event('close'))
   }
 
+  // Drawn eyes ask where they are on screen; jsdom draws nothing, so nowhere.
+  const svg = SVGElement.prototype as unknown as { getScreenCTM?: () => DOMMatrix | null }
+  svg.getScreenCTM ??= () => null
+
   window.scrollTo = (() => {}) as typeof window.scrollTo
   Element.prototype.scrollIntoView ??= () => {}
 }
