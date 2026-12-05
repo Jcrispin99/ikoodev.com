@@ -79,7 +79,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Buttons | Press down 2 px | `ui.ts` |
 | 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
 
-The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; the covers stay still.
+The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; the covers stay still. Automatización covers show a back room that is not on the street (`backRooms` in `content/workshop.ts`): spreadsheets ride a belt into a machine and a finished report comes out.
 
 ## Motion rules
 

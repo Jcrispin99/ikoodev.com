@@ -6,22 +6,25 @@
 // ("tests en verde"), not numbers or clients.
 
 export type RoomId = 'web' | 'apps' | 'codigo' | 'tutoriales' | 'sistemas' | 'servidores'
+/** Every window there is a drawing for: the rooms on the street, plus the back rooms. */
+export type WindowId = RoomId | 'automatizacion'
 
 /** What a standing person does: waves, films with the phone, jumps for joy, or points at a screen. */
 export type Gesture = 'waves' | 'films' | 'jumps' | 'points'
 
 export type Looks = { skin: string; hair: string; top: string; long?: boolean; gesture: Gesture }
 
-export type Room = {
+/** A window and the wall around it, as cards and covers show it. */
+export type RoomWindowLook = { id: WindowId; wall: string; glass: string }
+
+export type Room = RoomWindowLook & {
   id: RoomId
   /** The sign above the window. */
   label: string
   /** What the room shows, for people who do not see the drawing. */
   caption: string
-  wall: string
   /** Sign colour on that wall. */
   ink: string
-  glass: string
   /** Pops above the room once per loop; rooms take turns (`turn`, seconds into the 18 s loop). */
   bubble?: { title: string; detail: string; turn: number }
   /** Someone outside, on the sidewalk. */
@@ -86,6 +89,12 @@ export const workshopRooms: readonly Room[] = [
     ink: '#ffffff',
     glass: '#041119',
   },
+]
+
+/** Rooms that are not on the street: they only show on generated project covers. */
+export const backRooms: readonly RoomWindowLook[] = [
+  // Automatización: loose spreadsheets go into a machine and a finished report comes out, on the hour.
+  { id: 'automatizacion', wall: '#1d4f69', glass: '#e9f8f8' },
 ]
 
 /** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */

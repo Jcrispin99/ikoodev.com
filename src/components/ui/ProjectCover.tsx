@@ -1,14 +1,14 @@
 import type { Project, ProjectCategory } from '../../content/projects'
-import type { RoomId } from '../../content/workshop'
+import type { WindowId } from '../../content/workshop'
 import { RoomWindow } from '../home/workshop/Drawings'
 
 /** Until a real cover is uploaded, a project shows the workshop room of its kind. */
-const ROOM_OF: Record<ProjectCategory, RoomId> = {
+const ROOM_OF: Record<ProjectCategory, WindowId> = {
   Web: 'web',
   'E-commerce': 'web',
   Sistema: 'sistemas',
   'App móvil': 'apps',
-  Automatización: 'servidores',
+  Automatización: 'automatizacion',
 }
 
 export function ProjectCover({ project, className = '' }: { project: Project; className?: string }) {

@@ -2,7 +2,7 @@
 // moves carries its class (the motion lives in styles/workshop.css). The
 // still drawing is always the finished one, so reduced motion loses nothing.
 import type { CSSProperties, ReactNode } from 'react'
-import { workshopRooms, type RoomId } from '../../../content/workshop'
+import { backRooms, workshopRooms, type RoomWindowLook, type WindowId } from '../../../content/workshop'
 import { DARK, Person } from './Person'
 
 const INK = { tinta: '#112e43', teal: '#20a3ab', brillo: '#6fe3e8', hielo: '#dff1f2', agua: '#8fd8dc', niebla: '#eef4f5', blanco: '#ffffff', noche: '#0c2a3d' } as const
@@ -203,9 +203,65 @@ const Servidores = () => (
   </>
 )
 
-const DRAWINGS: Record<RoomId, () => ReactNode> = { web: Web, apps: Apps, codigo: Codigo, tutoriales: Tutoriales, sistemas: Sistemas, servidores: Servidores }
+/** A spreadsheet: a header row and a grid. */
+const Sheet = ({ x, y }: { x: number; y: number }) => (
+  <g>
+    <rect x={x} y={y} width="34" height="28" rx="2" fill={INK.blanco} stroke={INK.tinta} strokeWidth="2" />
+    <rect x={x + 1} y={y + 1} width="32" height="6" fill={INK.agua} />
+    <path d={`M${x + 12} ${y + 7}v21M${x + 23} ${y + 7}v21M${x + 1} ${y + 14}h32M${x + 1} ${y + 21}h32`} {...line(1.2, INK.agua)} />
+  </g>
+)
 
-export function Drawing({ room, ...box }: { room: RoomId; x: number; y: number; width: number; height: number }) {
+/** A back room, only on covers: loose spreadsheets ride into a machine and a finished report comes out, on the hour. */
+const Automatizacion = () => (
+  <>
+    <circle cx="30" cy="32" r="14" fill={INK.blanco} stroke={INK.tinta} strokeWidth="3" />
+    <path d="M30 32v-9M30 32h6" {...line(2.5, INK.tinta)} />
+    <circle cx="30" cy="32" r="2" fill={INK.teal} />
+    {/* the belt */}
+    <path d="M18 136v30M146 136v30" {...line(4, INK.tinta)} />
+    <rect x="4" y="128" width="156" height="8" rx="4" fill={INK.tinta} />
+    {[14, 36, 58, 80, 102, 124, 146].map((cx) => <circle key={cx} cx={cx} cy="132" r="2.2" fill={INK.agua} />)}
+    {/* spreadsheets in */}
+    <g transform="rotate(10 33 104)">
+      <Sheet x={16} y={90} />
+    </g>
+    <Sheet x={8} y={100} />
+    {/* the machine */}
+    <rect x="58" y="50" width="48" height="78" rx="6" fill={INK.tinta} />
+    <circle cx="98" cy="58" r="3" fill={INK.brillo} />
+    <g fill={INK.teal}>
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="79" y="66" width="6" height="8" rx="1.5" transform={`rotate(${a} 82 82)`} />)}
+      <circle cx="82" cy="82" r="11" />
+    </g>
+    <circle cx="82" cy="82" r="4" fill={INK.tinta} />
+    <rect x="66" y="104" width="32" height="10" rx="2" fill={INK.noche} />
+    <rect x="69" y="107.5" width="18" height="3" rx="1.5" fill={INK.brillo} />
+    {/* the report out */}
+    <rect x="112" y="70" width="38" height="58" rx="3" fill={INK.blanco} stroke={INK.tinta} strokeWidth="2.5" />
+    <rect x="118" y="77" width="18" height="4" rx="2" fill={INK.tinta} />
+    <rect x="118" y="84" width="12" height="3" rx="1.5" fill={INK.agua} />
+    {[10, 18, 14, 24].map((h, i) => (
+      <rect key={i} x={119 + i * 7} y={120 - h} width="5" height={h} rx="1" fill={i % 2 === 0 ? INK.teal : INK.tinta} />
+    ))}
+    <path d="M117 120.5h28" {...line(1.5, INK.tinta)} />
+    <circle cx="148" cy="72" r="9" fill={INK.teal} stroke={INK.tinta} strokeWidth="2" />
+    <path d="M144 72l3 3 5-6" {...line(2.2, INK.blanco)} />
+    <path d="M0 166h164v10H0z" fill={INK.agua} />
+  </>
+)
+
+const DRAWINGS: Record<WindowId, () => ReactNode> = {
+  web: Web,
+  apps: Apps,
+  codigo: Codigo,
+  tutoriales: Tutoriales,
+  sistemas: Sistemas,
+  servidores: Servidores,
+  automatizacion: Automatizacion,
+}
+
+export function Drawing({ room, ...box }: { room: WindowId; x: number; y: number; width: number; height: number }) {
   const Picture = DRAWINGS[room]
   return (
     <svg className={`drawing drawing-${room}`} viewBox="0 0 164 176" aria-hidden="true" {...box}>
@@ -214,9 +270,11 @@ export function Drawing({ room, ...box }: { room: RoomId; x: number; y: number; 
   )
 }
 
-/** One room's window on its wall, without the sign: for cards and generated covers. Still. */
-export function RoomWindow({ room: id }: { room: RoomId }) {
-  const room = workshopRooms.find((r) => r.id === id)!
+const LOOKS: readonly RoomWindowLook[] = [...workshopRooms, ...backRooms]
+
+/** One room's window on its wall, without the sign: for cards and generated covers. Moves only inside a LiveScene. */
+export function RoomWindow({ room: id }: { room: WindowId }) {
+  const room = LOOKS.find((r) => r.id === id)!
   return (
     <div aria-hidden="true" className="grid h-full w-full place-items-center" style={{ background: room.wall }}>
       <svg className="h-[82%] w-auto" viewBox="-4 -4 172 184">
