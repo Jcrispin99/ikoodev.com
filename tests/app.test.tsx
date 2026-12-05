@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../src/routes'
@@ -15,6 +15,11 @@ function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
   return router
+}
+
+/** Fake time going by in small steps, so each timer's effects are in place before the next one is due. */
+function letPass(ms: number) {
+  for (let passed = 0; passed < ms; passed += 500) act(() => void vi.advanceTimersByTime(500))
 }
 
 describe('home page', () => {
@@ -68,6 +73,40 @@ describe('home page', () => {
       expect(movers[i]).toHaveTextContent(mover.caption)
       await userEvent.click(within(movers[i]!).getByRole('button', { name: mover.reaction.button }))
       expect(within(movers[i]!).getByRole('status')).toHaveTextContent(mover.reaction.reply)
+    }
+  })
+
+  it('has the drone bring each business a package: someone comes out for it and the business is upgraded', () => {
+    vi.useFakeTimers()
+    try {
+      renderAt('/')
+      const rooms = within(screen.getByRole('list', { name: 'El taller de ikoodev, de noche' })).getAllByRole('listitem')
+      const drone = within(screen.getByRole('list', { name: 'En la calle' })).getAllByRole('listitem')[2]!
+      expect(drone).toHaveTextContent('v1.0')
+      expect(rooms[0]).not.toHaveTextContent('Versión instalada')
+
+      letPass(20_000)
+      expect(rooms[0]).toHaveTextContent('Versión instalada: v1.0')
+      expect(rooms[1]).toHaveTextContent('Versión instalada: v1.0')
+
+      // A second round brings the next version.
+      letPass(60_000)
+      expect(rooms[0]).toHaveTextContent('Versión instalada: v1.1')
+      expect(drone).toHaveTextContent('v1.1')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops the drone round while the workshop is paused', () => {
+    vi.useFakeTimers()
+    try {
+      renderAt('/')
+      fireEvent.click(screen.getByRole('button', { name: 'Pausar el taller' }))
+      letPass(60_000)
+      expect(screen.queryByText('Versión instalada:')).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
     }
   })
 

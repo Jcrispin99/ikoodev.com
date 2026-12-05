@@ -9,8 +9,8 @@ export type RoomId = 'web' | 'apps' | 'codigo' | 'tutoriales' | 'sistemas' | 'se
 /** Every window there is a drawing for: the rooms on the street, plus the back rooms. */
 export type WindowId = RoomId | 'automatizacion'
 
-/** What a standing person does: waves, films with the phone, jumps for joy, or points at a screen. */
-export type Gesture = 'waves' | 'films' | 'jumps' | 'points'
+/** What a standing person does: waves, films with the phone, jumps for joy, points at a screen, or reaches for a package. */
+export type Gesture = 'waves' | 'films' | 'jumps' | 'points' | 'receives'
 
 export type Looks = { skin: string; hair: string; top: string; long?: boolean; gesture: Gesture }
 
@@ -34,6 +34,8 @@ export type Room = RoomWindowLook & {
   bubble?: { title: string; detail: string; turn: number }
   /** Someone outside, on the sidewalk. */
   visitor?: Looks
+  /** Who comes out of the business when the drone brings its package. */
+  staff: Looks
 }
 
 const SKIN = { oscura: '#8d5a3b', media: '#a86f48', clara: '#c98a5e' } as const
@@ -50,6 +52,7 @@ export const workshopRooms: readonly Room[] = [
     reaction: { button: 'Publicar la página', reply: '¡Publicada! Ya está en línea.' },
     bubble: { title: 'Web en línea', detail: 'recién publicada', turn: 0.4 },
     visitor: { skin: SKIN.media, hair: HAIR.negro, top: '#ffffff', long: true, gesture: 'jumps' },
+    staff: { skin: SKIN.clara, hair: HAIR.castano, top: '#112e43', gesture: 'receives' },
   },
   {
     id: 'apps',
@@ -60,6 +63,7 @@ export const workshopRooms: readonly Room[] = [
     glass: '#d4f1f3',
     reaction: { button: 'Mandar un aviso al celular', reply: '¡Ding! Te llegó un aviso.' },
     visitor: { skin: SKIN.oscura, hair: HAIR.negro, top: '#6fe3e8', gesture: 'films' },
+    staff: { skin: SKIN.media, hair: HAIR.negro, top: '#20a3ab', long: true, gesture: 'receives' },
   },
   {
     id: 'codigo',
@@ -70,6 +74,7 @@ export const workshopRooms: readonly Room[] = [
     glass: '#0c2a3d',
     reaction: { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' },
     bubble: { title: 'Tests en verde', detail: 'todo pasa', turn: 6.4 },
+    staff: { skin: SKIN.oscura, hair: HAIR.negro, top: '#20a3ab', gesture: 'receives' },
   },
   {
     id: 'tutoriales',
@@ -80,6 +85,7 @@ export const workshopRooms: readonly Room[] = [
     glass: '#e9f8f8',
     reaction: { button: 'Saludar a la cámara', reply: '¡Hola! Empezamos la clase.' },
     bubble: { title: 'Clase grabada', detail: 'lista para editar', turn: 12.4 },
+    staff: { skin: SKIN.clara, hair: HAIR.negro, top: '#ffffff', long: true, gesture: 'receives' },
   },
   {
     id: 'sistemas',
@@ -90,6 +96,7 @@ export const workshopRooms: readonly Room[] = [
     glass: '#ffffff',
     reaction: { button: 'Actualizar el panel', reply: 'Listo: el panel está al día.' },
     visitor: { skin: SKIN.clara, hair: HAIR.cano, top: '#112e43', gesture: 'points' },
+    staff: { skin: SKIN.oscura, hair: HAIR.castano, top: '#127880', gesture: 'receives' },
   },
   {
     id: 'servidores',
@@ -99,6 +106,7 @@ export const workshopRooms: readonly Room[] = [
     ink: '#ffffff',
     glass: '#041119',
     reaction: { button: 'Despertar al gato', reply: '¡Miau! Todo sigue en línea.' },
+    staff: { skin: SKIN.media, hair: HAIR.cano, top: '#6fe3e8', gesture: 'receives' },
   },
 ]
 
@@ -118,7 +126,8 @@ export type Mover = {
   reaction: Reaction
 }
 
-/** Kody is ikoodev's mascot. The robot and the drone carry a v1.0: what ikoodev delivers. */
+/** Kody is ikoodev's mascot. The robot carries a v1.0: what ikoodev delivers. The drone goes from business to
+ *  business with a package; someone comes out for it and the business is upgraded (lib/delivery.ts). */
 export const street: readonly Mover[] = [
   {
     id: 'kody',
@@ -132,8 +141,8 @@ export const street: readonly Mover[] = [
   },
   {
     id: 'dron',
-    caption: 'Un dron cruza el cielo con una caja que dice v1.0.',
-    reaction: { button: 'Pedirle la v1.0 al dron', reply: '¡v1.0 entregada!' },
+    caption: 'Un dron reparte mejoras: le baja un paquete a cada negocio, alguien sale a recogerlo y el negocio queda actualizado.',
+    reaction: { button: 'Preguntarle al dron qué lleva', reply: 'Llevo una mejora a cada negocio.' },
   },
 ]
 
@@ -145,6 +154,9 @@ export const peekLines = {
   meetings: '¿Hablamos? Elige una.',
   faq: '¿Dudas? Aquí te respondo.',
 } as const
+
+/** Read before a business's version once the drone has upgraded it: "Versión instalada: v1.0". */
+export const upgradeLabel = 'Versión instalada:'
 
 /** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */
 export const motionButton = { pause: 'Pausar', play: 'Mover' } as const

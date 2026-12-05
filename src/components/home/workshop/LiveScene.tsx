@@ -2,10 +2,15 @@
 // pillar card. The motion lives in styles/workshop.css under `.live`; this
 // wrapper stops it off screen, gives visitors a round button to pause it, and
 // turns every pair of eyes in it toward the visitor's pointer.
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { motionButton } from '../../../content/workshop'
 import { lookToward } from '../../../lib/gaze'
 import { Pause, Play } from '../../ui/icons'
+
+const Alive = createContext(true)
+
+/** Whether the live scene around is moving: on screen and not paused. Outside any scene: yes. */
+export const useAlive = () => useContext(Alive)
 
 /** How far eyes move toward the pointer, in their drawing's units, unless they say otherwise (`data-reach`). */
 const REACH = 1.6
@@ -66,10 +71,11 @@ export function LiveScene({ name, className, children }: { name: string; classNa
   const scene = useRef<HTMLDivElement>(null)
   const onScreen = useOnScreen(scene)
   const [paused, setPaused] = useState(false)
-  useGaze(scene, onScreen && !paused)
+  const alive = onScreen && !paused
+  useGaze(scene, alive)
   return (
     <div ref={scene} className={`live ${className}${paused || !onScreen ? ' is-still' : ''}`}>
-      {children}
+      <Alive value={alive}>{children}</Alive>
       <button type="button" className="pause" aria-label={`${paused ? motionButton.play : motionButton.pause} ${name}`} onClick={() => setPaused(!paused)}>
         {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
       </button>

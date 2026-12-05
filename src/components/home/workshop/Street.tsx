@@ -1,9 +1,11 @@
 // Who moves on the street, in front of the rooms: Kody (ikoodev's mascot) and a
-// delivery robot on the sidewalk, a drone in the sky. Each one stops while you
-// point at it and answers a click. The motion lives in styles/workshop.css;
+// delivery robot on the sidewalk, a drone in the sky. Kody and the robot stop
+// while you point at them; all three answer a click. The drone does its round
+// (lib/delivery.ts): it hovers over a business and lowers its package. The motion lives in styles/workshop.css;
 // without it each one stands still at its spot, complete.
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { street, type Mover, type MoverId } from '../../../content/workshop'
+import type { DeliveryPhase } from '../../../lib/delivery'
 import { INK, line } from './Drawings'
 import { DARK } from './Person'
 import { Answer, useReaction } from './Reaction'
@@ -13,6 +15,15 @@ const Limb = ({ d, fill = INK.hielo }: { d: string; fill?: string }) => (
   <>
     <path d={d} {...line(11, DARK)} />
     <path d={d} {...line(6, fill)} />
+  </>
+)
+
+/** A package, 42 × 34: a box with a tape strip and the version it brings. */
+export const Parcel = ({ x, y, label }: { x: number; y: number; label: string }) => (
+  <>
+    <rect x={x} y={y} width="42" height="34" rx="4" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
+    <rect x={x + 1.5} y={y + 1.5} width="39" height="6" fill={INK.agua} />
+    <text className="box-text" x={x + 21} y={y + 27} textAnchor="middle" fill={INK.tinta}>{label}</text>
   </>
 )
 
@@ -70,9 +81,7 @@ const DeliveryRobot = () => (
     <path d="M88 0V36" stroke={DARK} strokeWidth="3" />
     <path className="flag" d="M88 1h22l-6 7 6 7H88z" fill={INK.teal} stroke={DARK} strokeWidth="2" />
     <g className="robot-box">
-      <rect x="30" y="-8" width="44" height="34" rx="4" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
-      <rect x="31.5" y="-6.5" width="41" height="6" fill={INK.agua} />
-      <text className="box-text" x="52" y="19" textAnchor="middle" fill={INK.tinta}>v1.0</text>
+      <Parcel x={31} y={-8} label="v1.0" />
     </g>
     <rect x="0" y="34" width="104" height="46" rx="10" fill={INK.hielo} stroke={DARK} strokeWidth="4" />
     <g className="robot-lid">
@@ -93,10 +102,18 @@ const DeliveryRobot = () => (
   </svg>
 )
 
-/** A drone with two eyes, carrying the v1.0 on two strings. */
-const Drone = () => (
+/** How far down the drone lowers its package, in its own units: to the hands of whoever comes out. */
+const DROP = 234
+
+/** A drone with two eyes. Its load (the package on two strings) goes down on a cable to whoever comes out for it. */
+const Drone = ({ carries }: { carries: string }) => (
   <svg className="drone" viewBox="-20 -2 190 106" aria-hidden="true">
     <g className="drone-body">
+      <g className="drone-load">
+        <rect className="drone-cable" x="74" y={48 - DROP} width="2" height={DROP} fill={DARK} />
+        <path d="M62 48l6 22M88 48l-6 22" stroke={DARK} strokeWidth="2" />
+        <Parcel x={54} y={68} label={carries} />
+      </g>
       <rect x="73" y="0" width="4" height="12" fill={DARK} />
       <circle className="kody-light" cx="75" cy="4" r="5" fill={INK.brillo} stroke={DARK} strokeWidth="2" />
       <rect x="8" y="12" width="6" height="12" fill={DARK} />
@@ -104,12 +121,6 @@ const Drone = () => (
       <ellipse className="rotor" cx="11" cy="11" rx="28" ry="4" fill={INK.brillo} opacity="0.75" />
       <ellipse className="rotor" cx="139" cy="11" rx="28" ry="4" fill={INK.brillo} opacity="0.75" />
       <rect x="0" y="22" width="150" height="7" rx="3.5" fill={DARK} />
-      <path className="drone-strings" d="M62 48l6 22M88 48l-6 22" stroke={DARK} strokeWidth="2" />
-      <g className="drone-box">
-        <rect x="54" y="68" width="42" height="34" rx="4" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
-        <rect x="55.5" y="69.5" width="39" height="6" fill={INK.agua} />
-        <text className="box-text" x="75" y="95" textAnchor="middle" fill={INK.tinta}>v1.0</text>
-      </g>
       <rect x="38" y="14" width="74" height="34" rx="17" fill={INK.teal} stroke={DARK} strokeWidth="4" />
       <rect x="56" y="21" width="38" height="18" rx="9" fill={DARK} />
       <g className="eyes" data-reach="3">
@@ -120,27 +131,34 @@ const Drone = () => (
   </svg>
 )
 
-const DRAWINGS: Record<MoverId, () => ReactNode> = { kody: Kody, robot: DeliveryRobot, dron: Drone }
+/** Where the drone is on its round: over which business (`stop`), what it is doing there, and the version it carries. */
+export type DroneRound = { stop: number; phase: DeliveryPhase; carries: string }
 
-function MoverItem({ mover }: { mover: Mover }) {
+/** The drone's place over a business, in street units: its package hangs over the hands of whoever comes out. */
+const overBusiness = (stop: number) => 32 + 192 * stop
+
+function MoverItem({ mover, state = '', style, children }: { mover: Mover; state?: string; style?: CSSProperties; children: ReactNode }) {
   const [reacting, react] = useReaction()
-  const Picture = DRAWINGS[mover.id]
   return (
-    <li className={`mover mover-${mover.id}${reacting ? ' is-reacting' : ''}`}>
+    <li className={`mover mover-${mover.id}${state}${reacting ? ' is-reacting' : ''}`} style={style}>
       <span className="sr-only">{mover.caption}</span>
       <div className="walker">
-        <Picture />
+        {children}
         <Answer reaction={mover.reaction} reacting={reacting} onReact={react} />
       </div>
     </li>
   )
 }
 
-export function Street() {
+export function Street({ drone }: { drone: DroneRound }) {
+  const pictures: Record<MoverId, ReactNode> = { kody: <Kody />, robot: <DeliveryRobot />, dron: <Drone carries={drone.carries} /> }
+  const round = { state: ` is-${drone.phase}`, style: { '--at': overBusiness(drone.stop) } as CSSProperties }
   return (
     <ul className="street" aria-label="En la calle">
       {street.map((mover) => (
-        <MoverItem key={mover.id} mover={mover} />
+        <MoverItem key={mover.id} mover={mover} {...(mover.id === 'dron' ? round : {})}>
+          {pictures[mover.id]}
+        </MoverItem>
       ))}
     </ul>
   )

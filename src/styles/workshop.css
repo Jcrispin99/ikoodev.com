@@ -145,7 +145,8 @@
 .mover-robot { top: calc(289 * var(--u)); width: calc(101 * var(--u)); }
 .mover-robot .walker { transform: translateX(calc(80 * var(--u))); }
 .mover-dron { top: calc(4 * var(--u)); width: calc(168 * var(--u)); }
-.mover-dron .walker { transform: translateX(calc(270 * var(--u))); }
+/* The drone hovers over the business it is delivering to (--at, set by Street.tsx) and glides to the next one. */
+.mover-dron .walker { transform: translateX(calc(var(--at) * var(--u))); transition: transform 3s cubic-bezier(0.45, 0, 0.2, 1); }
 .mover .react { border-radius: calc(14 * var(--u)); }
 .mover .reply { top: auto; bottom: calc(100% + 4 * var(--u)); left: calc(-10 * var(--u)); max-width: none; white-space: nowrap; padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); font-size: calc(14 * var(--u)); }
 .mover-dron .reply { top: calc(100% + 4 * var(--u)); bottom: auto; left: calc(20 * var(--u)); }
@@ -223,6 +224,7 @@
 .arm { transform-origin: 36px 38px; }
 .arm-waves, .arm-jumps { transform: rotate(40deg); }
 .arm-points { transform: rotate(22deg); }
+.arm-receives { transform: rotate(40deg); }
 .arm-back { transform-origin: 60px 38px; }
 .head { transform-origin: 48px 26px; }
 
@@ -253,7 +255,6 @@
 .kody-arm { transform-origin: 10px 66px; transition: transform 0.3s var(--ease-out-strong); }
 .robot-lid { transform-origin: 104px 33px; transition: transform 0.35s var(--ease-out-strong); }
 .robot-box { opacity: 0; transform: translateY(26px); transition: transform 0.4s var(--ease-out-strong) 0.15s, opacity 0.2s 0.15s; }
-.drone-box { transition: transform 0.9s cubic-bezier(0.55, 0, 1, 0.45); }
 .rotor { transform-box: fill-box; transform-origin: center; }
 /* Kody at the end of the page, right of the call to action: still, points at the button, looks at you,
    waves when you point at the button or at it. Its bubble opens to the left, toward the page. */
@@ -299,14 +300,57 @@
 .peek-waving .kody-hello { opacity: 1; }
 .peek-waving .peek-hand { animation: peek-wave 0.22s ease-in-out infinite alternate; }
 
+/* A delivery (lib/delivery.ts). The drone lowers its load on a cable while someone steps out of the business,
+   arm up; they take the package back in (the drone's load vanishes into their hands), and the business shows
+   the version it now runs. Each part is a state with a still picture, so nothing is missing without motion. */
+.drone-load { transition: transform 1.5s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.25s; }
+.drone-cable { opacity: 0; transition: opacity 0.2s; }
+.is-lowering .drone-load, .is-collected .drone-load { transform: translateY(234px); }
+.is-lowering .drone-cable { opacity: 1; }
+.is-collected .drone-load, .is-upgraded .drone-load { opacity: 0; }
+.is-upgraded .drone-load { transition: transform 0.1s 0.3s, opacity 0.2s; }
+.receiver {
+  position: absolute;
+  z-index: 1;
+  left: calc(44 * var(--u));
+  bottom: calc(-14 * var(--u));
+  width: calc(58 * var(--u));
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(-18 * var(--u))) scale(0.8);
+  transform-origin: 50% 100%;
+  transition: transform 0.5s var(--ease-out-strong), opacity 0.25s;
+}
+.is-lowering .receiver { opacity: 1; transform: none; }
+.is-collected .receiver { transition-delay: 0.55s; }
+.held { position: absolute; left: calc(-10.5 * var(--u)); top: calc(-13 * var(--u)); width: calc(40.7 * var(--u)); overflow: visible; opacity: 0; transition: opacity 0.2s 0.55s; }
+.is-collected .held { opacity: 1; transition: none; }
+.upgrade {
+  position: absolute;
+  z-index: 2;
+  right: calc(8 * var(--u));
+  top: calc(48 * var(--u));
+  margin: 0;
+  padding: calc(3 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--color-brillo);
+  box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--color-abismo);
+  color: var(--color-tinta);
+  font-size: calc(13 * var(--u));
+  font-weight: 900;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.upgrade::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--color-brillo); opacity: 0; }
+.is-upgraded .upgrade { animation: upgrade-pop 0.6s var(--ease-out-strong); }
+.is-upgraded .upgrade::after { animation: upgrade-ring 1s ease-out; }
+
 /* Answering a click. The still picture of each answer reads without motion too (reduced motion). */
 .is-reacting .kody-eyes { opacity: 0; }
 .is-reacting .kody-hello { opacity: 1; }
 .is-reacting .kody-arm { transform: rotate(122deg); }
 .is-reacting .robot-lid { transform: rotate(30deg); }
 .is-reacting .robot-box { opacity: 1; transform: none; }
-.is-reacting .drone-strings { opacity: 0; }
-.is-reacting .drone-box { transform: translateY(340px); }
 .is-reacting .coder .face-side { opacity: 0; }
 .is-reacting .coder .face-front { opacity: 1; }
 .is-reacting .coder .head { transform: rotate(-4deg); }
@@ -328,7 +372,6 @@
   & .kody-light { animation: blink 1.2s steps(2, jump-none) infinite alternate; }
   & .mover-robot .walker { animation: robot-roll 20s ease-in-out infinite; }
   & .robot { animation: idle 0.3s ease-in-out infinite alternate; }
-  & .mover-dron .walker { animation: fly 18s linear -6s infinite; }
   & .drone-body { animation: hover 2.4s ease-in-out infinite; }
   & .rotor { animation: rotor 0.24s linear infinite; }
   /* Pointing at one, or focusing its button, stops it where it is, so it can be clicked. Answering too. */
@@ -446,7 +489,8 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes kody-walk { 0%, 14% { transform: translateX(calc(1090 * var(--u))); } 40%, 60% { transform: translateX(calc(700 * var(--u))); } 86%, 100% { transform: translateX(calc(1090 * var(--u))); } }
 @keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(560 * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
-@keyframes fly { from { transform: translateX(calc(1300 * var(--u))); } 75%, to { transform: translateX(calc(-180 * var(--u))); } }
+@keyframes upgrade-pop { from { transform: scale(0); } 60% { transform: scale(1.3); } }
+@keyframes upgrade-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.9, 2.6); } }
 @keyframes idle { to { transform: translateY(-1.5px); } }
 @keyframes hover { 50% { transform: translateY(-5px); } }
 @keyframes rotor { 50% { transform: scaleX(0.3); } }

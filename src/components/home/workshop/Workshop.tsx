@@ -1,14 +1,15 @@
 // The night workshop: a row of lit rooms, one per thing ikoodev does, on a
 // street that scrolls sideways on phones. Everything is measured in --u (one
 // unit of a 1280-wide drawing), so it scales as one picture.
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { workshopRooms, type Room } from '../../../content/workshop'
+import { useEffect, useReducer, useRef, type CSSProperties } from 'react'
+import { upgradeLabel, workshopRooms, type Room } from '../../../content/workshop'
+import { firstDelivery, nextDelivery, received, version, type Delivery, type DeliveryPhase } from '../../../lib/delivery'
 import { Check } from '../../ui/icons'
 import { Drawing } from './Drawings'
-import { LiveScene } from './LiveScene'
+import { LiveScene, useAlive } from './LiveScene'
 import { DARK, Person } from './Person'
 import { Answer, useReaction } from './Reaction'
-import { Street } from './Street'
+import { Parcel, Street } from './Street'
 
 /** The city behind: dark blocks with a few lit windows, some of which blink. */
 const Skyline = () => (
@@ -50,11 +51,28 @@ function RoomFacade({ room }: { room: Room }) {
   )
 }
 
-function RoomItem({ room }: { room: Room }) {
+/** How long each part of a delivery lasts: the flight there, the package going down, the way back in, the upgrade. */
+const PHASE_MS: Record<DeliveryPhase, number> = { arriving: 3400, lowering: 1700, collected: 1300, upgraded: 3000 }
+
+/** The drone's round, while the scene around is moving. With reduced motion it stays where it starts. */
+function useDelivery(stops: number): Delivery {
+  const alive = useAlive()
+  const [delivery, advance] = useReducer((now: Delivery) => nextDelivery(now, stops), firstDelivery)
+  useEffect(() => {
+    if (!alive || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(advance, PHASE_MS[delivery.phase])
+    return () => clearTimeout(timer)
+  }, [alive, delivery])
+  return delivery
+}
+
+/** `delivery`: what the drone is doing at this room right now, if it is here. `packages`: how many it has got so far. */
+function RoomItem({ room, delivery, packages }: { room: Room; delivery?: DeliveryPhase; packages: number }) {
   const [reacting, react] = useReaction()
+  const state = `${delivery ? ` is-${delivery}` : ''}${reacting || delivery === 'upgraded' ? ' is-reacting' : ''}`
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li className={`room room-${room.id} sees-you${reacting ? ' is-reacting' : ''}`} style={turn}>
+    <li className={`room room-${room.id} sees-you${state}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
@@ -71,13 +89,29 @@ function RoomItem({ room }: { room: Room }) {
           <Person looks={room.visitor} />
         </div>
       )}
+      <div className="receiver">
+        <Person looks={room.staff} />
+        <svg className="held" viewBox="0 0 46 38" aria-hidden="true">
+          <Parcel x={2} y={2} label={version(packages)} />
+        </svg>
+      </div>
+      {packages > 0 && (
+        <p className="upgrade">
+          <span className="sr-only">{upgradeLabel} </span>
+          {version(packages - 1)}
+        </p>
+      )}
       <Answer reaction={room.reaction} reacting={reacting} onReact={react} />
     </li>
   )
 }
 
-export function Workshop() {
+function Scene() {
   const scroller = useRef<HTMLDivElement>(null)
+  const delivery = useDelivery(workshopRooms.length)
+  // What each room has got. The package in hand counts only once it has upgraded the room.
+  const packages = workshopRooms.map((_, stop) => received(delivery.done, stop, workshopRooms.length))
+  const carried = packages[delivery.stop]! - (delivery.phase === 'upgraded' ? 1 : 0)
 
   // On narrow screens the street is wider than the screen: start with the coder in the middle.
   useEffect(() => {
@@ -91,23 +125,31 @@ export function Workshop() {
   }, [])
 
   return (
-    <LiveScene name="el taller" className="workshop">
+    <>
       <div ref={scroller} className="scroller">
         <div className="track">
           <Skyline />
           <Rig />
           <ul className="rooms" aria-label="El taller de ikoodev, de noche">
-            {workshopRooms.map((room) => (
-              <RoomItem key={room.id} room={room} />
+            {workshopRooms.map((room, stop) => (
+              <RoomItem key={room.id} room={room} delivery={stop === delivery.stop ? delivery.phase : undefined} packages={packages[stop]!} />
             ))}
           </ul>
-          <Street />
+          <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} />
         </div>
       </div>
       <p className="hint" aria-hidden="true">
         <span className="if-narrow">Desliza y toca las salas</span>
         <span className="if-wide">Haz clic en las salas y en Kody</span>
       </p>
+    </>
+  )
+}
+
+export function Workshop() {
+  return (
+    <LiveScene name="el taller" className="workshop">
+      <Scene />
     </LiveScene>
   )
 }
