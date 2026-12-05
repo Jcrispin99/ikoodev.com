@@ -3,6 +3,7 @@
 // unit of a 1280-wide drawing), so it scales as one picture.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { greeting, workshopRooms, type Room } from '../../../content/workshop'
+import { LOGO_INK_PATH, LOGO_TEAL_PATH, LOGO_VIEWBOX } from '../../../lib/logo-paths'
 import { Check } from '../../ui/icons'
 import { Drawing } from './Drawings'
 import { LiveScene } from './LiveScene'
@@ -30,6 +31,41 @@ const Rig = () => (
     <path d="M40 92h1200" strokeWidth="10" />
     <path d="M30 380V120M1250 380V120" strokeWidth="7" />
     <path d="M18 128h28M1234 128h28" strokeWidth="5" />
+  </svg>
+)
+
+const WHEELS = [22, 94] as const
+
+/** The ikoodev van: white box with the logo, teal cab, someone at the wheel, headlight on.
+ *  52 units tall, so it fits the asphalt below the sidewalk and never covers anyone. Light colours: it drives on dark asphalt. */
+const Van = () => (
+  <svg className="van" viewBox="0 0 120 52" aria-hidden="true">
+    <path d="M114 30l40-7v20l-40-9z" fill="#6fe3e8" opacity="0.18" />
+    <g className="chassis">
+      <path d="M8 4h62a4 4 0 0 1 4 4v34H4V8a4 4 0 0 1 4-4z" fill="#ffffff" />
+      <svg x="13" y="11" width="52" height="22" viewBox={LOGO_VIEWBOX}>
+        <path d={LOGO_TEAL_PATH} fill="#20a3ab" fillRule="evenodd" />
+        <path d={LOGO_INK_PATH} fill="#112e43" fillRule="evenodd" />
+      </svg>
+      <path d="M74 12h20c3 0 5 1.2 6.6 3.5L110 28h1a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H74z" fill="#20a3ab" />
+      <path d="M80 16h13c2 0 3.5.8 4.6 2.4L104 27H80z" fill="#d4f1f3" />
+      <circle cx="88" cy="23" r="4" fill="#a86f48" />
+      <path d="M84 22.5c0-6 8-6 8-1-2-2-6-2-8 1z" fill={DARK} />
+      <path d="M80 31h6" stroke="#dff1f2" strokeWidth="2" strokeLinecap="round" />
+      <rect x="110" y="30" width="4" height="4" rx="1" fill="#6fe3e8" />
+      <rect x="1" y="35" width="7" height="6" rx="2" fill="#9db4c0" />
+      <rect x="110" y="35" width="8" height="6" rx="2" fill="#9db4c0" />
+      {WHEELS.map((cx) => <circle key={cx} cx={cx} cy="42" r="10.5" fill="#061a26" />)}
+    </g>
+    {WHEELS.map((cx) => (
+      <g key={cx} className="wheel" style={{ transformOrigin: `${cx}px 42px` }}>
+        <circle cx={cx} cy="42" r="8" fill="#10232f" stroke="#4f7d8c" strokeWidth="1.5" />
+        <circle cx={cx} cy="42" r="4.6" fill="#dff1f2" />
+        {[0, 120, 240].map((a) => (
+          <circle key={a} cx={cx} cy="39.4" r="0.9" fill="#4f7d8c" transform={`rotate(${a} ${cx} 42)`} />
+        ))}
+      </g>
+    ))}
   </svg>
 )
 
@@ -109,6 +145,9 @@ export function Workshop() {
               <RoomItem key={room.id} room={room} greeted={greeted} onGreet={() => setGreeted(true)} />
             ))}
           </ul>
+          <div className="ride">
+            <Van />
+          </div>
         </div>
       </div>
       <p className="hint" aria-hidden="true">
