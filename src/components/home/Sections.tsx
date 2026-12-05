@@ -82,11 +82,11 @@ export function Pillars() {
 const STEP_CARDS: readonly ReactNode[] = [
   <>
     <span className="w-fit max-w-[85%] rounded-xl rounded-bl-sm bg-niebla px-3 py-2">Tengo una idea para mi negocio…</span>
-    <span className="w-fit max-w-[85%] self-end justify-self-end rounded-xl rounded-br-sm bg-teal px-3 py-2 font-semibold text-abismo">Cuéntanos cómo trabajas hoy</span>
+    <span className="w-fit max-w-[85%] self-end justify-self-end rounded-xl rounded-br-sm bg-teal px-3 py-2 font-semibold text-abismo motion-safe:transition-transform motion-safe:duration-300 can-hover:group-hover:-translate-x-2">Cuéntanos cómo trabajas hoy</span>
   </>,
   <>
     <strong>Pantallas y alcance</strong>
-    <span className="grid grid-cols-3 gap-2" aria-hidden="true">
+    <span className="grid origin-bottom-left grid-cols-3 gap-2 motion-safe:transition-transform motion-safe:duration-300 can-hover:group-hover:scale-[1.04]" aria-hidden="true">
       <span className="col-span-3 h-3 rounded bg-hielo" />
       <span className="col-span-2 h-12 rounded bg-agua" />
       <span className="h-12 rounded bg-hielo" />
@@ -94,12 +94,15 @@ const STEP_CARDS: readonly ReactNode[] = [
   </>,
   <>
     <strong>Entrega lista para probar</strong>
-    <span className="h-2 rounded-full bg-[linear-gradient(90deg,var(--color-teal-texto)_70%,var(--color-hielo)_70%)]" />
+    {/* 70% done; pointing at the step fills it */}
+    <span className="h-2 overflow-hidden rounded-full bg-hielo">
+      <span className="block h-full origin-left scale-x-[0.7] bg-teal-texto motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out-strong can-hover:group-hover:scale-x-100" />
+    </span>
     <span className="flex items-center gap-2 font-semibold"><Check className="size-5 text-teal-texto" />Pruébala mientras avanzamos</span>
   </>,
   <>
     <span className="flex items-center gap-2 font-bold"><Check className="size-5 text-teal-texto" />Publicado</span>
-    <svg viewBox="0 0 160 48" className="h-12 w-full" aria-hidden="true">
+    <svg viewBox="0 0 160 48" className="h-12 w-full origin-bottom motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out-strong can-hover:group-hover:scale-y-[1.18]" aria-hidden="true">
       <path d="M4 42 34 34 62 38 94 22 122 26 156 6" fill="none" stroke="var(--color-teal-texto)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
     <span className="text-pizarra">Seguimos mejorando contigo</span>
@@ -114,8 +117,8 @@ export function ProcessSteps() {
         <h2 id="proceso-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
         <ol className="mt-[clamp(28px,3.4vw,44px)] grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="grid content-start gap-5">
-              <div aria-hidden="true" className="grid min-h-[11.75rem] content-center gap-2.5 rounded-2xl bg-white p-6 leading-snug text-tinta">
+            <li key={step.title} className="group grid content-start gap-5">
+              <div aria-hidden="true" className="grid min-h-[11.75rem] content-center gap-2.5 rounded-2xl bg-white p-6 leading-snug text-tinta motion-safe:transition-transform motion-safe:duration-200 can-hover:group-hover:-translate-y-1">
                 {STEP_CARDS[i]}
               </div>
               <div className="grid grid-cols-[2.75rem_1fr] gap-x-3.5 gap-y-1.5">
