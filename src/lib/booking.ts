@@ -52,7 +52,10 @@ export function upcomingDays(now: Date, count: number, weekdays: readonly number
   return days
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+/** One address and nothing else: the server writes it into mail headers (To, Reply-To), where these characters mean more. */
+const EMAIL = /^[^\s@,;<>"()\\:[\]]+@[^\s@,;<>"()\\:[\]]+\.[^\s@,;<>"()\\:[\]]{2,}$/
+
+export const isEmail = (text: string) => EMAIL.test(text)
 
 export function validateRequest(r: MeetingRequest): RequestErrors {
   const errors: RequestErrors = {}
@@ -61,7 +64,7 @@ export function validateRequest(r: MeetingRequest): RequestErrors {
   if (!r.time) errors.time = 'Elige una hora.'
   if (!r.name.trim()) errors.name = 'Escribe tu nombre.'
   if (!r.email.trim()) errors.email = 'Escribe tu correo para poder responderte.'
-  else if (!EMAIL.test(r.email.trim())) errors.email = 'Ese correo no parece válido. Revisa que tenga @ y dominio.'
+  else if (!isEmail(r.email.trim())) errors.email = 'Ese correo no parece válido. Revisa que tenga @ y dominio.'
   if (!r.message.trim()) errors.message = 'Cuéntanos en una o dos frases qué necesitas.'
   if (!r.consent) errors.consent = 'Necesitamos tu permiso para usar estos datos y responderte.'
   return errors
@@ -69,27 +72,34 @@ export function validateRequest(r: MeetingRequest): RequestErrors {
 
 /** The email ikoodev receives. Call only with a request that passed validateRequest. */
 export function composeRequest(r: MeetingRequest, timeZoneLabel: string): { subject: string; body: string } {
-  const type = meetingTypes.find((t) => t.id === r.type)
-  if (!type) throw new Error(`Unknown meeting type "${r.type}"`)
+  const type = typeOf(r)
   const date = parseIsoDate(r.day)
   const short = `${WEEKDAYS_SHORT[date.getDay()]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`
-  const long = `${WEEKDAYS_LONG[date.getDay()]} ${date.getDate()} de ${MONTHS_LONG[date.getMonth()]} de ${date.getFullYear()}`
+  const body = ['Hola, equipo de ikoodev:', '', 'Quiero agendar una reunión.', '', requestDetails(r, timeZoneLabel)].join('\n')
+  return { subject: `Solicitud de reunión: ${type.title}, ${short}, ${r.time}`, body }
+}
 
-  const lines = [
-    'Hola, equipo de ikoodev:',
-    '',
-    'Quiero agendar una reunión.',
-    '',
+/** What the visitor asked for, one line per field, ending with their message. Shared by ikoodev's email and the visitor's receipt. */
+export function requestDetails(r: MeetingRequest, timeZoneLabel: string): string {
+  const type = typeOf(r)
+  const date = parseIsoDate(r.day)
+  const long = `${WEEKDAYS_LONG[date.getDay()]} ${date.getDate()} de ${MONTHS_LONG[date.getMonth()]} de ${date.getFullYear()}`
+  return [
     `Tipo: ${type.title} (${type.minutes} min)`,
-    `Fecha propuesta: ${long}, ${r.time} (${timeZoneLabel})`,
+    `Fecha propuesta: ${long}, ${r.time} ${timeZoneLabel}`,
     `Nombre: ${r.name.trim()}`,
     `Correo: ${r.email.trim()}`,
     ...(r.company.trim() ? [`Empresa: ${r.company.trim()}`] : []),
     '',
     'Sobre el proyecto:',
     r.message.trim(),
-  ]
-  return { subject: `Solicitud de reunión: ${type.title}, ${short}, ${r.time}`, body: lines.join('\n') }
+  ].join('\n')
+}
+
+function typeOf(r: MeetingRequest) {
+  const type = meetingTypes.find((t) => t.id === r.type)
+  if (!type) throw new Error(`Unknown meeting type "${r.type}"`)
+  return type
 }
 
 function isoDate(d: Date): string {

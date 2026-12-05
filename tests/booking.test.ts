@@ -39,6 +39,18 @@ describe('validateRequest', () => {
     expect(validateRequest({ ...complete, email: 'ana@' }).email).toMatch(/válido/i)
   })
 
+  it('rejects addresses that a mail header would read as several, or as something else', () => {
+    for (const email of ['a,b@x.com', 'a;b@x.com', '<a@x.com>', 'a@x.com>', '"a"@x.com', 'a(b)@x.com', 'a:b@x.com', 'a\\b@x.com', 'a@[x].com']) {
+      expect(validateRequest({ ...complete, email }).email, email).toMatch(/válido/i)
+    }
+  })
+
+  it('still accepts the usual shapes of an address', () => {
+    for (const email of ['ana.perez+citas@empresa.com.pe', 'o\'brien@x.io', 'luis_2@sub-dominio.org']) {
+      expect(validateRequest({ ...complete, email }).email, email).toBeUndefined()
+    }
+  })
+
   it('does not accept a message made only of spaces', () => {
     expect(validateRequest({ ...complete, message: '   ' }).message).toBeDefined()
   })
@@ -62,7 +74,7 @@ describe('composeRequest', () => {
     )
     expect(subject).toBe('Solicitud de reunión: Consultoría técnica, mar 1 dic, 16:00')
     expect(body).toContain('Tipo: Consultoría técnica (45 min)')
-    expect(body).toContain('Fecha propuesta: martes 1 de diciembre de 2026, 16:00 (GMT-5)')
+    expect(body).toContain('Fecha propuesta: martes 1 de diciembre de 2026, 16:00 GMT-5')
     expect(body).toContain('Nombre: Luis')
     expect(body).toContain('Empresa: Clínica Sur')
     expect(body).toContain('Revisar nuestro sistema')
@@ -151,7 +163,7 @@ describe('the email ikoodev receives', () => {
         'Quiero agendar una reunión.',
         '',
         'Tipo: Proyecto nuevo (30 min)',
-        'Fecha propuesta: viernes 27 de noviembre de 2026, 10:00 (GMT-5)',
+        'Fecha propuesta: viernes 27 de noviembre de 2026, 10:00 GMT-5',
         'Nombre: Ana',
         'Correo: ana@x.pe',
         '',
