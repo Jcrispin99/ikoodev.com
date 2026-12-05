@@ -40,11 +40,11 @@ The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in
 | What | Where |
 |---|---|
 | Copy (home, header, footer, FAQ) | `src/content/site.ts` |
-| The night workshop (rooms, bubbles, who stands outside, what each answers to a click; Bit, the robot and the drone on the street) | `src/content/workshop.ts`; drawings in `src/components/home/workshop/`, motion in `src/styles/workshop.css` |
+| The night workshop (rooms, bubbles, who stands outside, what each answers to a click; Bit, the robot and the drone on the street; the line Bit says when it peeks into each section) | `src/content/workshop.ts`; drawings in `src/components/home/workshop/`, motion in `src/styles/workshop.css` |
 | Projects | `src/content/projects.ts`. Instructions are at the top of the file. Images go in `public/proyectos/<slug>/`. Set `status: 'published'` to show a project on the live site. |
 | Meeting types, days, hours, time zone | `src/content/booking.ts` |
 | Policies | `src/content/legal.ts`. Fill `entity`: anything left `null` shows as a highlighted `[completar: …]`. |
-| Pure logic (tested) | `src/lib/` (particles, booking, projects) |
+| Pure logic (tested) | `src/lib/` (particles, booking, projects, gaze, peek) |
 | Brand tokens | `src/styles/index.css` |
 | Shared button recipes | `src/components/ui.ts` |
 | Design system and interaction inventory | `DESIGN.md`. **Read it before any UI change.** |

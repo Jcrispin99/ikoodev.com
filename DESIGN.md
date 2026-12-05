@@ -82,7 +82,8 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Pause | Every live scene (the workshop, each pillar window) has its own round button, and pauses itself off screen | `LiveScene` (IntersectionObserver), `.is-still` |
 | Cards (projects, meetings) | Lift 2–4 px and get a navy ring on hover and focus. A project card's generated cover moves while pointed at or focused | Tailwind `hover:` / `focus-visible:`, `.wakes` |
 | Process cards | Pointing at a step lifts its card and plays it: the chat reply slides in, the screens grow, the bar fills, the graph rises | `group` + `can-hover:group-hover:` |
-| Closing | Bit looks at you, waves when you point at "Agendar reunión" (or at it), says hello when clicked | `ClosingBit`, `.closing-bit` |
+| Bit peeks | Below the workshop, Bit rises once over the edge of a card in each section (the Tutoriales pillar, the second project, step 3, the meeting list, the FAQ) when it is seen, says its line, looks at you and sinks back after 4 s. Pointing at it keeps it out; a click makes it wave and hide. Decoration only (`aria-hidden`); on phones the meeting list and the FAQ get room above so it never covers text | `BitPeek.tsx`, `lib/peek.ts`, `peekLines` in `content/workshop.ts`, `.peek` |
+| Closing | Bit stands on the right of the call to action (beside the button on phones), its arm pointing at "Agendar reunión". It looks at you, waves when you point at the button (or at it), says hello when clicked; its bubble opens to the left | `ClosingBit`, `.closing-bit` |
 | FAQ | One answer open at a time; the chevron turns, the answer opens smoothly | `<details name="faq">` with `::details-content` |
 | Buttons | Press down 2 px | `ui.ts` |
 | 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
@@ -91,7 +92,7 @@ The pillar cards and the generated project covers reuse the room drawings (`Room
 
 ## Motion rules
 
-- **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes. The one JavaScript motion is the eyes following the pointer (`useGaze`), because it follows input; it writes only `transform`.
+- **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes or transitions between CSS states. The one JavaScript motion is the eyes following the pointer (`useGaze`), because it follows input; it writes only `transform`. Bit's peek is a state machine in `lib/peek.ts`; the component only sets the state class and CSS moves it.
 - **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause buttons are hidden.
 - **Scope:** loops only run inside a live scene (`.live`, rendered by `LiveScene`: the workshop, the pillar windows, a project page's cover), or in a project card being pointed at (`.wakes`). Each live scene pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The loops sit under `:where(…)`, so any answer to a click (`.is-reacting`) wins over them.
 - **Answers:** a click's answer is a state (`.is-reacting`) with a still picture of its own, so with reduced motion the answer snaps into place and nothing is missing.
