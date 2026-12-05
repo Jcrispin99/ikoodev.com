@@ -20,7 +20,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 
 | Route | File |
 |---|---|
-| `/` | `pages/HomePage.tsx`: particle hero and pillars, projects bento, marquee, process, booking teaser, FAQ |
+| `/` | `pages/HomePage.tsx`: hero with the CÓDIGO sign and the night workshop, teal band, pillars, projects, process, meeting types, FAQ, closing |
 | `/proyectos/:slug` | `pages/ProjectPage.tsx` |
 | `/agendar` (`?tipo=proyecto\|consultoria\|mentoria`) | `pages/BookingPage.tsx` |
 | `/legal/privacidad`, `/legal/terminos`, `/legal/cookies` | `pages/LegalPage.tsx` |
@@ -40,11 +40,12 @@ The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in
 | What | Where |
 |---|---|
 | Copy (home, header, footer, FAQ) | `src/content/site.ts` |
+| The night workshop (rooms, bubbles, who stands outside) | `src/content/workshop.ts`; drawings in `src/components/home/workshop/`, motion in `src/styles/workshop.css` |
 | Projects | `src/content/projects.ts`. Instructions are at the top of the file. Images go in `public/proyectos/<slug>/`. Set `status: 'published'` to show a project on the live site. |
 | Meeting types, days, hours, time zone | `src/content/booking.ts` |
 | Policies | `src/content/legal.ts`. Fill `entity`: anything left `null` shows as a highlighted `[completar: …]`. |
-| Pure logic (tested) | `src/lib/` (particles, booking, projects, bento) |
-| Brand tokens, motion CSS | `src/styles/index.css` |
+| Pure logic (tested) | `src/lib/` (particles, booking, projects) |
+| Brand tokens | `src/styles/index.css` |
 | Shared button recipes | `src/components/ui.ts` |
 | Design system and interaction inventory | `DESIGN.md`. **Read it before any UI change.** |
 

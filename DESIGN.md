@@ -1,90 +1,104 @@
 # ikoodev, design system
 
-Values live in `src/styles/index.css` (`@theme`). This file explains the reasons behind them. If the two disagree, the CSS is right and this file needs updating.
+Values live in `src/styles/index.css` (`@theme`) and, for the hero, `src/styles/workshop.css`. This file explains the reasons behind them. If the two disagree, the CSS is right and this file needs updating.
 
-## Direction
+## Direction (v3)
 
-The v2 brief combines two references:
+The landing takes the language of **Reeleando**'s landing page (another ikoodev product), in ikoodev's colours:
 
-- **Sorvine** (horizonx.so) gives the structure and the atmosphere. Everything sits on a near-black canvas made of glowing particles that form shapes, react to the pointer and morph across scroll scenes. Headlines come in two weights, the navigation is a pill, and a stepper tracks progress.
-- **Vallora Estate** gives the interaction layer. Lines rise into view, cards react on hover, a cursor label follows the pointer, a marquee rolls the tagline, a deck of cards fans open, and the footer ends on a giant wordmark.
+- A flat drawing, not a photo or a glow. Shapes are solid colours with a dark ink outline (`abismo`).
+- Heavy type, Rubik at 800–900, short lines, Spanish with *tú*.
+- Sections are solid colour blocks: night, teal, white, mist, night, mist, white, cyan.
+- Chunky square-ish buttons that press down.
+- Motion only moves or fades things (`transform`, `opacity`), so a cheap phone does not stutter.
 
-Applied to ikoodev, the logo is an **i between code brackets**, read as "your idea, inside the code". The particles form the full logo. On scroll, the words fall away, the dot of the i drops and its stem tilts into the slash, so `<i>` becomes `</>` (Código). Then come a screen playing a lesson (Tutoriales) and a turning sphere (Tecnología).
+The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word is a giant teal sign with a deep extrusion, whose letters light up one by one. Under the sign sits **the night workshop**: a row of lit rooms, one per thing ikoodev does (web, apps, code, tutorials, systems, servers).
+
+- In the **Código** room someone programs. Every 10 s they turn to you and wave.
+- The whole window is a button, "Saludar a quien programa". Clicking it makes them face you, wave and say "¡Hola! Gracias por pasar."
+- Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy, and a scooter delivers a box marked "v1.0".
+
+The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 
 ## Colour
 
 | Token | Hex | Use |
 |---|---|---|
-| `abismo` | `#041119` | Deepest surface: the particle hero, header glass, footer |
-| `noche` | `#08202F` | Dark sections (projects, booking teaser) |
-| `noche-2` | `#0C2A3D` | Raised surface on dark |
-| `tinta` | `#112E43` | Brand navy: text on light |
-| `teal` | `#20A3AB` | Brand teal: graphics; **text only on dark** |
+| `abismo` | `#041119` | Footer; the ink outline of every drawing |
+| `noche` | `#08202F` | Header, hero sky, the steps section |
+| `noche-2` | `#0C2A3D` | Raised surface on dark (other pages) |
+| `tinta` | `#112E43` | Brand navy: text on light, buttons on light |
+| `teal` | `#20A3AB` | Brand teal: the sign, primary buttons, the band after the hero. **Text only on dark** |
 | `teal-texto` | `#127880` | Teal for text on light |
-| `brillo` | `#6FE3E8` | Glow; dark surfaces only |
-| `niebla` | `#EEF4F5` | Light sections (a cool white, never cream) |
+| `brillo` | `#6FE3E8` | Light cyan: accents on dark, and the closing block (with `tinta` text) |
+| `niebla` | `#EEF4F5` | Light sections (cool white, never cream) |
+| `hielo` | `#DFF1F2` | Tinted cards and drawings on light |
+| `agua` | `#8FD8DC` | Drawings: light teal |
 | `bruma` | `#9DB4C0` | Secondary text on dark |
 | `pizarra` | `#4A6577` | Secondary text on light |
 | `error` | `#B3261E` | Form errors on light |
+
+The workshop adds a few drawing-only shades in `workshop.css` and in each room in `content/workshop.ts`. The sidewalk is `#B9D3D8`, the asphalt `#061A26`, the deep teal wall `#1D4F69` and the sign's extrusion `#0A4F55`. Skin and hair tones are natural colours, and the camera's recording dot is the one small red.
 
 Text pairs, measured (WCAG AA needs 4.5:1):
 
 | Pair | Ratio |
 |---|---|
-| niebla on abismo | 17.2 |
-| bruma on abismo | 8.8 |
-| teal on abismo, and abismo on teal (buttons) | 6.3 |
-| tinta on niebla | 12.6 |
-| pizarra on niebla | 5.5 |
-| error on niebla | 5.9 |
-| teal-texto on niebla | 4.7 |
+| niebla on noche | 15.0 |
+| bruma on noche | 7.7 |
+| teal on noche | 5.5 |
+| abismo on teal (band, buttons, Web sign) | 6.3 |
+| tinta on brillo (closing) | 9.2 |
+| tinta on white / on hielo | 14.0 / 12.0 |
+| pizarra on white / niebla / hielo | 6.1 / 5.5 / 5.3 |
+| pizarra on the meeting tints `#CDEEF0` / `#E1ECF3` | 5.0 / 5.1 |
+| teal-texto on white / niebla | 5.2 / 4.7 |
+| room signs: white on tinta, `#127880`, `#1D4F69`; tinta on agua | 14.0, 5.2, 8.8; 8.7 |
+| brillo on asphalt (the hint) | 11.7 |
 | **teal on niebla** | **2.7. Do not use for text.** |
 
 ## Type
 
-- **Bricolage Grotesque Variable** is used for everything. Its optical-size axis tightens it at display sizes, so letter-spacing is never changed.
-- Headlines use two weights: a light line, then a bold one (`Headline = { light, bold }` in `site.ts`).
+- **Rubik Variable** (`@fontsource-variable/rubik`, self-hosted) is the only typeface, as in Reeleando.
+- Headings are a single weight: 800 for sections, 900 for the giant words (the sign, "a medida", the closing). The `Headline = { light, bold }` content is rendered as one sentence.
 - Headings use `text-balance`; paragraphs use `text-pretty`.
 
 ## Interaction inventory
 
 | Where | What happens | Implementation |
 |---|---|---|
-| Hero and pillars | Particles form the logo, then `</>`, then a playing screen, then a sphere; they follow the scroll continuously; the pointer pushes them away | `components/particles` (canvas) on top of `lib/particles` (pure, tested): `choreography` (what each particle does per scene and how it travels), `svgPath` (reads the traced logo). Progress comes from Motion `useScroll`. Each stretch holds the shape for its first and last 15%. |
-| Idle life | Every particle loops around its place, 7% drift as dust, and the glow breathes. Every 7 s, alternately, a ripple grows from the dot of the i or a band of light sweeps across. | `lib/particles/wander`, `lib/particles/effects`. Off with reduced motion. |
-| Headlines | The light and bold lines rise out of a mask | `RevealHeadline`: the heading drives its lines through variants, because a masked line never intersects by itself |
-| Primary CTAs | Lean towards the pointer (magnetic), press scale | `MagneticLink` (mouse only) |
-| Header and legal switch | A highlight slides to the hovered link | motion `layoutId` |
-| Projects bento | Cover zooms, the summary rises, the arrow turns teal, and a "Ver proyecto" label follows the cursor | `ProjectsBento`; on touch screens the summary is always visible (`can-hover:`) |
-| Marquee | Tagline rolls, speeds up while you scroll and turns around when you scroll up; eases to a crawl under the pointer; paused off-screen | `Marquee` + `lib/marquee`. Only the speed changes; never change a running CSS animation's duration, because it jumps. |
-| Process | A white tint rises in each card; the number turns teal | `.step-card` (`clip-path` on a small card) |
-| Booking teaser | A fanned deck opens on hover; the hovered card lifts | `BookingTeaser` (springs); a stacked list below `lg` |
-| Booking form | Cards lift on hover, check on select, live summary flips values | Native radios and checkbox |
-| FAQ | The question nudges right, plus turns to ×, the answer opens smoothly | Native `<details>` with `::details-content` |
-| Footer | Links underline from the left; giant cropped wordmark | `.link-draw` |
-| 404 | The `<i>` particles react to the pointer | `ParticleStage` |
+| Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
+| Sign | The letters of CÓDIGO light up one by one (once) | `.sign` in `workshop.css` |
+| Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the scooter rides, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
+| Coder | Every 10 s turns to you and waves; clicking the window makes them wave and say hello (a `role="status"` bubble) | `.room-codigo .greet`, `.is-greeted` |
+| Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle | `.scroller`, measured once on mount |
+| Pause | A round button pauses every loop; the workshop also pauses off screen | `useOnScreen` (IntersectionObserver), `.is-still` |
+| Cards (projects, meetings) | Lift 2–4 px and get a navy ring on hover and focus | Tailwind `hover:` / `focus-visible:` |
+| FAQ | One answer open at a time; the chevron turns, the answer opens smoothly | `<details name="faq">` with `::details-content` |
+| Buttons | Press down 2 px | `ui.ts` |
+| 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
+
+Generated project covers and the pillar cards reuse the room drawings, still (`RoomWindow`), so the whole page speaks one visual language.
 
 ## Motion rules
 
-- **Animate:** only `transform` and `opacity`. The exceptions are small `clip-path` reveals on cards and canvas drawing.
-- **Easing:** the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for entrances and hovers; springs for anything that follows the pointer.
-- **Off-screen:** the particle loop stops when the canvas leaves the screen or the tab is hidden; the marquee pauses.
-- **Reduced motion:** particles are drawn already formed with no loop, headlines fade instead of rising, and the marquee, magnetic pull and cursor label are off.
-- **Touch:** hover-only content uses the `can-hover:` variant, so nothing is hidden on touch screens.
-- **Keyboard focus:** every hover effect also runs on `:focus-visible`.
+- **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes; no JavaScript animation on the landing.
+- **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause button is hidden.
+- **Scope:** animations only run inside `.workshop`, which pauses when it leaves the screen. The same drawings elsewhere are still.
+- **Units:** the workshop is one 1280-wide drawing; everything in it is measured in `--u`. Never animate `--u` itself.
 
 ## Deliberate exceptions to baseline-ui
 
 These are deliberate. Do not "fix" them.
 
-- **Rich motion:** the client explicitly asked for it ("no hay nada al pasar cursor"). That overrides "never add animation unless requested".
+- **Rich motion in the hero:** the client asked for movement ("que alguien programando nos vea y nos salude").
 - **Custom easing curves**, from emil-design-eng.
-- **Gradients only where they model light or depth:** the particle glow, card shades and the hero vignette. Never as decoration.
+- **No gradients**, except the progress bar in the "Construimos" card, which shows a filled amount.
 - **Brand tokens** and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
 
 ## Don'ts
 
 - Cream backgrounds, terracotta, purple or multicolour gradients.
-- ALL-CAPS eyebrow labels above headings.
+- ALL-CAPS eyebrow labels above headings. (Room signs in the drawing are signage, not labels.)
 - Numbers on content that is not a sequence. The process is a sequence, so it is numbered.
-- Stats, clients or testimonials that ikoodev hasn't confirmed.
+- Stats, clients or testimonials that ikoodev hasn't confirmed. Workshop bubbles are joys of the trade, never results.
