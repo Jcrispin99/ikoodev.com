@@ -71,7 +71,9 @@ const Apps = () => (
   </>
 )
 
-/** The coder at the desk: types, and every so often turns, looks at you and waves. */
+/** The coder at the desk: types, and every so often turns, looks at you and waves.
+ *  Sitting in profile: the knees go under the desk top, so the seat is lower than the desk.
+ *  Light trousers and white trainers, so the legs read on the dark glass. */
 const Codigo = () => (
   <>
     <rect x="14" y="16" width="38" height="26" rx="3" fill={INK.teal} />
@@ -79,37 +81,37 @@ const Codigo = () => (
     <path d="M128 0v20" {...line(2, INK.agua)} />
     <path d="M116 30a12 10 0 0 1 24 0z" fill={INK.brillo} />
     <path d="M118 30h20l22 90H96z" fill={INK.brillo} opacity="0.1" />
+    <rect x="0" y="168" width="164" height="8" fill={INK.tinta} />
     {/* desk, monitor, code */}
-    <rect x="40" y="124" width="122" height="7" fill={INK.hielo} />
-    <path d="M48 131v40M154 131v40" {...line(5, INK.hielo)} />
-    <rect x="86" y="68" width="66" height="46" rx="4" fill={DARK} stroke={INK.hielo} strokeWidth="3" />
-    <path d="M115 114h8v10h-8zM105 122h28v3h-28z" fill={INK.hielo} />
+    <path d="M62 129v39M156 129v39" {...line(5, INK.hielo)} />
+    <rect x="56" y="124" width="108" height="5" fill={INK.hielo} />
+    <rect x="86" y="68" width="60" height="46" rx="4" fill={DARK} stroke={INK.hielo} strokeWidth="3" />
+    <path d="M112 114h8v7h-8zM102 121h28v3h-28z" fill={INK.hielo} />
     <g className="type">
       {[
         [92, 76, 24, INK.teal],
         [100, 83, 34, INK.brillo],
         [100, 90, 22, INK.blanco],
-        [108, 97, 30, INK.agua],
+        [108, 97, 28, INK.agua],
         [100, 104, 18, INK.teal],
       ].map(([x, y, w, fill], i) => <rect key={i} style={nth(i)} x={x} y={y} width={w} height="3.5" rx="1.75" fill={fill as string} />)}
     </g>
     <rect className="caret" x="122" y="103.5" width="2.5" height="5" fill={INK.brillo} />
-    <rect x="62" y="114" width="12" height="11" rx="2" fill={INK.teal} />
-    <path d="M74 117h3a3 3 0 0 1 0 6h-3" {...line(2, INK.teal)} />
-    <g className="steam" {...line(2, INK.agua)}>
-      <path d="M65 110c-3-4 3-6 0-10" />
-      <path d="M71 110c-3-4 3-6 0-10" />
-    </g>
     <rect x="66" y="120" width="26" height="4" rx="1.5" fill={INK.agua} />
+    <rect x="148" y="113" width="10" height="11" rx="2" fill={INK.teal} />
+    <g className="steam" {...line(2, INK.agua)}>
+      <path d="M151 109c-3-4 3-6 0-10" />
+      <path d="M156 109c-3-4 3-6 0-10" />
+    </g>
     {/* chair */}
-    <rect x="12" y="78" width="9" height="46" rx="4" fill={INK.teal} />
-    <rect x="12" y="118" width="40" height="7" rx="3" fill={INK.teal} />
-    <path d="M32 125v26M18 156h28" {...line(4, INK.agua)} />
+    <rect x="10" y="94" width="9" height="52" rx="4" fill={INK.agua} />
+    <rect x="12" y="140" width="40" height="6" rx="3" fill={INK.agua} />
+    <path d="M32 146v14M20 162h26" {...line(4, INK.agua)} />
     {/* the coder */}
     <g className="coder">
-      <path d="M40 118h28" {...line(11, INK.tinta)} />
-      <path d="M68 120v30" {...line(10, INK.tinta)} />
-      <path d="M62 152h14v6H60z" fill={DARK} />
+      <rect x="26" y="110" width="24" height="30" rx="9" fill={INK.teal} />
+      <path d="M40 135h34v27" {...line(10, INK.teal)} />
+      <path d="M70 160h8c5 0 8 3 8 8H68z" fill={INK.blanco} />
       <rect x="22" y="84" width="30" height="38" rx="12" fill={INK.brillo} />
       <g className="arm-wave">
         <path d="M30 96L20 114" {...line(8, INK.brillo)} />
