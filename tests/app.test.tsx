@@ -72,6 +72,15 @@ describe('home page', () => {
     }
   })
 
+  it('moves the drawing of each pillar, like the workshop, and lets visitors pause it', async () => {
+    renderAt('/')
+    const pillars = screen.getByRole('region', { name: 'Lo que hacemos' })
+    for (const pillar of site.pillars) {
+      await userEvent.click(within(pillars).getByRole('button', { name: `Pausar el dibujo de ${pillar.word}` }))
+      expect(within(pillars).getByRole('button', { name: `Mover el dibujo de ${pillar.word}` })).toBeInTheDocument()
+    }
+  })
+
   it('links every visible project card to its own page', () => {
     renderAt('/')
     const section = document.getElementById('proyectos')!

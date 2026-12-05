@@ -155,22 +155,7 @@
 
 .hint { position: absolute; left: var(--edge); bottom: max(6px, calc(8 * var(--u))); color: var(--color-brillo); font-size: 1rem; font-weight: 500; }
 .if-wide { display: none; }
-.pause {
-  position: absolute;
-  right: max(12px, calc(14 * var(--u)));
-  bottom: max(8px, calc(12 * var(--u)));
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 2px solid #4f7d8c;
-  border-radius: 50%;
-  background: var(--asfalto);
-  color: #fff;
-  cursor: pointer;
-}
-.pause:hover { border-color: var(--color-brillo); }
+.workshop .pause { right: max(12px, calc(14 * var(--u))); bottom: max(8px, calc(12 * var(--u))); width: 46px; height: 46px; background: var(--asfalto); }
 
 @media (min-width: 1100px) {
   .if-narrow { display: none; }
@@ -188,6 +173,25 @@
 }
 
 /* ---------- Drawing parts (anywhere a drawing appears) ---------- */
+
+/* A live scene: the workshop, or a room's window on a pillar card. Its round button pauses it. */
+.live { position: relative; }
+.pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid #4f7d8c;
+  border-radius: 50%;
+  background: var(--color-abismo);
+  color: #fff;
+  cursor: pointer;
+}
+.pause:hover, .pause:focus-visible { border-color: var(--color-brillo); }
 
 .build > *, .type rect, .grow rect, .ring, .donut, .tail { transform-box: fill-box; }
 .build > *, .donut { transform-origin: center; }
@@ -213,56 +217,56 @@
 .is-greeted .coder .head { transform: rotate(-4deg); }
 .is-greeted .coder .arm-wave { transform: rotate(122deg); }
 
-/* ---------- Motion: only inside the workshop, which pauses off screen ---------- */
+/* ---------- Motion: only inside a live scene, which pauses off screen or on its button ---------- */
 
-.workshop .bubble { animation: announce 18s var(--turn, 0s) infinite both; }
+.live .bubble { animation: announce 18s var(--turn, 0s) infinite both; }
 
 /* Web: the page builds itself, the pointer wanders, a visitor arrives and jumps for joy. */
-.workshop .build > * { animation: build 9s calc(var(--i) * 0.35s) infinite both; }
-.workshop .pointer { animation: roam 9s ease-in-out infinite; }
-.workshop .room-web .visitor { animation: visit 18s linear var(--turn) infinite both; }
-.workshop .room-web .leg-a { animation: step-a 18s ease-in-out var(--turn) infinite; }
-.workshop .room-web .leg-b { animation: step-b 18s ease-in-out var(--turn) infinite; }
-.workshop .room-web .arm-jumps { animation: wave 18s ease-in-out var(--turn) infinite; }
-.workshop .room-web .person-jumps { animation: jump 18s ease-in-out var(--turn) infinite; }
+.live .build > * { animation: build 9s calc(var(--i) * 0.35s) infinite both; }
+.live .pointer { animation: roam 9s ease-in-out infinite; }
+.live .room-web .visitor { animation: visit 18s linear var(--turn) infinite both; }
+.live .room-web .leg-a { animation: step-a 18s ease-in-out var(--turn) infinite; }
+.live .room-web .leg-b { animation: step-b 18s ease-in-out var(--turn) infinite; }
+.live .room-web .arm-jumps { animation: wave 18s ease-in-out var(--turn) infinite; }
+.live .room-web .person-jumps { animation: jump 18s ease-in-out var(--turn) infinite; }
 
 /* Apps: notifications slide in, the bell rings, someone films it. */
-.workshop .notify > g { animation: notify 6s calc(var(--i) * 0.6s) infinite both; }
-.workshop .ring { animation: ring 3s ease-in-out infinite; }
-.workshop .room-apps .visitor .arm-films { animation: steady 2.6s ease-in-out infinite alternate; }
-.workshop .room-apps .visitor .head { animation: nod 3.1s ease-in-out infinite alternate; }
-.workshop .rec { animation: blink 1.4s steps(2, jump-none) infinite alternate; }
+.live .notify > g { animation: notify 6s calc(var(--i) * 0.6s) infinite both; }
+.live .ring { animation: ring 3s ease-in-out infinite; }
+.live .room-apps .visitor .arm-films { animation: steady 2.6s ease-in-out infinite alternate; }
+.live .room-apps .visitor .head { animation: nod 3.1s ease-in-out infinite alternate; }
+.live .rec { animation: blink 1.4s steps(2, jump-none) infinite alternate; }
 
 /* Código: types, then every 10 s turns to you and waves. */
-.workshop .type rect { animation: type-line 6s calc(var(--i) * 0.5s) infinite both; }
-.workshop .caret { animation: blink 0.9s steps(2, jump-none) infinite; }
-.workshop .steam path { animation: steam 2.2s ease-in-out infinite; }
-.workshop .steam path:nth-child(2) { animation-delay: -1.1s; }
-.workshop .coder .head { animation: coder-head 10s ease-in-out infinite; }
-.workshop .coder .face-side { animation: face-side 10s infinite; }
-.workshop .coder .face-front { animation: face-front 10s infinite; }
-.workshop .coder .arm-wave { animation: coder-wave 10s ease-in-out infinite; }
-.workshop .coder .arm-type { animation: typing 0.32s ease-in-out infinite alternate; }
-.workshop .is-greeted .coder .face-side,
-.workshop .is-greeted .coder .face-front,
-.workshop .is-greeted .coder .head,
-.workshop .is-greeted .coder .arm-type { animation: none; }
-.workshop .is-greeted .coder .arm-wave { animation: wave-now 0.9s ease-in-out infinite; }
+.live .type rect { animation: type-line 6s calc(var(--i) * 0.5s) infinite both; }
+.live .caret { animation: blink 0.9s steps(2, jump-none) infinite; }
+.live .steam path { animation: steam 2.2s ease-in-out infinite; }
+.live .steam path:nth-child(2) { animation-delay: -1.1s; }
+.live .coder .head { animation: coder-head 10s ease-in-out infinite; }
+.live .coder .face-side { animation: face-side 10s infinite; }
+.live .coder .face-front { animation: face-front 10s infinite; }
+.live .coder .arm-wave { animation: coder-wave 10s ease-in-out infinite; }
+.live .coder .arm-type { animation: typing 0.32s ease-in-out infinite alternate; }
+.live .is-greeted .coder .face-side,
+.live .is-greeted .coder .face-front,
+.live .is-greeted .coder .head,
+.live .is-greeted .coder .arm-type { animation: none; }
+.live .is-greeted .coder .arm-wave { animation: wave-now 0.9s ease-in-out infinite; }
 
 /* Tutoriales: recording light, a presenter who talks with the hands. */
-.workshop .drawing-tutoriales .arm { animation: talk 1.6s ease-in-out infinite alternate; }
-.workshop .drawing-tutoriales .head { animation: nod 3.1s ease-in-out infinite alternate; }
+.live .drawing-tutoriales .arm { animation: talk 1.6s ease-in-out infinite alternate; }
+.live .drawing-tutoriales .head { animation: nod 3.1s ease-in-out infinite alternate; }
 
 /* Sistemas: bars grow, the donut turns, someone points at it. */
-.workshop .grow rect { animation: grow 8s calc(var(--i) * 0.25s) infinite both; }
-.workshop .donut { animation: spin 6s linear infinite; }
-.workshop .room-sistemas .visitor .arm-points { animation: point 2.2s ease-in-out infinite alternate; }
+.live .grow rect { animation: grow 8s calc(var(--i) * 0.25s) infinite both; }
+.live .donut { animation: spin 6s linear infinite; }
+.live .room-sistemas .visitor .arm-points { animation: point 2.2s ease-in-out infinite alternate; }
 
 /* Servidores: blinking lights all night, and the cat dreams. */
-.workshop .led { animation: blink 1.2s steps(2, jump-none) calc(var(--i) * -0.37s) infinite alternate; }
-.workshop .tail { animation: wag 1.4s ease-in-out infinite alternate; }
-.workshop .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
-.workshop .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
+.live .led { animation: blink 1.2s steps(2, jump-none) calc(var(--i) * -0.37s) infinite alternate; }
+.live .tail { animation: wag 1.4s ease-in-out infinite alternate; }
+.live .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
+.live .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
 
 .is-still * { animation-play-state: paused !important; }
 
@@ -303,6 +307,6 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before, .hero *::after { animation: none !important; }
+  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after { animation: none !important; }
   .pause { display: none; }
 }

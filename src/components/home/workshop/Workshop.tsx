@@ -1,23 +1,12 @@
 // The night workshop: a row of lit rooms, one per thing ikoodev does, on a
 // street that scrolls sideways on phones. Everything is measured in --u (one
 // unit of a 1280-wide drawing), so it scales as one picture.
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { greeting, workshopRooms, type Room } from '../../../content/workshop'
-import { Check, Pause, Play } from '../../ui/icons'
+import { Check } from '../../ui/icons'
 import { Drawing } from './Drawings'
+import { LiveScene } from './LiveScene'
 import { DARK, Person } from './Person'
-
-/** Whether something is on screen. Old browsers cannot say, and then it counts as yes. */
-function useOnScreen(target: RefObject<Element | null>): boolean {
-  const [onScreen, setOnScreen] = useState(true)
-  useEffect(() => {
-    if (!target.current || !('IntersectionObserver' in window)) return
-    const watcher = new IntersectionObserver((entries) => setOnScreen(entries.at(-1)?.isIntersecting ?? true))
-    watcher.observe(target.current)
-    return () => watcher.disconnect()
-  }, [target])
-  return onScreen
-}
 
 const GREETING_MS = 4200
 
@@ -92,10 +81,7 @@ function RoomItem({ room, greeted, onGreet }: { room: Room; greeted: boolean; on
 }
 
 export function Workshop() {
-  const scene = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const onScreen = useOnScreen(scene)
-  const [paused, setPaused] = useState(false)
   const [greeted, setGreeted] = useState(false)
 
   // On narrow screens the street is wider than the screen: start with the coder in the middle.
@@ -113,7 +99,7 @@ export function Workshop() {
   }, [greeted])
 
   return (
-    <div ref={scene} className={paused || !onScreen ? 'workshop is-still' : 'workshop'}>
+    <LiveScene name="el taller" className="workshop">
       <div ref={scroller} className="scroller">
         <div className="track">
           <Skyline />
@@ -129,9 +115,6 @@ export function Workshop() {
         <span className="if-narrow">Desliza y saluda</span>
         <span className="if-wide">Saluda a quien programa</span>
       </p>
-      <button type="button" className="pause" aria-label={paused ? 'Mover el taller' : 'Pausar el taller'} onClick={() => setPaused(!paused)}>
-        {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
-      </button>
-    </div>
+    </LiveScene>
   )
 }

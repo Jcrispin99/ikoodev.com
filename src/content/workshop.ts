@@ -88,5 +88,8 @@ export const workshopRooms: readonly Room[] = [
   },
 ]
 
+/** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */
+export const motionButton = { pause: 'Pausar', play: 'Mover' } as const
+
 /** The room where someone codes and waves back. */
 export const greeting = { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' } as const

@@ -72,19 +72,20 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
 | Coder | Every 10 s turns to you and waves; clicking the window makes them wave and say hello (a `role="status"` bubble) | `.room-codigo .greet`, `.is-greeted` |
 | Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle | `.scroller`, measured once on mount |
-| Pause | A round button pauses every loop; the workshop also pauses off screen | `useOnScreen` (IntersectionObserver), `.is-still` |
+| Pillars | Each card's room window loops as in the workshop: the coder types and waves, the presenter talks, the servers blink and the cat dreams | `LiveScene` around `RoomWindow` |
+| Pause | Every live scene (the workshop, each pillar window) has its own round button, and pauses itself off screen | `LiveScene` (IntersectionObserver), `.is-still` |
 | Cards (projects, meetings) | Lift 2–4 px and get a navy ring on hover and focus | Tailwind `hover:` / `focus-visible:` |
 | FAQ | One answer open at a time; the chevron turns, the answer opens smoothly | `<details name="faq">` with `::details-content` |
 | Buttons | Press down 2 px | `ui.ts` |
 | 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
 
-Generated project covers and the pillar cards reuse the room drawings, still (`RoomWindow`), so the whole page speaks one visual language.
+The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; the covers stay still.
 
 ## Motion rules
 
 - **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes; no JavaScript animation on the landing.
-- **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause button is hidden.
-- **Scope:** animations only run inside `.workshop`, which pauses when it leaves the screen. The same drawings elsewhere are still.
+- **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause buttons are hidden.
+- **Scope:** animations only run inside a live scene (`.live`, rendered by `LiveScene`): the workshop and the pillar windows. Each one pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The same drawings elsewhere (project covers) are still.
 - **Units:** the workshop is one 1280-wide drawing; everything in it is measured in `--u`. Never animate `--u` itself.
 
 ## Deliberate exceptions to baseline-ui

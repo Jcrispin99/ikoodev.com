@@ -9,6 +9,7 @@ import type { RoomId } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
 import { RoomWindow } from './workshop/Drawings'
+import { LiveScene } from './workshop/LiveScene'
 import { Person } from './workshop/Person'
 
 const block = 'py-[clamp(56px,7.5vw,96px)]'
@@ -29,7 +30,7 @@ export function Meaning() {
   )
 }
 
-/** Which workshop room illustrates each pillar. */
+/** Which workshop room illustrates each pillar. Its window moves, as in the workshop. */
 const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'servidores' }
 
 export function Pillars() {
@@ -38,9 +39,9 @@ export function Pillars() {
       <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-3">
         {site.pillars.map((pillar) => (
           <li key={pillar.id} className="flex flex-col">
-            <div className="aspect-[4/3] overflow-hidden rounded-2xl">
+            <LiveScene name={`el dibujo de ${pillar.word}`} className="aspect-[4/3] overflow-hidden rounded-2xl">
               <RoomWindow room={PILLAR_ROOM[pillar.id]} />
-            </div>
+            </LiveScene>
             <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
             <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
               {pillar.headline.light} {pillar.headline.bold}
