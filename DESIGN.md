@@ -15,8 +15,10 @@ The landing takes the language of **Reeleando**'s landing page (another ikoodev 
 The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word is a giant teal sign with a deep extrusion, whose letters light up one by one. Under the sign sits **the night workshop**: a row of lit rooms, one per thing ikoodev does (web, apps, code, tutorials, systems, servers).
 
 - In the **Código** room someone programs, seated in profile with the street people's proportions (short legs drawn as rounded bars, like `Person`): the knees go under the desk's overhang, the forearm rests on the keyboard, and the trousers are teal with white trainers so the legs read on the dark glass. Every 10 s they turn to you and wave.
-- The whole window is a button, "Saludar a quien programa". Clicking it makes them face you, wave and say "¡Hola! Gracias por pasar."
+- Every room's window is a button that does the room's thing and says so in a bubble (`reaction` in `content/workshop.ts`). The coder's is "Saludar a quien programa": they face you, wave and say "¡Hola! Gracias por pasar."
 - Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy.
+- **Bit** is ikoodev's mascot: a robot a little taller than people, with a screen for a face and the logo's `>` on its chest. It strolls the sidewalk with a delivery robot, while a drone crosses the sky. Both carry a **v1.0**, which is what ikoodev delivers. The client picked all three on a design canvas.
+- The page notices the visitor: every pair of drawn eyes follows the pointer, and pointing at a room turns its people toward you.
 
 The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 
@@ -70,22 +72,29 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
 | Sign | The letters of CÓDIGO light up one by one (once) | `.sign` in `workshop.css` |
 | Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
-| Coder | Every 10 s turns to you and waves; clicking the window makes them wave and say hello (a `role="status"` bubble) | `.room-codigo .greet`, `.is-greeted` |
-| Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle | `.scroller`, measured once on mount |
-| Pillars | Each card's room window loops as in the workshop: the coder types and waves, the presenter talks, the servers blink and the cat dreams | `LiveScene` around `RoomWindow` |
+| Coder | Every 10 s turns to you and waves | `.coder` keyframes |
+| Rooms (click) | Each window is a button: the page publishes, the phone gets a notification, the coder waves, the presenter greets the camera, the bars jump, the cat wakes up. A `role="status"` bubble says what happened; it plays even in a paused scene | `Reaction.tsx` (`useReaction`, `Answer`), `.is-reacting` |
+| Rooms (hover, focus) | Whoever is in the room turns to look at you; the cat peeks | `.sees-you`, Person's `.face-front` |
+| Street | Bit strolls and idles, the robot rolls, the drone crosses the sky. Pointing at one (or focusing it) stops it; a click makes Bit wave with "¡Hola!" on its screen, the robot open its lid on the v1.0, the drone drop the box | `Street.tsx`, `street` in `content/workshop.ts` |
+| Eyes | Every `.eyes` in a live scene follows the pointer: one frame per pointer move, all reads before writes, off when paused, off screen or with reduced motion | `useGaze` in `LiveScene.tsx`, `lookToward` in `lib/gaze.ts` |
+| Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle. The street clips its movers, so the drone off screen never widens the scroll | `.scroller`, measured once on mount; `.street` |
+| Pillars | Each card's room window loops as in the workshop, looks at you, and answers a click like its room | `PillarWindow`: `LiveScene` + `RoomWindow` + `Answer` |
 | Pause | Every live scene (the workshop, each pillar window) has its own round button, and pauses itself off screen | `LiveScene` (IntersectionObserver), `.is-still` |
-| Cards (projects, meetings) | Lift 2–4 px and get a navy ring on hover and focus | Tailwind `hover:` / `focus-visible:` |
+| Cards (projects, meetings) | Lift 2–4 px and get a navy ring on hover and focus. A project card's generated cover moves while pointed at or focused | Tailwind `hover:` / `focus-visible:`, `.wakes` |
+| Process cards | Pointing at a step lifts its card and plays it: the chat reply slides in, the screens grow, the bar fills, the graph rises | `group` + `can-hover:group-hover:` |
+| Closing | Bit looks at you, waves when you point at "Agendar reunión" (or at it), says hello when clicked | `ClosingBit`, `.closing-bit` |
 | FAQ | One answer open at a time; the chevron turns, the answer opens smoothly | `<details name="faq">` with `::details-content` |
 | Buttons | Press down 2 px | `ui.ts` |
 | 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
 
-The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; the covers stay still. Automatización covers show a back room that is not on the street (`backRooms` in `content/workshop.ts`): spreadsheets ride a belt into a machine and a finished report comes out.
+The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; a cover moves while its card is pointed at, and on its project page. Automatización covers show a back room that is not on the street (`backRooms` in `content/workshop.ts`): spreadsheets ride a belt into a machine and a finished report comes out.
 
 ## Motion rules
 
-- **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes; no JavaScript animation on the landing.
+- **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes. The one JavaScript motion is the eyes following the pointer (`useGaze`), because it follows input; it writes only `transform`.
 - **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause buttons are hidden.
-- **Scope:** animations only run inside a live scene (`.live`, rendered by `LiveScene`): the workshop and the pillar windows. Each one pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The same drawings elsewhere (project covers) are still.
+- **Scope:** loops only run inside a live scene (`.live`, rendered by `LiveScene`: the workshop, the pillar windows, a project page's cover), or in a project card being pointed at (`.wakes`). Each live scene pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The loops sit under `:where(…)`, so any answer to a click (`.is-reacting`) wins over them.
+- **Answers:** a click's answer is a state (`.is-reacting`) with a still picture of its own, so with reduced motion the answer snaps into place and nothing is missing.
 - **Units:** the workshop is one 1280-wide drawing; everything in it is measured in `--u`. Never animate `--u` itself.
 
 ## Deliberate exceptions to baseline-ui
@@ -94,7 +103,7 @@ These are deliberate. Do not "fix" them.
 
 - **Rich motion in the hero:** the client asked for movement ("que alguien programando nos vea y nos salude").
 - **Custom easing curves**, from emil-design-eng.
-- **No gradients**, except the progress bar in the "Construimos" card, which shows a filled amount.
+- **No gradients.** The "Construimos" progress bar is a track and a fill.
 - **Brand tokens** and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
 
 ## Don'ts
