@@ -102,7 +102,7 @@
 .facade { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .drawing { overflow: hidden; }
 .room-sign { font: 800 20px var(--font-display); }
-.poster-text, .box-text { font: 800 12px var(--font-display); }
+.poster-text { font: 800 12px var(--font-display); }
 .zzz { font: 700 11px var(--font-display); }
 
 /* A bubble pops above the room once per loop: the small joys of the trade. */
@@ -153,9 +153,6 @@
 .hello:empty { opacity: 0; }
 .hello:not(:empty) { animation: pop 0.35s var(--ease-out-strong); }
 
-.ride { position: absolute; left: 0; bottom: calc(6 * var(--u)); width: calc(150 * var(--u)); pointer-events: none; transform: translateX(calc(var(--wide) * 0.55)); }
-.scooter { width: 100%; overflow: visible; }
-
 .hint { position: absolute; left: var(--edge); bottom: max(6px, calc(8 * var(--u))); color: var(--color-brillo); font-size: 1rem; font-weight: 500; }
 .if-wide { display: none; }
 .pause {
@@ -202,7 +199,6 @@
 .coder .face-front { opacity: 0; }
 .coder .arm-wave { transform-origin: 30px 96px; }
 .coder .arm-type { transform-origin: 44px 96px; }
-.rider-arm { transform-origin: 90px 34px; }
 .leg-a { transform-origin: 39.5px 64px; }
 .leg-b { transform-origin: 55.5px 64px; }
 .arm { transform-origin: 36px 38px; }
@@ -268,12 +264,6 @@
 .workshop .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
 .workshop .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
 
-/* The scooter brings this week's version. */
-.workshop .ride { animation: ride 17s -3s infinite both; }
-.workshop .wheel { animation: roll-on 17s -3s infinite both; }
-.workshop .chassis { animation: bounce 0.42s ease-in-out infinite alternate; }
-.workshop .rider-arm { animation: wag 0.5s ease-in-out infinite alternate; }
-
 .is-still * { animation-play-state: paused !important; }
 
 @keyframes light { 0% { opacity: 0.15; } 40% { opacity: 0.9; } 55% { opacity: 0.3; } 100% { opacity: 1; } }
@@ -311,17 +301,6 @@
 @keyframes step-b { 0%, 3%, 9%, 15%, 21% { transform: rotate(20deg); } 6%, 12%, 18% { transform: rotate(-20deg); } 24%, 82% { transform: none; } 85% { transform: rotate(16deg); } 88%, 100% { transform: none; } }
 @keyframes wave { 0%, 24% { transform: rotate(-52deg); } 28%, 34%, 40%, 46%, 52%, 58%, 64% { transform: rotate(62deg); } 31%, 37%, 43%, 49%, 55%, 61% { transform: rotate(24deg); } 70%, 100% { transform: rotate(-52deg); } }
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
-@keyframes ride {
-  0% { transform: translateX(calc(-200 * var(--u))); animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1); }
-  34%, 46% { transform: translateX(calc(var(--wide) * 0.5 - 75 * var(--u))); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4); }
-  78%, 100% { transform: translateX(calc(var(--wide) + 40 * var(--u))); }
-}
-@keyframes roll-on {
-  0% { transform: none; animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1); }
-  34%, 46% { transform: rotate(1440deg); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.4); }
-  78%, 100% { transform: rotate(2880deg); }
-}
-@keyframes bounce { from { transform: none; } to { transform: translateY(-1.6px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .hero *, .hero *::before, .hero *::after { animation: none !important; }

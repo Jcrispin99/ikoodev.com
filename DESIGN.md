@@ -16,7 +16,7 @@ The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word
 
 - In the **Código** room someone programs. Every 10 s they turn to you and wave.
 - The whole window is a button, "Saludar a quien programa". Clicking it makes them face you, wave and say "¡Hola! Gracias por pasar."
-- Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy, and a scooter delivers a box marked "v1.0".
+- Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy.
 
 The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 
@@ -69,7 +69,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 |---|---|---|
 | Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
 | Sign | The letters of CÓDIGO light up one by one (once) | `.sign` in `workshop.css` |
-| Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the scooter rides, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
+| Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
 | Coder | Every 10 s turns to you and waves; clicking the window makes them wave and say hello (a `role="status"` bubble) | `.room-codigo .greet`, `.is-greeted` |
 | Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle | `.scroller`, measured once on mount |
 | Pause | A round button pauses every loop; the workshop also pauses off screen | `useOnScreen` (IntersectionObserver), `.is-still` |

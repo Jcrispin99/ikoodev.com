@@ -44,33 +44,6 @@ const Rig = () => (
   </svg>
 )
 
-/** The delivery scooter, with this week's version in the box. Light colours: it rides on dark asphalt. */
-const Scooter = () => (
-  <svg className="scooter" viewBox="0 0 160 96" aria-hidden="true">
-    <g className="chassis">
-      <rect x="12" y="12" width="46" height="32" rx="5" fill="#ffffff" />
-      <text x="35" y="33" textAnchor="middle" className="box-text" fill={DARK}>v1.0</text>
-      <path d="M8 68c0-16 10-22 26-22h40l8 22z" fill="#20a3ab" />
-      <rect x="30" y="64" width="92" height="9" rx="4.5" fill="#20a3ab" />
-      <path d="M116 70l12-46M120 22h16" fill="none" stroke="#20a3ab" strokeWidth="7" strokeLinecap="round" />
-      <path d="M112 70a16 16 0 0 1 30 0" fill="none" stroke="#20a3ab" strokeWidth="6" strokeLinecap="round" />
-      <g className="rider">
-        <path d="M76 60l22 2 6 4" fill="none" stroke="#dff1f2" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M76 58l12-28" stroke="#6fe3e8" strokeWidth="13" strokeLinecap="round" />
-        <path className="rider-arm" d="M90 34l30-10" stroke="#6fe3e8" strokeWidth="8" strokeLinecap="round" />
-        <circle cx="92" cy="17" r="11" fill="#ffffff" />
-        <path d="M95 16h7" stroke={DARK} strokeWidth="4" strokeLinecap="round" />
-      </g>
-    </g>
-    {[30, 128].map((cx) => (
-      <g key={cx} className="wheel" style={{ transformOrigin: `${cx}px 80px` }}>
-        <circle cx={cx} cy="80" r="13" fill={DARK} stroke="#dff1f2" strokeWidth="3" />
-        <path d={`M${cx - 6} 80h12M${cx} 74v12`} stroke="#dff1f2" strokeWidth="2.5" />
-      </g>
-    ))}
-  </svg>
-)
-
 function RoomFacade({ room }: { room: Room }) {
   const label = room.label.toUpperCase()
   return (
@@ -150,9 +123,6 @@ export function Workshop() {
               <RoomItem key={room.id} room={room} greeted={greeted} onGreet={() => setGreeted(true)} />
             ))}
           </ul>
-          <div className="ride">
-            <Scooter />
-          </div>
         </div>
       </div>
       <p className="hint" aria-hidden="true">
