@@ -255,10 +255,12 @@
 .robot-box { opacity: 0; transform: translateY(26px); transition: transform 0.4s var(--ease-out-strong) 0.15s, opacity 0.2s 0.15s; }
 .drone-box { transition: transform 0.9s cubic-bezier(0.55, 0, 1, 0.45); }
 .rotor { transform-box: fill-box; transform-origin: center; }
-/* Bit at the end of the page: still, looks at you, waves when you point at the button or at it. */
+/* Bit at the end of the page, right of the call to action: still, points at the button, looks at you,
+   waves when you point at the button or at it. Its bubble opens to the left, toward the page. */
 .closing-bit svg { display: block; width: 100%; overflow: visible; }
+.closing-bit .bit-arm { transform: rotate(52deg); }
 .closing-bit .react { border-radius: 16px; }
-.closing-bit .reply { left: calc(100% + 8px); top: 4px; max-width: none; white-space: nowrap; }
+.closing-bit .reply { left: auto; right: 62%; top: -8px; max-width: none; white-space: nowrap; transform-origin: 100% 100%; }
 @media (hover: hover) and (pointer: fine) {
   .closing:has(a:hover) .bit-arm, .closing-bit:hover .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
 }

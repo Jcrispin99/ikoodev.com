@@ -214,29 +214,33 @@ function ClosingBit() {
   const [reacting, react] = useReaction()
   useGaze(self, true)
   return (
-    <div ref={self} className={`closing-bit relative w-28${reacting ? ' is-reacting' : ''}`}>
+    <div
+      ref={self}
+      className={`closing-bit${reacting ? ' is-reacting' : ''} relative col-start-2 row-start-2 w-24 self-end md:row-span-2 md:row-start-1 md:w-[clamp(150px,14vw,200px)]`}
+    >
       <Bit />
       <Answer reaction={BIT.reaction} reacting={reacting} onReact={react} />
     </div>
   )
 }
 
+/** The closing: the call to action on the left, and Bit on the right pointing at it (beside the button on a phone). */
 export function Closing() {
   const [first, second] = site.closing.lines
   return (
     <section aria-labelledby="cierre-title" className={`closing bg-brillo text-tinta ${block}`}>
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-16 gap-y-8">
-        <h2 id="cierre-title" className="text-[clamp(2.25rem,9.6vw,5.75rem)] font-black leading-[0.96] tracking-[-0.03em]">
+      <div className="wrap grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-[clamp(16px,4vw,56px)] gap-y-8">
+        <h2 id="cierre-title" className="col-span-2 text-[clamp(2.25rem,9.6vw,5.75rem)] font-black leading-[0.96] tracking-[-0.03em] md:col-span-1">
           <span className="block">{first}</span> <span className="block">{second}</span>
         </h2>
-        <div className="grid max-w-[380px] justify-items-start gap-4">
-          <ClosingBit />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <Link to="/agendar" className={buttonOnLight}>{site.bookCta}</Link>
           <p>
             {site.closing.write}{' '}
             <a href={mailto(site.contactEmail, 'Hola, ikoodev')} className="font-bold underline underline-offset-4">{site.contactEmail}</a>
           </p>
         </div>
+        <ClosingBit />
       </div>
     </section>
   )
