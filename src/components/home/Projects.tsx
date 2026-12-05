@@ -36,7 +36,7 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       to={`/proyectos/${project.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:ring-tinta focus-visible:ring-tinta"
+      className="group wakes flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:ring-tinta focus-visible:ring-tinta"
     >
       <div className="aspect-[16/10] overflow-hidden">
         <ProjectCover project={project} />

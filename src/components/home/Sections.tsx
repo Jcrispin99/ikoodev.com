@@ -1,16 +1,17 @@
 // What follows the workshop, in Reeleando's rhythm: a teal band, the three
 // pillars, the steps on night blue, the meeting types, the questions and the
 // closing block. Words come from content/; these components only render.
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { meetingTypes } from '../../content/booking'
 import { mailto, site, type Pillar } from '../../content/site'
-import type { RoomId } from '../../content/workshop'
+import { street, workshopRooms, type RoomId } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
 import { RoomWindow } from './workshop/Drawings'
-import { LiveScene } from './workshop/LiveScene'
-import { Person } from './workshop/Person'
+import { LiveScene, useGaze } from './workshop/LiveScene'
+import { Answer, useReaction } from './workshop/Reaction'
+import { Bit } from './workshop/Street'
 
 const block = 'py-[clamp(56px,7.5vw,96px)]'
 const lede = 'max-w-[38rem] text-[clamp(1.0625rem,1.5vw,1.1875rem)] text-pretty'
@@ -33,15 +34,25 @@ export function Meaning() {
 /** Which workshop room illustrates each pillar. Its window moves, as in the workshop. */
 const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'servidores' }
 
+/** The pillar's room window: it moves, looks at you and answers a click, as in the workshop. */
+function PillarWindow({ pillar }: { pillar: Pillar }) {
+  const room = workshopRooms.find((r) => r.id === PILLAR_ROOM[pillar.id])!
+  const [reacting, react] = useReaction()
+  return (
+    <LiveScene name={`el dibujo de ${pillar.word}`} className={`sees-you aspect-[4/3] overflow-hidden rounded-2xl${reacting ? ' is-reacting' : ''}`}>
+      <RoomWindow room={room.id} />
+      <Answer reaction={room.reaction} reacting={reacting} onReact={react} />
+    </LiveScene>
+  )
+}
+
 export function Pillars() {
   return (
     <section aria-label="Lo que hacemos" className={`bg-white text-tinta ${block}`}>
       <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-3">
         {site.pillars.map((pillar) => (
           <li key={pillar.id} className="flex flex-col">
-            <LiveScene name={`el dibujo de ${pillar.word}`} className="aspect-[4/3] overflow-hidden rounded-2xl">
-              <RoomWindow room={PILLAR_ROOM[pillar.id]} />
-            </LiveScene>
+            <PillarWindow pillar={pillar} />
             <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
             <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
               {pillar.headline.light} {pillar.headline.bold}
@@ -182,18 +193,31 @@ export function Faq() {
   )
 }
 
+const BIT = street.find((mover) => mover.id === 'bit')!
+
+/** Bit, the mascot, at the end: looks at you, waves when you point at the button, says hello when clicked. */
+function ClosingBit() {
+  const self = useRef<HTMLDivElement>(null)
+  const [reacting, react] = useReaction()
+  useGaze(self, true)
+  return (
+    <div ref={self} className={`closing-bit relative w-28${reacting ? ' is-reacting' : ''}`}>
+      <Bit />
+      <Answer reaction={BIT.reaction} reacting={reacting} onReact={react} />
+    </div>
+  )
+}
+
 export function Closing() {
   const [first, second] = site.closing.lines
   return (
-    <section aria-labelledby="cierre-title" className={`bg-brillo text-tinta ${block}`}>
+    <section aria-labelledby="cierre-title" className={`closing bg-brillo text-tinta ${block}`}>
       <div className="wrap flex flex-wrap items-center justify-between gap-x-16 gap-y-8">
         <h2 id="cierre-title" className="text-[clamp(2.25rem,9.6vw,5.75rem)] font-black leading-[0.96] tracking-[-0.03em]">
           <span className="block">{first}</span> <span className="block">{second}</span>
         </h2>
         <div className="grid max-w-[380px] justify-items-start gap-4">
-          <div className="w-24">
-            <Person looks={{ skin: '#a86f48', hair: '#20130c', top: '#112e43', gesture: 'waves' }} />
-          </div>
+          <ClosingBit />
           <Link to="/agendar" className={buttonOnLight}>{site.bookCta}</Link>
           <p>
             {site.closing.write}{' '}

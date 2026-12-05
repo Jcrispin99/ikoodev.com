@@ -190,14 +190,15 @@
   padding: 0;
   border: 2px solid #4f7d8c;
   border-radius: 50%;
+  z-index: 2;
   background: var(--color-abismo);
   color: #fff;
   cursor: pointer;
 }
 .pause:hover, .pause:focus-visible { border-color: var(--color-brillo); }
 
-.build > *, .type rect, .grow rect, .ring, .donut, .tail { transform-box: fill-box; }
-.build > *, .donut { transform-origin: center; }
+.build > *, .type rect, .grow rect, .ring, .donut, .tail, .gear, .done { transform-box: fill-box; }
+.build > *, .donut, .gear, .done { transform-origin: center; }
 .type rect { transform-origin: left center; }
 .grow rect { transform-origin: bottom; }
 .ring { transform-origin: 50% 0; }
@@ -228,6 +229,7 @@
 /* A drawing that answers a click: an invisible button covers it, and a bubble says what happened. */
 .react { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; touch-action: manipulation; }
 .react:focus-visible { outline: 3px solid var(--color-brillo); outline-offset: 3px; }
+.live > .react:focus-visible { outline-offset: -6px; }
 .reply {
   position: absolute;
   z-index: 3;
@@ -253,6 +255,14 @@
 .robot-box { opacity: 0; transform: translateY(26px); transition: transform 0.4s var(--ease-out-strong) 0.15s, opacity 0.2s 0.15s; }
 .drone-box { transition: transform 0.9s cubic-bezier(0.55, 0, 1, 0.45); }
 .rotor { transform-box: fill-box; transform-origin: center; }
+/* Bit at the end of the page: still, looks at you, waves when you point at the button or at it. */
+.closing-bit svg { display: block; width: 100%; overflow: visible; }
+.closing-bit .react { border-radius: 16px; }
+.closing-bit .reply { left: calc(100% + 8px); top: 4px; max-width: none; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .closing:has(a:hover) .bit-arm, .closing-bit:hover .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
+}
+.closing:has(a:focus-visible) .bit-arm { animation: bit-wave 0.5s ease-in-out infinite alternate; }
 .cat-head { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 0.3s var(--ease-out-strong); }
 .cat-awake { opacity: 0; }
 
@@ -273,66 +283,73 @@
 .is-reacting .cat-awake { opacity: 1; }
 .is-reacting .cat-head { transform: translateY(-2px) rotate(-12deg); }
 
-/* ---------- Motion: only inside a live scene, which pauses off screen or on its button ---------- */
+/* ---------- Motion: inside a live scene (which pauses off screen or on its button), or a project card being pointed at ---------- */
+/* :where() keeps these loops weaker than the answers to a click below. */
+:where(.live, .wakes:hover, .wakes:focus-visible) {
 
-.live .bubble { animation: announce 18s var(--turn, 0s) infinite both; }
+  & .bubble { animation: announce 18s var(--turn, 0s) infinite both; }
 
-/* The street: Bit strolls and idles, the robot rolls back and forth, the drone crosses the sky. */
-.live .mover-bit .walker { animation: bit-walk 22s ease-in-out infinite; }
-.live .bit-body { animation: idle 0.6s ease-in-out infinite alternate; }
-.live .bit-light { animation: blink 1.2s steps(2, jump-none) infinite alternate; }
-.live .mover-robot .walker { animation: robot-roll 20s ease-in-out infinite; }
-.live .robot { animation: idle 0.3s ease-in-out infinite alternate; }
-.live .mover-dron .walker { animation: fly 18s linear -6s infinite; }
-.live .drone-body { animation: hover 2.4s ease-in-out infinite; }
-.live .rotor { animation: rotor 0.24s linear infinite; }
-/* Pointing at one, or focusing its button, stops it where it is, so it can be clicked. Answering too. */
-@media (hover: hover) and (pointer: fine) {
-  .live .street .walker:hover { animation-play-state: paused; }
+  /* The street: Bit strolls and idles, the robot rolls back and forth, the drone crosses the sky. */
+  & .mover-bit .walker { animation: bit-walk 22s ease-in-out infinite; }
+  & .bit-body { animation: idle 0.6s ease-in-out infinite alternate; }
+  & .bit-light { animation: blink 1.2s steps(2, jump-none) infinite alternate; }
+  & .mover-robot .walker { animation: robot-roll 20s ease-in-out infinite; }
+  & .robot { animation: idle 0.3s ease-in-out infinite alternate; }
+  & .mover-dron .walker { animation: fly 18s linear -6s infinite; }
+  & .drone-body { animation: hover 2.4s ease-in-out infinite; }
+  & .rotor { animation: rotor 0.24s linear infinite; }
+  /* Pointing at one, or focusing its button, stops it where it is, so it can be clicked. Answering too. */
+  @media (hover: hover) and (pointer: fine) {
+    & .street .walker:hover { animation-play-state: paused; }
+  }
+  & .street .walker:has(:focus-visible) { animation-play-state: paused; }
+
+  /* Web: the page builds itself, the pointer wanders, a visitor arrives and jumps for joy. */
+  & .build > * { animation: build 9s calc(var(--i) * 0.35s) infinite both; }
+  & .pointer { animation: roam 9s ease-in-out infinite; }
+  & .room-web .visitor { animation: visit 18s linear var(--turn) infinite both; }
+  & .room-web .leg-a { animation: step-a 18s ease-in-out var(--turn) infinite; }
+  & .room-web .leg-b { animation: step-b 18s ease-in-out var(--turn) infinite; }
+  & .room-web .arm-jumps { animation: wave 18s ease-in-out var(--turn) infinite; }
+  & .room-web .person-jumps { animation: jump 18s ease-in-out var(--turn) infinite; }
+
+  /* Apps: notifications slide in, the bell rings, someone films it. */
+  & .notify > g { animation: notify 6s calc(var(--i) * 0.6s) infinite both; }
+  & .ring { animation: ring 3s ease-in-out infinite; }
+  & .room-apps .visitor .arm-films { animation: steady 2.6s ease-in-out infinite alternate; }
+  & .room-apps .visitor .head { animation: nod 3.1s ease-in-out infinite alternate; }
+  & .rec { animation: blink 1.4s steps(2, jump-none) infinite alternate; }
+
+  /* Código: types, then every 10 s turns to you and waves. */
+  & .type rect { animation: type-line 6s calc(var(--i) * 0.5s) infinite both; }
+  & .caret { animation: blink 0.9s steps(2, jump-none) infinite; }
+  & .steam path { animation: steam 2.2s ease-in-out infinite; }
+  & .steam path:nth-child(2) { animation-delay: -1.1s; }
+  & .coder .head { animation: coder-head 10s ease-in-out infinite; }
+  & .coder .face-side { animation: face-side 10s infinite; }
+  & .coder .face-front { animation: face-front 10s infinite; }
+  & .coder .arm-wave { animation: coder-wave 10s ease-in-out infinite; }
+  & .coder .arm-type { animation: typing 0.32s ease-in-out infinite alternate; }
+
+  /* Tutoriales: recording light, a presenter who talks with the hands. */
+  & .drawing-tutoriales .arm { animation: talk 1.6s ease-in-out infinite alternate; }
+  & .drawing-tutoriales .head { animation: nod 3.1s ease-in-out infinite alternate; }
+
+  /* Sistemas: bars grow, the donut turns, someone points at it. */
+  & .grow rect { animation: grow 8s calc(var(--i) * 0.25s) infinite both; }
+  & .donut { animation: spin 6s linear infinite; }
+  & .room-sistemas .visitor .arm-points { animation: point 2.2s ease-in-out infinite alternate; }
+
+  /* Servidores: blinking lights all night, and the cat dreams. */
+  & .led { animation: blink 1.2s steps(2, jump-none) calc(var(--i) * -0.37s) infinite alternate; }
+  & .tail { animation: wag 1.4s ease-in-out infinite alternate; }
+  & .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
+  /* Automatización (covers only): the sheets ride into the machine, the gear turns, the report is ticked. */
+  & .ride { animation: ride 4s ease-in infinite; }
+  & .gear { animation: spin 4s linear infinite; }
+  & .done { animation: tick 4s ease-out infinite; }
+  & .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
 }
-.live .street .walker:has(:focus-visible) { animation-play-state: paused; }
-
-/* Web: the page builds itself, the pointer wanders, a visitor arrives and jumps for joy. */
-.live .build > * { animation: build 9s calc(var(--i) * 0.35s) infinite both; }
-.live .pointer { animation: roam 9s ease-in-out infinite; }
-.live .room-web .visitor { animation: visit 18s linear var(--turn) infinite both; }
-.live .room-web .leg-a { animation: step-a 18s ease-in-out var(--turn) infinite; }
-.live .room-web .leg-b { animation: step-b 18s ease-in-out var(--turn) infinite; }
-.live .room-web .arm-jumps { animation: wave 18s ease-in-out var(--turn) infinite; }
-.live .room-web .person-jumps { animation: jump 18s ease-in-out var(--turn) infinite; }
-
-/* Apps: notifications slide in, the bell rings, someone films it. */
-.live .notify > g { animation: notify 6s calc(var(--i) * 0.6s) infinite both; }
-.live .ring { animation: ring 3s ease-in-out infinite; }
-.live .room-apps .visitor .arm-films { animation: steady 2.6s ease-in-out infinite alternate; }
-.live .room-apps .visitor .head { animation: nod 3.1s ease-in-out infinite alternate; }
-.live .rec { animation: blink 1.4s steps(2, jump-none) infinite alternate; }
-
-/* Código: types, then every 10 s turns to you and waves. */
-.live .type rect { animation: type-line 6s calc(var(--i) * 0.5s) infinite both; }
-.live .caret { animation: blink 0.9s steps(2, jump-none) infinite; }
-.live .steam path { animation: steam 2.2s ease-in-out infinite; }
-.live .steam path:nth-child(2) { animation-delay: -1.1s; }
-.live .coder .head { animation: coder-head 10s ease-in-out infinite; }
-.live .coder .face-side { animation: face-side 10s infinite; }
-.live .coder .face-front { animation: face-front 10s infinite; }
-.live .coder .arm-wave { animation: coder-wave 10s ease-in-out infinite; }
-.live .coder .arm-type { animation: typing 0.32s ease-in-out infinite alternate; }
-
-/* Tutoriales: recording light, a presenter who talks with the hands. */
-.live .drawing-tutoriales .arm { animation: talk 1.6s ease-in-out infinite alternate; }
-.live .drawing-tutoriales .head { animation: nod 3.1s ease-in-out infinite alternate; }
-
-/* Sistemas: bars grow, the donut turns, someone points at it. */
-.live .grow rect { animation: grow 8s calc(var(--i) * 0.25s) infinite both; }
-.live .donut { animation: spin 6s linear infinite; }
-.live .room-sistemas .visitor .arm-points { animation: point 2.2s ease-in-out infinite alternate; }
-
-/* Servidores: blinking lights all night, and the cat dreams. */
-.live .led { animation: blink 1.2s steps(2, jump-none) calc(var(--i) * -0.37s) infinite alternate; }
-.live .tail { animation: wag 1.4s ease-in-out infinite alternate; }
-.live .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
-.live .window-blink { animation: window 7s calc(var(--i) * -0.9s) infinite; }
 
 .is-still * { animation-play-state: paused !important; }
 
@@ -401,6 +418,8 @@
 @keyframes hover { 50% { transform: translateY(-5px); } }
 @keyframes rotor { 50% { transform: scaleX(0.3); } }
 @keyframes bit-wave { from { transform: rotate(108deg); } to { transform: rotate(140deg); } }
+@keyframes ride { 0% { transform: translateX(-14px); opacity: 0; } 15%, 70% { opacity: 1; } 90%, 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes tick { 0%, 80% { transform: none; } 88% { transform: scale(1.3); } 100% { transform: none; } }
 @keyframes build-now { from { transform: scale(0.4); opacity: 0; } }
 @keyframes bars-now { 0% { transform: scaleY(0.2); } 70% { transform: scaleY(1.12); } 100% { transform: none; } }
 @keyframes hop { 0%, 100% { transform: none; } 45% { transform: translateY(calc(-13 * var(--u))); } }
@@ -424,6 +443,6 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after { animation: none !important; transition: none !important; }
+  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-bit * { animation: none !important; transition: none !important; }
   .pause { display: none; }
 }

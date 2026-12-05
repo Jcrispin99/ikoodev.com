@@ -105,6 +105,24 @@ describe('home page', () => {
     }
   })
 
+  it('makes the drawing of each pillar answer a click, like its room in the workshop', async () => {
+    renderAt('/')
+    const pillars = screen.getByRole('region', { name: 'Lo que hacemos' })
+    for (const id of ['codigo', 'tutoriales', 'servidores']) {
+      const { reaction } = workshopRooms.find((room) => room.id === id)!
+      await userEvent.click(within(pillars).getByRole('button', { name: reaction.button }))
+      expect(within(pillars).getByText(reaction.reply)).toHaveAttribute('role', 'status')
+    }
+  })
+
+  it('has Bit say hello at the end of the page', async () => {
+    renderAt('/')
+    const closing = screen.getByRole('region', { name: new RegExp(site.closing.lines[0]) })
+    const bit = street.find((mover) => mover.id === 'bit')!
+    await userEvent.click(within(closing).getByRole('button', { name: bit.reaction.button }))
+    expect(within(closing).getByRole('status')).toHaveTextContent(bit.reaction.reply)
+  })
+
   it('links every visible project card to its own page', () => {
     renderAt('/')
     const section = document.getElementById('proyectos')!

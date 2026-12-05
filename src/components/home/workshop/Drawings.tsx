@@ -232,15 +232,17 @@ const Automatizacion = () => (
     <path d="M18 136v30M146 136v30" {...line(4, INK.tinta)} />
     <rect x="4" y="128" width="156" height="8" rx="4" fill={INK.tinta} />
     {[14, 36, 58, 80, 102, 124, 146].map((cx) => <circle key={cx} cx={cx} cy="132" r="2.2" fill={INK.agua} />)}
-    {/* spreadsheets in */}
-    <g transform="rotate(10 33 104)">
-      <Sheet x={16} y={90} />
+    {/* spreadsheets in: they ride the belt into the machine */}
+    <g className="ride">
+      <g transform="rotate(10 33 104)">
+        <Sheet x={16} y={90} />
+      </g>
+      <Sheet x={8} y={100} />
     </g>
-    <Sheet x={8} y={100} />
     {/* the machine */}
     <rect x="58" y="50" width="48" height="78" rx="6" fill={INK.tinta} />
     <circle cx="98" cy="58" r="3" fill={INK.brillo} />
-    <g fill={INK.teal}>
+    <g className="gear" fill={INK.teal}>
       {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="79" y="66" width="6" height="8" rx="1.5" transform={`rotate(${a} 82 82)`} />)}
       <circle cx="82" cy="82" r="11" />
     </g>
@@ -255,8 +257,10 @@ const Automatizacion = () => (
       <rect key={i} x={119 + i * 7} y={120 - h} width="5" height={h} rx="1" fill={i % 2 === 0 ? INK.teal : INK.tinta} />
     ))}
     <path d="M117 120.5h28" {...line(1.5, INK.tinta)} />
-    <circle cx="148" cy="72" r="9" fill={INK.teal} stroke={INK.tinta} strokeWidth="2" />
-    <path d="M144 72l3 3 5-6" {...line(2.2, INK.blanco)} />
+    <g className="done">
+      <circle cx="148" cy="72" r="9" fill={INK.teal} stroke={INK.tinta} strokeWidth="2" />
+      <path d="M144 72l3 3 5-6" {...line(2.2, INK.blanco)} />
+    </g>
     <path d="M0 166h164v10H0z" fill={INK.agua} />
   </>
 )

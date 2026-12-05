@@ -30,8 +30,8 @@ function restOf(eyes: SVGGraphicsElement): DOMPoint | null {
   return new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(matrix)
 }
 
-/** While the scene is alive, every `.eyes` in it follows the pointer: one frame per move, all reads before any write. */
-function useGaze(scene: RefObject<Element | null>, alive: boolean) {
+/** While alive, every `.eyes` inside follows the pointer: one frame per move, all reads before any write. */
+export function useGaze(scene: RefObject<Element | null>, alive: boolean) {
   useEffect(() => {
     const root = scene.current
     if (!root || !alive || matchMedia('(prefers-reduced-motion: reduce)').matches) return

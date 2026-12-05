@@ -6,6 +6,7 @@ import { findProject, siteVisibility, visibleProjects } from '../lib/projects'
 import { buttonOnDark } from '../components/ui'
 import { ArrowLeft, ArrowUpRight } from '../components/ui/icons'
 
+import { LiveScene } from '../components/home/workshop/LiveScene'
 import { ProjectCover } from '../components/ui/ProjectCover'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -61,9 +62,15 @@ export function ProjectPage() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1.1, ease: EASE }}
         >
-          <div className="aspect-[16/10] overflow-hidden rounded-[2rem] ring-1 ring-white/10">
-            <ProjectCover project={project} />
-          </div>
+          {project.cover ? (
+            <div className="aspect-[16/10] overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+              <ProjectCover project={project} />
+            </div>
+          ) : (
+            <LiveScene name="el dibujo del proyecto" className="aspect-[16/10] overflow-hidden rounded-[2rem] ring-1 ring-white/10">
+              <ProjectCover project={project} />
+            </LiveScene>
+          )}
         </motion.div>
       </div>
 
@@ -122,7 +129,7 @@ export function ProjectPage() {
             <Link to="/agendar" className={`${buttonOnDark} mt-8`}>{site.bookCta}</Link>
           </div>
           {next && next !== project && (
-            <Link to={`/proyectos/${next.slug}`} className="group relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
+            <Link to={`/proyectos/${next.slug}`} className="group wakes relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
               <div className="absolute inset-0 transition-transform duration-[1100ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06]">
                 <ProjectCover project={next} />
               </div>
