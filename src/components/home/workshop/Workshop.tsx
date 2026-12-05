@@ -89,7 +89,10 @@ export function Workshop() {
     const box = scroller.current
     const coder = box?.querySelector<HTMLElement>('.room-codigo')
     if (!box || !coder || box.scrollWidth <= box.clientWidth) return
-    box.scrollLeft = coder.offsetLeft + coder.offsetWidth / 2 - box.clientWidth / 2
+    // Measured on screen: offsetLeft would count from the row of rooms, which starts 64 units into the street.
+    const room = coder.getBoundingClientRect()
+    const view = box.getBoundingClientRect()
+    box.scrollLeft += room.left + room.width / 2 - (view.left + view.width / 2)
   }, [])
 
   useEffect(() => {
