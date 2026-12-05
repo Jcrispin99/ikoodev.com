@@ -9,7 +9,7 @@ import { legalDocs } from '../src/content/legal'
 import { visibleProjects } from '../src/lib/projects'
 import { projects } from '../src/content/projects'
 import { mailer } from '../src/lib/mailer'
-import { street, workshopRooms } from '../src/content/workshop'
+import { peekLines, street, workshopRooms } from '../src/content/workshop'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -112,6 +112,20 @@ describe('home page', () => {
       const { reaction } = workshopRooms.find((room) => room.id === id)!
       await userEvent.click(within(pillars).getByRole('button', { name: reaction.button }))
       expect(within(pillars).getByText(reaction.reply)).toHaveAttribute('role', 'status')
+    }
+  })
+
+  it('has Bit peek into each section below the workshop, with a line of its own', () => {
+    renderAt('/')
+    const sections = {
+      pillars: screen.getByRole('region', { name: 'Lo que hacemos' }),
+      projects: document.getElementById('proyectos')!,
+      process: document.getElementById('proceso')!,
+      meetings: document.querySelector<HTMLElement>('[aria-labelledby="agendar-title"]')!,
+      faq: document.getElementById('faq')!,
+    }
+    for (const [id, line] of Object.entries(peekLines)) {
+      expect(within(sections[id as keyof typeof sections]).getByText(line), id).toBeInTheDocument()
     }
   })
 

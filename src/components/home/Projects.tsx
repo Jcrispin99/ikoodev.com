@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import type { Project } from '../../content/projects'
 import { site } from '../../content/site'
+import { peekLines } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight } from '../ui/icons'
 import { ProjectCover } from '../ui/ProjectCover'
+import { BitPeek } from './BitPeek'
 
 export function Projects({ projects }: { projects: readonly Project[] }) {
   const { headline, intro, empty } = site.projects
@@ -20,8 +22,9 @@ export function Projects({ projects }: { projects: readonly Project[] }) {
           </div>
         ) : (
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
-              <li key={project.slug}>
+            {projects.map((project, i) => (
+              <li key={project.slug} className="relative">
+                {i === Math.min(1, projects.length - 1) && <BitPeek line={peekLines.projects} className="bottom-full right-6" />}
                 <ProjectCard project={project} />
               </li>
             ))}

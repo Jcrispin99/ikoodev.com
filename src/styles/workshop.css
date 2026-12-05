@@ -266,6 +266,37 @@
 .cat-head { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 0.3s var(--ease-out-strong); }
 .cat-awake { opacity: 0; }
 
+/* Bit peeking over the edge of a card, once per section (BitPeek.tsx, lib/peek.ts).
+   It rises from behind the edge, says its line, and sinks back; a click makes it wave first. */
+.peek { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+.peek-clip { width: 72px; height: 58px; overflow: hidden; }
+.peek-bit { width: 72px; transform: translateY(100%); transition: transform 0.45s var(--ease-out-strong); cursor: pointer; }
+.peek-bit svg { display: block; width: 100%; overflow: visible; }
+.peek-out .peek-bit, .peek-held .peek-bit, .peek-waving .peek-bit { transform: none; pointer-events: auto; }
+.peek-waving .peek-bit { transition-delay: 0s; }
+.peek-gone .peek-bit { transition-duration: 0.3s; transition-timing-function: ease-in; }
+.peek-line {
+  margin: 0 0 22px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--color-abismo);
+  color: var(--color-tinta);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 100% 100%;
+  transition: transform 0.25s var(--ease-out-strong), opacity 0.2s;
+}
+.peek-out .peek-line, .peek-held .peek-line { opacity: 1; transform: none; transition-delay: 0.25s; }
+.peek-hand { transform-box: fill-box; transform-origin: center; }
+.peek-waving .bit-eyes { opacity: 0; }
+.peek-waving .bit-hello { opacity: 1; }
+.peek-waving .peek-hand { animation: peek-wave 0.22s ease-in-out infinite alternate; }
+
 /* Answering a click. The still picture of each answer reads without motion too (reduced motion). */
 .is-reacting .bit-eyes { opacity: 0; }
 .is-reacting .bit-hello { opacity: 1; }
@@ -417,6 +448,7 @@
 @keyframes idle { to { transform: translateY(-1.5px); } }
 @keyframes hover { 50% { transform: translateY(-5px); } }
 @keyframes rotor { 50% { transform: scaleX(0.3); } }
+@keyframes peek-wave { to { transform: translateY(-12px); } }
 @keyframes bit-wave { from { transform: rotate(108deg); } to { transform: rotate(140deg); } }
 @keyframes ride { 0% { transform: translateX(-14px); opacity: 0; } 15%, 70% { opacity: 1; } 90%, 100% { transform: translateX(46px); opacity: 0; } }
 @keyframes tick { 0%, 80% { transform: none; } 88% { transform: scale(1.3); } 100% { transform: none; } }
@@ -443,6 +475,6 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-bit * { animation: none !important; transition: none !important; }
+  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-bit *, .peek * { animation: none !important; transition: none !important; }
   .pause { display: none; }
 }

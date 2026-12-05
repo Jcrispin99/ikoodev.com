@@ -5,9 +5,10 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { meetingTypes } from '../../content/booking'
 import { mailto, site, type Pillar } from '../../content/site'
-import { street, workshopRooms, type RoomId } from '../../content/workshop'
+import { peekLines, street, workshopRooms, type RoomId } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
+import { BitPeek } from './BitPeek'
 import { RoomWindow } from './workshop/Drawings'
 import { LiveScene, useGaze } from './workshop/LiveScene'
 import { Answer, useReaction } from './workshop/Reaction'
@@ -52,7 +53,10 @@ export function Pillars() {
       <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-3">
         {site.pillars.map((pillar) => (
           <li key={pillar.id} className="flex flex-col">
-            <PillarWindow pillar={pillar} />
+            <div className="relative">
+              <PillarWindow pillar={pillar} />
+              {pillar.id === 'tutoriales' && <BitPeek line={peekLines.pillars} className="bottom-full right-6" />}
+            </div>
             <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
             <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
               {pillar.headline.light} {pillar.headline.bold}
@@ -117,7 +121,8 @@ export function ProcessSteps() {
         <h2 id="proceso-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
         <ol className="mt-[clamp(28px,3.4vw,44px)] grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="group grid content-start gap-5">
+            <li key={step.title} className="group relative grid content-start gap-5">
+              {i === 2 && <BitPeek line={peekLines.process} className="bottom-full right-6" />}
               <div aria-hidden="true" className="grid min-h-[11.75rem] content-center gap-2.5 rounded-2xl bg-white p-6 leading-snug text-tinta motion-safe:transition-transform motion-safe:duration-200 can-hover:group-hover:-translate-y-1">
                 {STEP_CARDS[i]}
               </div>
@@ -147,25 +152,29 @@ export function Meetings() {
           <h2 id="agendar-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
           <p className={`mt-3 text-pizarra ${lede}`}>{body}</p>
         </div>
-        <ul className="grid gap-3">
-          {meetingTypes.map((type, i) => (
-            <li key={type.id}>
-              <Link
-                to={`/agendar?tipo=${type.id}`}
-                className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl px-5 py-4 ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:ring-tinta focus-visible:ring-tinta ${MEETING_TINTS[i % MEETING_TINTS.length]}`}
-              >
-                <span className="grid size-10 place-items-center rounded-full bg-tinta text-white">
-                  <ArrowUpRight className="size-5" />
-                </span>
-                <span>
-                  <strong className="block text-[clamp(1.125rem,1.7vw,1.375rem)] font-bold">{type.title}</strong>
-                  <span className="text-pizarra">{type.summary}</span>
-                </span>
-                <span className="font-semibold tabular-nums">{type.minutes} min</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* On a phone the list sits right under the text: room for Bit to peek without covering it. */}
+        <div className="relative max-md:mt-8">
+          <BitPeek line={peekLines.meetings} className="bottom-full right-6" />
+          <ul className="grid gap-3">
+            {meetingTypes.map((type, i) => (
+              <li key={type.id}>
+                <Link
+                  to={`/agendar?tipo=${type.id}`}
+                  className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl px-5 py-4 ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:ring-tinta focus-visible:ring-tinta ${MEETING_TINTS[i % MEETING_TINTS.length]}`}
+                >
+                  <span className="grid size-10 place-items-center rounded-full bg-tinta text-white">
+                    <ArrowUpRight className="size-5" />
+                  </span>
+                  <span>
+                    <strong className="block text-[clamp(1.125rem,1.7vw,1.375rem)] font-bold">{type.title}</strong>
+                    <span className="text-pizarra">{type.summary}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{type.minutes} min</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )
@@ -180,7 +189,8 @@ export function Faq() {
           <h2 id="faq-title" className={sectionTitle}>{site.faq.headline.light} {site.faq.headline.bold}</h2>
           <p className={`mt-4 text-pizarra ${lede}`}>{site.faqNote}</p>
         </div>
-        <div>
+        <div className="relative max-md:mt-8">
+          <BitPeek line={peekLines.faq} className="bottom-full right-0" />
           {site.faq.items.map((item) => (
             <details key={item.q} name="faq" className="faq-item group border-t-2 border-tinta last:border-b-2">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-[18px] text-[clamp(1.125rem,1.6vw,1.3125rem)] font-bold leading-snug [&::-webkit-details-marker]:hidden">

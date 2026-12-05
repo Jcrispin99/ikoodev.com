@@ -16,13 +16,37 @@ const Limb = ({ d, fill = INK.hielo }: { d: string; fill?: string }) => (
   </>
 )
 
+/** Bit's head: antenna, a screen for a face whose eyes follow you, and "¡Hola!" when it greets. */
+const BitHead = () => (
+  <>
+    <path d="M32 0v12" stroke={DARK} strokeWidth="3" />
+    <circle className="bit-light" cx="32" cy="4" r="5" fill={INK.brillo} stroke={DARK} strokeWidth="2" />
+    <rect x="4" y="12" width="56" height="40" rx="12" fill={INK.hielo} stroke={DARK} strokeWidth="4" />
+    <rect x="11" y="19" width="42" height="26" rx="7" fill={DARK} />
+    <g className="bit-eyes">
+      <g className="eyes" data-reach="4">
+        <rect x="17" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
+        <rect x="33" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
+      </g>
+    </g>
+    <text className="bit-hello" x="32" y="36" textAnchor="middle" fill={INK.brillo}>¡Hola!</text>
+  </>
+)
+
+/** Bit peeking over an edge: just the head, and two hands holding on. The right hand waves. */
+export const BitPeeking = () => (
+  <svg viewBox="-14 -2 80 66" aria-hidden="true">
+    <BitHead />
+    <circle cx="-2" cy="56" r="7" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
+    <circle className="peek-hand" cx="66" cy="56" r="7" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
+  </svg>
+)
+
 /** Bit: ikoodev's mascot. A screen for a face, the logo's ">" on the chest, a little taller than people. */
 export function Bit() {
   return (
     <svg className="bit" viewBox="-14 -2 80 120" aria-hidden="true">
       <g className="bit-body">
-        <path d="M32 0v12" stroke={DARK} strokeWidth="3" />
-        <circle className="bit-light" cx="32" cy="4" r="5" fill={INK.brillo} stroke={DARK} strokeWidth="2" />
         <Limb d="M54 66l10 22" />
         <rect x="16" y="92" width="11" height="18" rx="4" fill={DARK} />
         <rect x="37" y="92" width="11" height="18" rx="4" fill={DARK} />
@@ -31,15 +55,7 @@ export function Bit() {
         <rect x="27" y="48" width="10" height="10" fill={DARK} />
         <rect x="8" y="56" width="48" height="40" rx="12" fill={INK.teal} stroke={DARK} strokeWidth="4" />
         <path d="M26 67l10 9-10 9" {...line(4, DARK)} />
-        <rect x="4" y="12" width="56" height="40" rx="12" fill={INK.hielo} stroke={DARK} strokeWidth="4" />
-        <rect x="11" y="19" width="42" height="26" rx="7" fill={DARK} />
-        <g className="bit-eyes">
-          <g className="eyes" data-reach="4">
-            <rect x="17" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
-            <rect x="33" y="25" width="7" height="12" rx="3.5" fill={INK.brillo} />
-          </g>
-        </g>
-        <text className="bit-hello" x="32" y="36" textAnchor="middle" fill={INK.brillo}>¡Hola!</text>
+        <BitHead />
         <g className="bit-arm">
           <Limb d="M10 66L0 88" />
         </g>

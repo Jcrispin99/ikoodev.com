@@ -137,5 +137,14 @@ export const street: readonly Mover[] = [
   },
 ]
 
+/** Below the workshop Bit peeks into a section once, from behind an edge, and says this. */
+export const peekLines = {
+  pillars: 'Esto es lo que hacemos.',
+  projects: '¡Mira estos proyectos!',
+  process: 'Así trabajamos contigo.',
+  meetings: '¿Hablamos? Elige una.',
+  faq: '¿Dudas? Aquí te respondo.',
+} as const
+
 /** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */
 export const motionButton = { pause: 'Pausar', play: 'Mover' } as const
