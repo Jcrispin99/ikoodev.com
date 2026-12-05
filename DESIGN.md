@@ -16,7 +16,7 @@ The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word
 
 - In the **Código** room someone programs, seated in profile with the street people's proportions (short legs drawn as rounded bars, like `Person`): the knees go under the desk's overhang, the forearm rests on the keyboard, and the trousers are teal with white trainers so the legs read on the dark glass. Every 10 s they turn to you and wave.
 - The whole window is a button, "Saludar a quien programa". Clicking it makes them face you, wave and say "¡Hola! Gracias por pasar."
-- Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy, and the ikoodev van (white box with the logo, teal cab) drives in, parks in front of the coder and drives on.
+- Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy.
 
 The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 
@@ -69,7 +69,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 |---|---|---|
 | Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
 | Sign | The letters of CÓDIGO light up one by one (once) | `.sign` in `workshop.css` |
-| Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the van parks at the coder, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
+| Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
 | Coder | Every 10 s turns to you and waves; clicking the window makes them wave and say hello (a `role="status"` bubble) | `.room-codigo .greet`, `.is-greeted` |
 | Workshop on phones | Wider than the screen and scrolls sideways; starts with the coder in the middle | `.scroller`, measured once on mount |
 | Pillars | Each card's room window loops as in the workshop: the coder types and waves, the presenter talks, the servers blink and the cat dreams | `LiveScene` around `RoomWindow` |
@@ -86,7 +86,6 @@ The pillar cards and the generated project covers reuse the room drawings (`Room
 - **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes; no JavaScript animation on the landing.
 - **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause buttons are hidden.
 - **Scope:** animations only run inside a live scene (`.live`, rendered by `LiveScene`): the workshop and the pillar windows. Each one pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The same drawings elsewhere (project covers) are still.
-- **Depth:** people stand on the sidewalk; the asphalt in front of it is nearer to you. Anything driving there fits under everyone's feet (the van is 52 units tall, from 384 down) and sits above them in the stacking order, so nothing ever passes behind a person.
 - **Units:** the workshop is one 1280-wide drawing; everything in it is measured in `--u`. Never animate `--u` itself.
 
 ## Deliberate exceptions to baseline-ui
@@ -104,3 +103,4 @@ These are deliberate. Do not "fix" them.
 - ALL-CAPS eyebrow labels above headings. (Room signs in the drawing are signage, not labels.)
 - Numbers on content that is not a sequence. The process is a sequence, so it is numbered.
 - Stats, clients or testimonials that ikoodev hasn't confirmed. Workshop bubbles are joys of the trade, never results.
+- Vehicles on the street. A delivery scooter, a van and a truck were all tried: none of them says anything about a technology and software company, and a vehicle drawn under the people looked wrong. The street stays clear.
