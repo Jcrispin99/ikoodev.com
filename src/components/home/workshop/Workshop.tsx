@@ -8,6 +8,7 @@ import { Drawing } from './Drawings'
 import { LiveScene } from './LiveScene'
 import { DARK, Person } from './Person'
 import { Answer, useReaction } from './Reaction'
+import { Street } from './Street'
 
 /** The city behind: dark blocks with a few lit windows, some of which blink. */
 const Skyline = () => (
@@ -100,11 +101,12 @@ export function Workshop() {
               <RoomItem key={room.id} room={room} />
             ))}
           </ul>
+          <Street />
         </div>
       </div>
       <p className="hint" aria-hidden="true">
         <span className="if-narrow">Desliza y toca las salas</span>
-        <span className="if-wide">Haz clic en las salas</span>
+        <span className="if-wide">Haz clic en las salas y en Bit</span>
       </p>
     </LiveScene>
   )

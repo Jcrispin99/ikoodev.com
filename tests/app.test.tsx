@@ -9,7 +9,7 @@ import { legalDocs } from '../src/content/legal'
 import { visibleProjects } from '../src/lib/projects'
 import { projects } from '../src/content/projects'
 import { mailer } from '../src/lib/mailer'
-import { workshopRooms } from '../src/content/workshop'
+import { street, workshopRooms } from '../src/content/workshop'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -56,6 +56,18 @@ describe('home page', () => {
     for (const [i, room] of workshopRooms.entries()) {
       await userEvent.click(within(rooms[i]!).getByRole('button', { name: room.reaction.button }))
       expect(within(rooms[i]!).getByRole('status')).toHaveTextContent(room.reaction.reply)
+    }
+  })
+
+  it('has Bit, a delivery robot and a drone on the street, each answering a click', async () => {
+    renderAt('/')
+    const movers = within(screen.getByRole('list', { name: 'En la calle' })).getAllByRole('listitem')
+    expect(movers).toHaveLength(street.length)
+    expect(movers[0]).toHaveTextContent(/Bit, el robot de ikoodev/)
+    for (const [i, mover] of street.entries()) {
+      expect(movers[i]).toHaveTextContent(mover.caption)
+      await userEvent.click(within(movers[i]!).getByRole('button', { name: mover.reaction.button }))
+      expect(within(movers[i]!).getByRole('status')).toHaveTextContent(mover.reaction.reply)
     }
   })
 

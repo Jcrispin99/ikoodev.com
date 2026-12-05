@@ -108,5 +108,34 @@ export const backRooms: readonly RoomWindowLook[] = [
   { id: 'automatizacion', wall: '#1d4f69', glass: '#e9f8f8' },
 ]
 
+/** Who moves on the street, in front of the rooms. */
+export type MoverId = 'bit' | 'robot' | 'dron'
+export type Mover = {
+  id: MoverId
+  /** What it is and does, for people who do not see the drawing. */
+  caption: string
+  /** Clicking it: it stops, does its thing and says so. */
+  reaction: Reaction
+}
+
+/** Bit is ikoodev's mascot. The robot and the drone carry a v1.0: what ikoodev delivers. */
+export const street: readonly Mover[] = [
+  {
+    id: 'bit',
+    caption: 'Bit, el robot de ikoodev, pasea por la vereda y saluda.',
+    reaction: { button: 'Saludar a Bit', reply: '¡Hola! Soy Bit.' },
+  },
+  {
+    id: 'robot',
+    caption: 'Un robot repartidor rueda por la vereda con una caja v1.0 bajo la tapa.',
+    reaction: { button: 'Abrir el robot repartidor', reply: 'Tu v1.0 llegó.' },
+  },
+  {
+    id: 'dron',
+    caption: 'Un dron cruza el cielo con una caja que dice v1.0.',
+    reaction: { button: 'Pedirle la v1.0 al dron', reply: '¡v1.0 entregada!' },
+  },
+]
+
 /** The round button on every drawing that moves, followed by what it moves: "Pausar el taller", "Mover el taller". */
 export const motionButton = { pause: 'Pausar', play: 'Mover' } as const

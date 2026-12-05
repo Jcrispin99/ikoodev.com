@@ -103,4 +103,4 @@ These are deliberate. Do not "fix" them.
 - ALL-CAPS eyebrow labels above headings. (Room signs in the drawing are signage, not labels.)
 - Numbers on content that is not a sequence. The process is a sequence, so it is numbered.
 - Stats, clients or testimonials that ikoodev hasn't confirmed. Workshop bubbles are joys of the trade, never results.
-- Vehicles on the street. A delivery scooter, a van and a truck were all tried: none of them says anything about a technology and software company, and a vehicle drawn under the people looked wrong. The street stays clear.
+- Vehicles on the street. A delivery scooter, a van and a truck were all tried: none of them says anything about a technology and software company, and a vehicle drawn under the people looked wrong. What moves on the street is tech, chosen by the client on a design canvas: **Bit** (the mascot), a delivery robot and a drone carrying a v1.0. They walk in front of the visitors, never behind.

@@ -5,12 +5,12 @@ import type { CSSProperties, ReactNode } from 'react'
 import { backRooms, workshopRooms, type RoomWindowLook, type WindowId } from '../../../content/workshop'
 import { DARK, Person } from './Person'
 
-const INK = { tinta: '#112e43', teal: '#20a3ab', brillo: '#6fe3e8', hielo: '#dff1f2', agua: '#8fd8dc', niebla: '#eef4f5', blanco: '#ffffff', noche: '#0c2a3d' } as const
+export const INK = { tinta: '#112e43', teal: '#20a3ab', brillo: '#6fe3e8', hielo: '#dff1f2', agua: '#8fd8dc', niebla: '#eef4f5', blanco: '#ffffff', noche: '#0c2a3d' } as const
 const SKIN = '#a86f48'
 
 /** Order inside a sequence (which line types first, which bar grows first). */
 const nth = (i: number) => ({ '--i': i }) as CSSProperties
-const line = (width: number, stroke: string) => ({ fill: 'none', stroke, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' }) as const
+export const line = (width: number, stroke: string) => ({ fill: 'none', stroke, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' }) as const
 
 const Plant = ({ x }: { x: number }) => (
   <g>
