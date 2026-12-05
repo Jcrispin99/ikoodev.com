@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { kodyScene } from '../content/workshop'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { availability, meetingTypes } from '../content/booking'
@@ -71,7 +72,7 @@ export function BookingPage() {
   const day = days.find((d) => d.iso === form.day)
 
   return (
-    <>
+    <div {...kodyScene('booking')}>
       <title>Agendar reunión · ikoodev</title>
       <section className="bg-abismo pb-16 pt-32 text-niebla md:pt-40">
         <div className="wrap">
@@ -221,7 +222,7 @@ export function BookingPage() {
           </aside>
         </div>
       </section>
-    </>
+    </div>
   )
 }
 

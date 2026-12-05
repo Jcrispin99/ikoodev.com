@@ -9,12 +9,21 @@ import { legalDocs } from '../src/content/legal'
 import { visibleProjects } from '../src/lib/projects'
 import { projects } from '../src/content/projects'
 import { mailer } from '../src/lib/mailer'
-import { peekLines, street, workshopRooms } from '../src/content/workshop'
+import { kodyActs, projectScenes, street, workshopRooms, type KodyScene } from '../src/content/workshop'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
   return router
+}
+
+/** Scrolls so that the visitor is reading that scene: jsdom lays nothing out, so the test says where things are. */
+function scrollInto(scene: KodyScene) {
+  for (const part of document.querySelectorAll<HTMLElement>('[data-kody]')) {
+    const top = part.dataset.kody === scene ? 0 : 5000
+    part.getBoundingClientRect = () => ({ top, bottom: top + 1000 }) as DOMRect
+  }
+  fireEvent.scroll(window)
 }
 
 /** Fake time going by in small steps, so each timer's effects are in place before the next one is due. */
@@ -154,18 +163,22 @@ describe('home page', () => {
     }
   })
 
-  it('has Kody peek into each section below the workshop, with a line of its own', () => {
+  it('has Kody come along and tell each section below the workshop what it is about', async () => {
     renderAt('/')
-    const sections = {
-      pillars: screen.getByRole('region', { name: 'Lo que hacemos' }),
-      projects: document.getElementById('proyectos')!,
-      process: document.getElementById('proceso')!,
-      meetings: document.querySelector<HTMLElement>('[aria-labelledby="agendar-title"]')!,
-      faq: document.getElementById('faq')!,
+    expect(document.querySelectorAll('[data-kody]')).toHaveLength(5)
+    for (const scene of ['pillars', 'projects', 'process', 'meetings', 'faq'] as const) {
+      scrollInto(scene)
+      expect(await screen.findByText(kodyActs[scene].line), scene).toBeInTheDocument()
     }
-    for (const [id, line] of Object.entries(peekLines)) {
-      expect(within(sections[id as keyof typeof sections]).getByText(line), id).toBeInTheDocument()
-    }
+  })
+
+  it('has Kody wave when clicked, and then tell the section again', async () => {
+    renderAt('/')
+    scrollInto('faq')
+    await screen.findByText(kodyActs.faq.line)
+    await userEvent.click(document.querySelector('.companion-kody')!)
+    expect(screen.queryByText(kodyActs.faq.line)).not.toBeInTheDocument()
+    expect(await screen.findByText(kodyActs.faq.line, {}, { timeout: 2000 })).toBeInTheDocument()
   })
 
   it('has Kody say hello at the end of the page', async () => {
@@ -362,5 +375,18 @@ describe('unknown address', () => {
     renderAt('/no/existe')
     expect(screen.getByRole('heading', { level: 1, name: /no encontramos/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /volver al inicio/i })).toHaveAttribute('href', '/')
+  })
+})
+
+describe('Kody on the other pages', () => {
+  it.each([
+    ['/agendar', 'booking'],
+    ['/legal/privacidad', 'legal'],
+    ['/no-existe', 'lost'],
+    ...projects.map((project) => [`/proyectos/${project.slug}`, projectScenes[project.category]]),
+  ] as [string, KodyScene][])('keeps company on %s and tells what the page is about', async (path, scene) => {
+    renderAt(path)
+    scrollInto(scene)
+    expect(await screen.findByText(kodyActs[scene].line)).toBeInTheDocument()
   })
 })

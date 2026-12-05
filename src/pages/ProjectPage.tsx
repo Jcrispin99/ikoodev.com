@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { kodyScene, projectScenes } from '../content/workshop'
 import { Link, useParams } from 'react-router'
 import { projects, type Project } from '../content/projects'
 import { site } from '../content/site'
@@ -27,7 +28,7 @@ export function ProjectPage() {
   ] as const
 
   return (
-    <>
+    <div {...kodyScene(projectScenes[project.category])}>
       <title>{`${project.name} · Proyectos · ikoodev`}</title>
       <section className="bg-abismo pb-16 pt-32 text-niebla md:pt-40">
         <div className="wrap">
@@ -147,7 +148,7 @@ export function ProjectPage() {
           )}
         </div>
       </section>
-    </>
+    </div>
   )
 }
 

@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { KodyCompanion } from '../components/KodyCompanion'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 
@@ -16,6 +17,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <KodyCompanion />
       <ScrollRestoration />
     </>
   )

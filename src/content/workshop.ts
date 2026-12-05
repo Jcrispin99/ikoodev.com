@@ -5,6 +5,8 @@
 // Nothing here is a claim: the bubbles are the small joys of the trade
 // ("tests en verde"), not numbers or clients.
 
+import type { ProjectCategory } from './projects'
+
 export type RoomId = 'web' | 'apps' | 'codigo' | 'tutoriales' | 'sistemas' | 'servidores'
 /** Every window there is a drawing for: the rooms on the street, plus the back rooms. */
 export type WindowId = RoomId | 'automatizacion'
@@ -146,14 +148,50 @@ export const street: readonly Mover[] = [
   },
 ]
 
-/** Below the workshop Kody peeks into a section once, from behind an edge, and says this. */
-export const peekLines = {
-  pillars: 'Esto es lo que hacemos.',
-  projects: '¡Mira estos proyectos!',
-  process: 'Así trabajamos contigo.',
-  meetings: '¿Hablamos? Elige una.',
-  faq: '¿Dudas? Aquí te respondo.',
-} as const
+/** What Kody's screen shows instead of its eyes while it tells a scene. */
+export type Glyph = 'code' | 'chart' | 'check' | 'chat' | 'question' | 'calendar' | 'doc' | 'lost' | 'globe' | 'phone' | 'gear' | 'cart'
+/** What Kody does with its body meanwhile. */
+export type KodyMove = 'points' | 'jumps' | 'nods' | 'thinks' | 'waves'
+export type KodyAct = { line: string; shows: Glyph; does: KodyMove }
+
+/**
+ * Kody keeps the visitor company on every page (components/KodyCompanion.tsx, lib/companion.ts). In each
+ * scene (a section of the home page, or a whole page) it does one thing, once: says its line, shows a
+ * picture on its screen and moves. It stays away where no scene is marked, and while a Kody drawn on the
+ * page is on screen (`kodyStage`: the street, the closing), so there is only ever one Kody.
+ */
+export const kodyActs = {
+  pillars: { line: 'Esto es lo que hacemos.', shows: 'code', does: 'points' },
+  projects: { line: '¡Mira lo que hemos construido!', shows: 'chart', does: 'jumps' },
+  process: { line: 'Así trabajamos contigo.', shows: 'check', does: 'nods' },
+  meetings: { line: '¿Hablamos? Elige una.', shows: 'chat', does: 'points' },
+  faq: { line: '¿Dudas? Aquí te respondo.', shows: 'question', does: 'thinks' },
+  booking: { line: 'Elige día y hora: te esperamos.', shows: 'calendar', does: 'points' },
+  legal: { line: 'Aquí está todo por escrito.', shows: 'doc', does: 'nods' },
+  lost: { line: 'Yo tampoco la encuentro. ¿Volvemos al inicio?', shows: 'lost', does: 'thinks' },
+  // A project's page: one act per kind of project.
+  web: { line: 'Una web armada pieza por pieza.', shows: 'globe', does: 'points' },
+  sistema: { line: 'Un sistema a la medida de quien lo usa.', shows: 'chart', does: 'points' },
+  app: { line: 'Una app para llevar en el bolsillo.', shows: 'phone', does: 'waves' },
+  automatizacion: { line: 'Esto ahora se hace solo.', shows: 'gear', does: 'jumps' },
+  tienda: { line: 'Una tienda abierta día y noche.', shows: 'cart', does: 'waves' },
+} as const satisfies Record<string, KodyAct>
+
+export type KodyScene = keyof typeof kodyActs
+
+export const projectScenes: Record<ProjectCategory, KodyScene> = {
+  Web: 'web',
+  Sistema: 'sistema',
+  'App móvil': 'app',
+  Automatización: 'automatizacion',
+  'E-commerce': 'tienda',
+}
+
+/** Marks a drawing of Kody that is part of the page: while one is on screen, the companion stays away. */
+export const kodyStage = { 'data-kody-stage': '' }
+
+/** Marks an element as a scene: spread it on the section or page Kody tells about. */
+export const kodyScene = (scene: KodyScene) => ({ 'data-kody': scene })
 
 /** Read before a business's version once the drone has upgraded it: "Versión instalada: v1.0". */
 export const upgradeLabel = 'Versión instalada:'

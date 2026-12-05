@@ -269,17 +269,16 @@
 .cat-head { transform-box: fill-box; transform-origin: 20% 100%; transition: transform 0.3s var(--ease-out-strong); }
 .cat-awake { opacity: 0; }
 
-/* Kody peeking over the edge of a card, once per section (KodyPeek.tsx, lib/peek.ts).
-   It rises from behind the edge, says its line, and sinks back; a click makes it wave first. */
-.peek { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
-.peek-clip { width: 72px; height: 58px; overflow: hidden; }
-.peek-kody { width: 72px; transform: translateY(100%); transition: transform 0.45s var(--ease-out-strong); cursor: pointer; }
-.peek-kody svg { display: block; width: 100%; overflow: visible; }
-.peek-out .peek-kody, .peek-held .peek-kody, .peek-waving .peek-kody { transform: none; pointer-events: auto; }
-.peek-waving .peek-kody { transition-delay: 0s; }
-.peek-gone .peek-kody { transition-duration: 0.3s; transition-timing-function: ease-in; }
-.peek-line {
-  margin: 0 0 22px;
+/* Kody keeping the visitor company on every page (KodyCompanion.tsx, lib/companion.ts): it stands at the
+   bottom right corner, walks in when a scene has something to tell, says its line, shows a picture on its
+   screen and moves; then it just looks at you. It bobs while the page scrolls, as if walking along. */
+.companion { position: fixed; z-index: 30; right: max(12px, env(safe-area-inset-right)); bottom: 6px; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+.companion-kody { width: 64px; cursor: pointer; pointer-events: auto; transition: transform 0.5s var(--ease-out-strong); }
+.companion-kody svg { display: block; width: 100%; overflow: visible; }
+.is-away .companion-kody { transform: translateX(calc(100% + 24px)); pointer-events: none; transition: transform 0.35s ease-in; }
+.companion-line {
+  max-width: min(15rem, calc(100vw - 96px));
+  margin: 0 0 54px;
   padding: 7px 11px;
   border-radius: 10px;
   background: #fff;
@@ -288,17 +287,28 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
-  white-space: nowrap;
-  opacity: 0;
-  transform: scale(0.6);
   transform-origin: 100% 100%;
-  transition: transform 0.25s var(--ease-out-strong), opacity 0.2s;
+  transition: transform 0.25s var(--ease-out-strong) 0.3s, opacity 0.2s 0.3s;
 }
-.peek-out .peek-line, .peek-held .peek-line { opacity: 1; transform: none; transition-delay: 0.25s; }
-.peek-hand { transform-box: fill-box; transform-origin: center; }
-.peek-waving .kody-eyes { opacity: 0; }
-.peek-waving .kody-hello { opacity: 1; }
-.peek-waving .peek-hand { animation: peek-wave 0.22s ease-in-out infinite alternate; }
+.companion-line:empty { opacity: 0; transform: scale(0.6); transition: none; }
+.kody-head { transform-origin: 32px 52px; transition: transform 0.3s var(--ease-out-strong); }
+.kody-glyph { opacity: 0; }
+.kody-glyph text { font: 900 13px var(--font-display); }
+.companion.is-telling .kody-eyes, .companion.is-waving .kody-eyes { opacity: 0; }
+.companion.is-telling .kody-glyph, .companion.is-waving .kody-hello { opacity: 1; }
+.companion.is-waving .kody-arm { transform: rotate(122deg); animation: kody-wave 0.22s ease-in-out infinite alternate; }
+.is-telling.does-points .kody-arm { transform: rotate(60deg); animation: kody-point 0.5s ease-in-out infinite alternate; }
+.is-telling.does-waves .kody-arm { transform: rotate(122deg); animation: kody-wave 0.4s ease-in-out infinite alternate; }
+.is-telling.does-jumps .kody-arm { transform: rotate(140deg); }
+.is-telling.does-jumps .companion-kody svg { animation: kody-hop 0.5s ease-in-out 0.5s 3; }
+.is-telling.does-nods .kody-head { animation: kody-nod 0.4s ease-in-out 0.5s 6 alternate; }
+.is-telling.does-thinks .kody-head { transform: rotate(-9deg); }
+.is-telling.does-thinks .kody-arm { transform: rotate(150deg); }
+.is-walking .kody-body { animation: kody-step 0.2s ease-in-out infinite alternate; }
+@media (max-width: 640px) {
+  .companion-kody { width: 48px; }
+  .companion-line { margin-bottom: 40px; font-size: 13px; }
+}
 
 /* A delivery (lib/delivery.ts). The drone lowers its load on a cable while someone steps out of the business,
    arm up; they take the package back in (the drone's load vanishes into their hands), and the business shows
@@ -494,7 +504,10 @@
 @keyframes idle { to { transform: translateY(-1.5px); } }
 @keyframes hover { 50% { transform: translateY(-5px); } }
 @keyframes rotor { 50% { transform: scaleX(0.3); } }
-@keyframes peek-wave { to { transform: translateY(-12px); } }
+@keyframes kody-point { from { transform: rotate(52deg); } to { transform: rotate(68deg); } }
+@keyframes kody-hop { 50% { transform: translateY(-14px); } }
+@keyframes kody-nod { to { transform: translateY(3px) rotate(4deg); } }
+@keyframes kody-step { to { transform: translateY(-3px); } }
 @keyframes kody-wave { from { transform: rotate(108deg); } to { transform: rotate(140deg); } }
 @keyframes ride { 0% { transform: translateX(-14px); opacity: 0; } 15%, 70% { opacity: 1; } 90%, 100% { transform: translateX(46px); opacity: 0; } }
 @keyframes tick { 0%, 80% { transform: none; } 88% { transform: scale(1.3); } 100% { transform: none; } }
@@ -521,6 +534,6 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-kody *, .peek * { animation: none !important; transition: none !important; }
+  .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-kody *, .companion * { animation: none !important; transition: none !important; }
   .pause { display: none; }
 }

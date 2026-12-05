@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { kodyScene } from '../content/workshop'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { entity, legalDocs, type LegalBlock } from '../content/legal'
@@ -11,7 +12,7 @@ export function LegalPage() {
   if (!doc) return <NotFoundPage />
 
   return (
-    <>
+    <div {...kodyScene('legal')}>
       <title>{`${doc.title} · ikoodev`}</title>
       <section className="bg-abismo pb-16 pt-32 text-niebla md:pt-40">
         <div className="wrap">
@@ -68,7 +69,7 @@ export function LegalPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }
 

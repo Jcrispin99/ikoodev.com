@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { kodyScene } from '../content/workshop'
 import { ParticleStage } from '../components/particles/ParticleStage'
 import { buttonOnDark, ghostOnDark } from '../components/ui'
 import type { StageScene } from '../components/particles/engine'
@@ -7,7 +8,7 @@ const MARK: StageScene[] = [{ id: 'mark', placement: { cx: 0.72, cy: 0.5, size: 
 
 export function NotFoundPage() {
   return (
-    <section className="relative isolate flex min-h-dvh items-center overflow-hidden bg-abismo text-niebla">
+    <section {...kodyScene('lost')} className="relative isolate flex min-h-dvh items-center overflow-hidden bg-abismo text-niebla">
       <title>Página no encontrada · ikoodev</title>
       <ParticleStage scenes={MARK} progress={0} className="absolute inset-0 -z-10 size-full" />
       <div className="wrap py-32">

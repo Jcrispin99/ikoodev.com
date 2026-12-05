@@ -4,7 +4,7 @@
 // (lib/delivery.ts): it hovers over a business and lowers its package. The motion lives in styles/workshop.css;
 // without it each one stands still at its spot, complete.
 import type { CSSProperties, ReactNode } from 'react'
-import { street, type Mover, type MoverId } from '../../../content/workshop'
+import { kodyStage, street, type Glyph, type Mover, type MoverId } from '../../../content/workshop'
 import type { DeliveryPhase } from '../../../lib/delivery'
 import { INK, line } from './Drawings'
 import { DARK } from './Person'
@@ -27,9 +27,55 @@ export const Parcel = ({ x, y, label }: { x: number; y: number; label: string })
   </>
 )
 
-/** Kody's head: antenna, a screen for a face whose eyes follow you, and "¡Hola!" when it greets. */
-const KodyHead = () => (
-  <>
+const glyphLine = { fill: 'none', stroke: INK.brillo, strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+/** What Kody's screen can show instead of its eyes, drawn around the screen's middle (32, 32). */
+const GLYPHS: Record<Glyph, ReactNode> = {
+  code: <text x="32" y="37" textAnchor="middle">{'</>'}</text>,
+  chart: <path d="M21 41v-8h5v8zM29.5 41V27h5v14zM38 41V23h5v18z" fill={INK.brillo} />,
+  check: <path d="M23 32l6 6 12-12" {...glyphLine} strokeWidth="4" />,
+  chat: <path d="M24 23h16a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-8l-6 5v-5h-2a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z" fill={INK.brillo} />,
+  question: <text x="32" y="39" textAnchor="middle" fontSize="19">?</text>,
+  calendar: (
+    <>
+      <rect x="21" y="24" width="22" height="17" rx="3" {...glyphLine} />
+      <path d="M21 30h22M27 21v5M37 21v5" {...glyphLine} />
+      <circle cx="32" cy="35.5" r="2" fill={INK.brillo} />
+    </>
+  ),
+  doc: <path d="M22 26h20M22 32h20M22 38h12" {...glyphLine} strokeWidth="3" />,
+  lost: <text x="32" y="37" textAnchor="middle">404</text>,
+  globe: (
+    <>
+      <circle cx="32" cy="32" r="9" {...glyphLine} />
+      <ellipse cx="32" cy="32" rx="4" ry="9" {...glyphLine} strokeWidth="2" />
+      <path d="M23 32h18" {...glyphLine} strokeWidth="2" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="26" y="22" width="12" height="20" rx="3" {...glyphLine} />
+      <circle cx="32" cy="38" r="1.3" fill={INK.brillo} />
+    </>
+  ),
+  gear: (
+    <>
+      <circle cx="32" cy="32" r="7.5" {...glyphLine} strokeWidth="4" strokeLinecap="butt" strokeDasharray="3.93 3.93" />
+      <circle cx="32" cy="32" r="4.5" {...glyphLine} />
+    </>
+  ),
+  cart: (
+    <>
+      <path d="M20 24h4l3 11h12l2-8H26" {...glyphLine} />
+      <circle cx="29" cy="40" r="2" fill={INK.brillo} />
+      <circle cx="38" cy="40" r="2" fill={INK.brillo} />
+    </>
+  ),
+}
+
+/** Kody's head: antenna, a screen for a face whose eyes follow you, "¡Hola!" when it greets, a picture when it tells. */
+const KodyHead = ({ shows }: { shows?: Glyph }) => (
+  <g className="kody-head">
     <path d="M32 0v12" stroke={DARK} strokeWidth="3" />
     <circle className="kody-light" cx="32" cy="4" r="5" fill={INK.brillo} stroke={DARK} strokeWidth="2" />
     <rect x="4" y="12" width="56" height="40" rx="12" fill={INK.hielo} stroke={DARK} strokeWidth="4" />
@@ -41,20 +87,12 @@ const KodyHead = () => (
       </g>
     </g>
     <text className="kody-hello" x="32" y="36" textAnchor="middle" fill={INK.brillo}>¡Hola!</text>
-  </>
-)
-
-/** Kody peeking over an edge: just the head, and two hands holding on. The right hand waves. */
-export const KodyPeeking = () => (
-  <svg viewBox="-14 -2 80 66" aria-hidden="true">
-    <KodyHead />
-    <circle cx="-2" cy="56" r="7" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
-    <circle className="peek-hand" cx="66" cy="56" r="7" fill={INK.hielo} stroke={DARK} strokeWidth="3" />
-  </svg>
+    {shows && <g className="kody-glyph" fill={INK.brillo}>{GLYPHS[shows]}</g>}
+  </g>
 )
 
 /** Kody: ikoodev's mascot. A screen for a face, the logo's ">" on the chest, a little taller than people. */
-export function Kody() {
+export function Kody({ shows }: { shows?: Glyph }) {
   return (
     <svg className="kody" viewBox="-14 -2 80 120" aria-hidden="true">
       <g className="kody-body">
@@ -66,7 +104,7 @@ export function Kody() {
         <rect x="27" y="48" width="10" height="10" fill={DARK} />
         <rect x="8" y="56" width="48" height="40" rx="12" fill={INK.teal} stroke={DARK} strokeWidth="4" />
         <path d="M26 67l10 9-10 9" {...line(4, DARK)} />
-        <KodyHead />
+        <KodyHead shows={shows} />
         <g className="kody-arm">
           <Limb d="M10 66L0 88" />
         </g>
@@ -154,7 +192,7 @@ export function Street({ drone }: { drone: DroneRound }) {
   const pictures: Record<MoverId, ReactNode> = { kody: <Kody />, robot: <DeliveryRobot />, dron: <Drone carries={drone.carries} /> }
   const round = { state: ` is-${drone.phase}`, style: { '--at': overBusiness(drone.stop) } as CSSProperties }
   return (
-    <ul className="street" aria-label="En la calle">
+    <ul className="street" aria-label="En la calle" {...kodyStage}>
       {street.map((mover) => (
         <MoverItem key={mover.id} mover={mover} {...(mover.id === 'dron' ? round : {})}>
           {pictures[mover.id]}

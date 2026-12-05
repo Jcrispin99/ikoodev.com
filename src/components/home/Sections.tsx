@@ -5,10 +5,9 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { meetingTypes } from '../../content/booking'
 import { mailto, site, type Pillar } from '../../content/site'
-import { peekLines, street, workshopRooms, type RoomId } from '../../content/workshop'
+import { kodyScene, kodyStage, street, workshopRooms, type RoomId } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
-import { KodyPeek } from './KodyPeek'
 import { RoomWindow } from './workshop/Drawings'
 import { LiveScene, useGaze } from './workshop/LiveScene'
 import { Answer, useReaction } from './workshop/Reaction'
@@ -49,13 +48,12 @@ function PillarWindow({ pillar }: { pillar: Pillar }) {
 
 export function Pillars() {
   return (
-    <section aria-label="Lo que hacemos" className={`bg-white text-tinta ${block}`}>
+    <section aria-label="Lo que hacemos" {...kodyScene('pillars')} className={`bg-white text-tinta ${block}`}>
       <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-3">
         {site.pillars.map((pillar) => (
           <li key={pillar.id} className="flex flex-col">
             <div className="relative">
               <PillarWindow pillar={pillar} />
-              {pillar.id === 'tutoriales' && <KodyPeek line={peekLines.pillars} className="bottom-full right-6" />}
             </div>
             <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
             <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
@@ -116,13 +114,12 @@ const STEP_CARDS: readonly ReactNode[] = [
 export function ProcessSteps() {
   const { headline, steps } = site.process
   return (
-    <section id="proceso" aria-labelledby="proceso-title" className={`bg-noche text-niebla ${block}`}>
+    <section id="proceso" {...kodyScene('process')} aria-labelledby="proceso-title" className={`bg-noche text-niebla ${block}`}>
       <div className="wrap">
         <h2 id="proceso-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
         <ol className="mt-[clamp(28px,3.4vw,44px)] grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, i) => (
             <li key={step.title} className="group relative grid content-start gap-5">
-              {i === 2 && <KodyPeek line={peekLines.process} className="bottom-full right-6" />}
               <div aria-hidden="true" className="grid min-h-[11.75rem] content-center gap-2.5 rounded-2xl bg-white p-6 leading-snug text-tinta motion-safe:transition-transform motion-safe:duration-200 can-hover:group-hover:-translate-y-1">
                 {STEP_CARDS[i]}
               </div>
@@ -146,15 +143,13 @@ const MEETING_TINTS = ['bg-hielo', 'bg-[#cdeef0]', 'bg-[#e1ecf3]'] as const
 export function Meetings() {
   const { headline, body } = site.booking
   return (
-    <section aria-labelledby="agendar-title" className={`bg-niebla text-tinta ${block}`}>
+    <section aria-labelledby="agendar-title" {...kodyScene('meetings')} className={`bg-niebla text-tinta ${block}`}>
       <div className="wrap grid items-center gap-x-[clamp(40px,7vw,88px)] gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <h2 id="agendar-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
           <p className={`mt-3 text-pizarra ${lede}`}>{body}</p>
         </div>
-        {/* On a phone the list sits right under the text: room for Kody to peek without covering it. */}
-        <div className="relative max-md:mt-8">
-          <KodyPeek line={peekLines.meetings} className="bottom-full right-6" />
+        <div>
           <ul className="grid gap-3">
             {meetingTypes.map((type, i) => (
               <li key={type.id}>
@@ -183,14 +178,13 @@ export function Meetings() {
 /** Native <details>, one open at a time (`name`): keyboard and screen readers for free. */
 export function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className={`bg-white text-tinta ${block}`}>
+    <section id="faq" {...kodyScene('faq')} aria-labelledby="faq-title" className={`bg-white text-tinta ${block}`}>
       <div className="wrap grid items-start gap-x-[clamp(32px,6vw,80px)] gap-y-7 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         <div>
           <h2 id="faq-title" className={sectionTitle}>{site.faq.headline.light} {site.faq.headline.bold}</h2>
           <p className={`mt-4 text-pizarra ${lede}`}>{site.faqNote}</p>
         </div>
-        <div className="relative max-md:mt-8">
-          <KodyPeek line={peekLines.faq} className="bottom-full right-0" />
+        <div>
           {site.faq.items.map((item) => (
             <details key={item.q} name="faq" className="faq-item group border-t-2 border-tinta last:border-b-2">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-[18px] text-[clamp(1.125rem,1.6vw,1.3125rem)] font-bold leading-snug [&::-webkit-details-marker]:hidden">
@@ -216,6 +210,7 @@ function ClosingKody() {
   return (
     <div
       ref={self}
+      {...kodyStage}
       className={`closing-kody${reacting ? ' is-reacting' : ''} relative col-start-2 row-start-2 w-24 self-end md:row-span-2 md:row-start-1 md:w-[clamp(150px,14vw,200px)]`}
     >
       <Kody />

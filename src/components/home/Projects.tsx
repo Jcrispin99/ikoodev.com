@@ -1,16 +1,15 @@
 import { Link } from 'react-router'
 import type { Project } from '../../content/projects'
 import { site } from '../../content/site'
-import { peekLines } from '../../content/workshop'
+import { kodyScene } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight } from '../ui/icons'
 import { ProjectCover } from '../ui/ProjectCover'
-import { KodyPeek } from './KodyPeek'
 
 export function Projects({ projects }: { projects: readonly Project[] }) {
   const { headline, intro, empty } = site.projects
   return (
-    <section id="proyectos" aria-labelledby="proyectos-title" className="bg-niebla py-[clamp(56px,7.5vw,96px)] text-tinta">
+    <section id="proyectos" {...kodyScene('projects')} aria-labelledby="proyectos-title" className="bg-niebla py-[clamp(56px,7.5vw,96px)] text-tinta">
       <div className="wrap">
         <h2 id="proyectos-title" className={sectionTitle}>{headline.light} {headline.bold}</h2>
         <p className="mt-3 max-w-[38rem] text-[clamp(1.0625rem,1.5vw,1.1875rem)] text-pretty text-pizarra">{intro}</p>
@@ -22,9 +21,8 @@ export function Projects({ projects }: { projects: readonly Project[] }) {
           </div>
         ) : (
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project, i) => (
+            {projects.map((project) => (
               <li key={project.slug} className="relative">
-                {i === Math.min(1, projects.length - 1) && <KodyPeek line={peekLines.projects} className="bottom-full right-6" />}
                 <ProjectCard project={project} />
               </li>
             ))}
