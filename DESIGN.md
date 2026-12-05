@@ -14,7 +14,7 @@ The landing takes the language of **Reeleando**'s landing page (another ikoodev 
 
 The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word is a giant teal sign with a deep extrusion, whose letters light up one by one. Under the sign sits **the night workshop**: a row of lit rooms, one per thing ikoodev does (web, apps, code, tutorials, systems, servers).
 
-- In the **Código** room someone programs, seated in profile: the seat is lower than the desk, so the knees go under it, and the trousers are teal with white trainers so the legs read on the dark glass. Every 10 s they turn to you and wave.
+- In the **Código** room someone programs, seated in profile with the street people's proportions (short legs drawn as rounded bars, like `Person`): the knees go under the desk's overhang, the forearm rests on the keyboard, and the trousers are teal with white trainers so the legs read on the dark glass. Every 10 s they turn to you and wave.
 - The whole window is a button, "Saludar a quien programa". Clicking it makes them face you, wave and say "¡Hola! Gracias por pasar."
 - Rooms take turns popping a bubble with a small joy of the trade ("Tests en verde"). A visitor walks up to the Web room and jumps for joy.
 

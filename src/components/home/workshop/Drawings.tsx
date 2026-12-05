@@ -72,8 +72,8 @@ const Apps = () => (
 )
 
 /** The coder at the desk: types, and every so often turns, looks at you and waves.
- *  Sitting in profile: the knees go under the desk top, so the seat is lower than the desk.
- *  Light trousers and white trainers, so the legs read on the dark glass. */
+ *  Seated in profile with the street people's proportions (short legs, like Person):
+ *  the knees go under the desk's overhang, the feet rest on the floor. */
 const Codigo = () => (
   <>
     <rect x="14" y="16" width="38" height="26" rx="3" fill={INK.teal} />
@@ -83,10 +83,10 @@ const Codigo = () => (
     <path d="M118 30h20l22 90H96z" fill={INK.brillo} opacity="0.1" />
     <rect x="0" y="168" width="164" height="8" fill={INK.tinta} />
     {/* desk, monitor, code */}
-    <path d="M62 129v39M156 129v39" {...line(5, INK.hielo)} />
-    <rect x="56" y="124" width="108" height="5" fill={INK.hielo} />
+    <path d="M90 127v41M156 127v41" {...line(5, INK.hielo)} />
+    <rect x="48" y="122" width="116" height="5" fill={INK.hielo} />
     <rect x="86" y="68" width="60" height="46" rx="4" fill={DARK} stroke={INK.hielo} strokeWidth="3" />
-    <path d="M112 114h8v7h-8zM102 121h28v3h-28z" fill={INK.hielo} />
+    <path d="M112 114h8v5h-8zM102 119h28v3h-28z" fill={INK.hielo} />
     <g className="type">
       {[
         [92, 76, 24, INK.teal],
@@ -97,43 +97,45 @@ const Codigo = () => (
       ].map(([x, y, w, fill], i) => <rect key={i} style={nth(i)} x={x} y={y} width={w} height="3.5" rx="1.75" fill={fill as string} />)}
     </g>
     <rect className="caret" x="122" y="103.5" width="2.5" height="5" fill={INK.brillo} />
-    <rect x="66" y="120" width="26" height="4" rx="1.5" fill={INK.agua} />
-    <rect x="148" y="113" width="10" height="11" rx="2" fill={INK.teal} />
+    <rect x="62" y="118" width="26" height="4" rx="1.5" fill={INK.agua} />
+    <rect x="148" y="111" width="10" height="11" rx="2" fill={INK.teal} />
     <g className="steam" {...line(2, INK.agua)}>
-      <path d="M151 109c-3-4 3-6 0-10" />
-      <path d="M156 109c-3-4 3-6 0-10" />
+      <path d="M151 107c-3-4 3-6 0-10" />
+      <path d="M156 107c-3-4 3-6 0-10" />
     </g>
     {/* chair */}
-    <rect x="10" y="94" width="9" height="52" rx="4" fill={INK.agua} />
-    <rect x="12" y="140" width="40" height="6" rx="3" fill={INK.agua} />
-    <path d="M32 146v14M20 162h26" {...line(4, INK.agua)} />
+    <rect x="12" y="100" width="8" height="47" rx="4" fill={INK.agua} />
+    <rect x="16" y="142" width="36" height="5" rx="2.5" fill={INK.agua} />
+    <path d="M32 147v13M20 162h26" {...line(4, INK.agua)} />
+    <circle cx="21" cy="165" r="2.5" fill={INK.agua} />
+    <circle cx="45" cy="165" r="2.5" fill={INK.agua} />
     {/* the coder */}
     <g className="coder">
-      <rect x="26" y="110" width="24" height="30" rx="9" fill={INK.teal} />
-      <path d="M40 135h34v27" {...line(10, INK.teal)} />
-      <path d="M70 160h8c5 0 8 3 8 8H68z" fill={INK.blanco} />
-      <rect x="22" y="84" width="30" height="38" rx="12" fill={INK.brillo} />
+      <rect x="34" y="131" width="34" height="11" rx="4" fill={INK.teal} />
+      <rect x="57" y="131" width="11" height="31" rx="4" fill={INK.teal} />
+      <path d="M55 161h13c4 0 7 3 7 7H55z" fill={INK.blanco} />
+      <rect x="22" y="104" width="30" height="38" rx="12" fill={INK.brillo} />
       <g className="arm-wave">
-        <path d="M30 96L20 114" {...line(8, INK.brillo)} />
-        <circle cx="19" cy="116" r="4.5" fill={SKIN} />
+        <path d="M30 116L20 134" {...line(8, INK.brillo)} />
+        <circle cx="19" cy="136" r="4.5" fill={SKIN} />
       </g>
       <g className="head">
-        <circle cx="38" cy="70" r="12" fill={SKIN} />
+        <circle cx="38" cy="90" r="12" fill={SKIN} />
         <g className="face-side">
-          <path d="M26 70c-2-16 22-18 24-4-6-6-14-6-20 0-1 2-3 3-4 4z" fill={DARK} />
-          <circle cx="45" cy="70" r="1.6" fill={DARK} />
-          <path d="M44 76c1.5 1 3 1 4 0" {...line(1.5, DARK)} />
+          <path d="M26 90c-2-16 22-18 24-4-6-6-14-6-20 0-1 2-3 3-4 4z" fill={DARK} />
+          <circle cx="45" cy="90" r="1.6" fill={DARK} />
+          <path d="M44 96c1.5 1 3 1 4 0" {...line(1.5, DARK)} />
         </g>
         <g className="face-front">
-          <path d="M26 70c-2-17 26-17 24 0-3-6-7-8-12-8s-9 2-12 8z" fill={DARK} />
-          <circle cx="34" cy="71" r="1.6" fill={DARK} />
-          <circle cx="42" cy="71" r="1.6" fill={DARK} />
-          <path d="M34 76c2 2.5 6 2.5 8 0" {...line(1.6, DARK)} />
+          <path d="M26 90c-2-17 26-17 24 0-3-6-7-8-12-8s-9 2-12 8z" fill={DARK} />
+          <circle cx="34" cy="91" r="1.6" fill={DARK} />
+          <circle cx="42" cy="91" r="1.6" fill={DARK} />
+          <path d="M34 96c2 2.5 6 2.5 8 0" {...line(1.6, DARK)} />
         </g>
       </g>
       <g className="arm-type">
-        <path d="M44 96l24 22" {...line(8, INK.brillo)} />
-        <circle cx="70" cy="119" r="4.5" fill={SKIN} />
+        <path d="M44 116l22 2" {...line(8, INK.brillo)} />
+        <circle cx="68" cy="118.5" r="4.5" fill={SKIN} />
       </g>
     </g>
   </>

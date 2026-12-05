@@ -201,10 +201,10 @@
 .grow rect { transform-origin: bottom; }
 .ring { transform-origin: 50% 0; }
 .tail { transform-origin: 100% 100%; }
-.coder .head { transform-origin: 38px 82px; }
+.coder .head { transform-origin: 38px 102px; }
 .coder .face-front { opacity: 0; }
-.coder .arm-wave { transform-origin: 30px 96px; }
-.coder .arm-type { transform-origin: 44px 96px; }
+.coder .arm-wave { transform-origin: 30px 116px; }
+.coder .arm-type { transform-origin: 44px 116px; }
 .leg-a { transform-origin: 39.5px 64px; }
 .leg-b { transform-origin: 55.5px 64px; }
 .arm { transform-origin: 36px 38px; }
