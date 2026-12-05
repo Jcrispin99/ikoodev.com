@@ -2,13 +2,14 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../src/routes'
-import { ProjectsBento } from '../src/components/home/ProjectsBento'
+import { Projects } from '../src/components/home/Projects'
 import { MemoryRouter } from 'react-router'
 import { site } from '../src/content/site'
 import { legalDocs } from '../src/content/legal'
 import { visibleProjects } from '../src/lib/projects'
 import { projects } from '../src/content/projects'
 import { mailer } from '../src/lib/mailer'
+import { workshopRooms } from '../src/content/workshop'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -27,7 +28,30 @@ describe('home page', () => {
     renderAt('/')
     const [h1, ...rest] = screen.getAllByRole('heading', { level: 1 })
     expect(rest).toHaveLength(0)
-    expect(h1).toHaveTextContent(`${site.hero.headline.light} ${site.hero.headline.bold}`)
+    expect(h1).toHaveAccessibleName('Tu idea, dentro del código.')
+  })
+
+  it('shows the night workshop, room by room', () => {
+    renderAt('/')
+    const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
+    const rooms = within(workshop).getAllByRole('listitem')
+    expect(rooms).toHaveLength(workshopRooms.length)
+    workshopRooms.forEach((room, i) => expect(rooms[i]).toHaveTextContent(room.caption))
+  })
+
+  it('has someone coding in the workshop who waves back when greeted', async () => {
+    renderAt('/')
+    const greeting = screen.getByRole('status')
+    expect(greeting).toBeEmptyDOMElement()
+    await userEvent.click(screen.getByRole('button', { name: /saludar a quien programa/i }))
+    expect(greeting).toHaveTextContent('¡Hola! Gracias por pasar.')
+  })
+
+  it('lets visitors pause the workshop', async () => {
+    renderAt('/')
+    await userEvent.click(screen.getByRole('button', { name: 'Pausar el taller' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Mover el taller' }))
+    expect(screen.getByRole('button', { name: 'Pausar el taller' })).toBeInTheDocument()
   })
 
   it('every header link leads to a section on the home page or to booking', () => {
@@ -66,6 +90,19 @@ describe('home page', () => {
     expect(dialog).not.toHaveAttribute('open')
   })
 
+  it('explains how we work in numbered steps', () => {
+    renderAt('/')
+    const steps = within(document.getElementById('proceso')!).getByRole('list')
+    expect(steps.tagName).toBe('OL')
+    expect(within(steps).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(site.process.steps.map((s) => s.title))
+  })
+
+  it('ends inviting to build the idea together', () => {
+    renderAt('/')
+    const closing = screen.getByRole('heading', { level: 2, name: /construyámosla/i }).closest('section')!
+    expect(within(closing).getByRole('link', { name: site.bookCta })).toHaveAttribute('href', '/agendar')
+  })
+
   it('answers frequent questions in expandable items', () => {
     renderAt('/')
     const faq = document.getElementById('faq')!
@@ -85,7 +122,7 @@ describe('projects section without published work', () => {
   it('invites to book a meeting instead of showing an empty grid', () => {
     render(
       <MemoryRouter>
-        <ProjectsBento projects={[]} />
+        <Projects projects={[]} />
       </MemoryRouter>,
     )
     expect(screen.getByText(site.projects.empty)).toBeInTheDocument()
@@ -110,6 +147,14 @@ describe('project page', () => {
     renderAt('/proyectos/no-existe')
     expect(screen.getByRole('heading', { level: 1, name: /no encontramos/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /ver proyectos/i })).toHaveAttribute('href', '/#proyectos')
+  })
+})
+
+describe('footer', () => {
+  it('gives the hello@ikoodev.com address on every page', () => {
+    renderAt('/legal/privacidad')
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: 'hello@ikoodev.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:hello@ikoodev\.com\?/))
   })
 })
 

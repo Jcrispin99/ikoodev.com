@@ -1,15 +1,16 @@
 // Shared class recipes. One place decides what a button looks like.
+// Chunky, square-ish and bold, as in Reeleando: it presses down when clicked.
 
 const base =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold ' +
-  'transition-[background-color,color,box-shadow] duration-200 ease-out'
+  'inline-flex min-h-[3.375rem] items-center justify-center gap-2 rounded-[10px] px-7 text-base font-bold leading-tight whitespace-nowrap ' +
+  'transition-[background-color,color,transform] duration-150 ease-out active:translate-y-0.5'
 
 /** Primary action on dark surfaces. */
-export const buttonOnDark = `${base} bg-teal text-abismo hover:bg-brillo hover:shadow-[0_0_32px_-4px_rgb(111_227_232/0.6)]`
+export const buttonOnDark = `${base} bg-teal text-abismo hover:bg-brillo`
 /** Primary action on light surfaces. */
-export const buttonOnLight = `${base} bg-tinta text-niebla hover:bg-abismo`
+export const buttonOnLight = `${base} bg-tinta text-white hover:bg-abismo`
 /** Secondary action on dark surfaces. */
-export const ghostOnDark = `${base} text-niebla ring-1 ring-white/20 hover:bg-white/10 hover:ring-white/40`
+export const ghostOnDark = `${base} text-niebla ring-2 ring-inset ring-white/30 hover:bg-white/10 hover:ring-white/60`
 
-export const sectionTitle = 'text-[clamp(2.5rem,6vw,5rem)]'
-export const eyebrowNum = 'text-sm font-medium tabular-nums text-teal'
+/** Section headings: heavy, tight, one weight. */
+export const sectionTitle = 'text-[clamp(2.125rem,4.4vw,3.25rem)] font-extrabold leading-[1.06] tracking-[-0.01em]'

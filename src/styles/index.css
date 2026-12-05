@@ -1,6 +1,6 @@
-@import '@fontsource-variable/bricolage-grotesque/standard.css';
-@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource-variable/rubik/wght.css';
 @import 'tailwindcss';
+@import './workshop.css';
 
 /* Hover styles only where a real pointer exists, so touch screens never hide content behind a hover. */
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
@@ -8,20 +8,22 @@
 /* Brand tokens. Values come from the official logo (navy #112E43, teal #20A3AB)
    and the intro storyboard. Contrast pairs allowed for text: see DESIGN.md. */
 @theme {
-  --color-abismo: #041119;     /* deepest surface: particle hero, header glass, footer */
+  --color-abismo: #041119;     /* deepest surface: footer, ink of the drawings */
   --color-noche: #08202f;      /* dark sections */
   --color-noche-2: #0c2a3d;    /* raised surface on dark */
   --color-tinta: #112e43;      /* brand navy: text on light */
   --color-teal: #20a3ab;       /* brand teal: graphics; text on dark only */
   --color-teal-texto: #127880; /* teal for text on light (4.7:1 on niebla) */
-  --color-brillo: #6fe3e8;     /* storyboard glow, on dark only */
+  --color-brillo: #6fe3e8;     /* light cyan: accents on dark, and the closing block (with tinta text) */
   --color-niebla: #eef4f5;     /* light sections */
+  --color-hielo: #dff1f2;      /* drawings and tinted cards on light */
+  --color-agua: #8fd8dc;       /* drawings: light teal */
   --color-bruma: #9db4c0;      /* secondary text on dark */
   --color-pizarra: #4a6577;    /* secondary text on light */
   --color-error: #b3261e;      /* form errors on light (5.9:1 on niebla) */
 
-  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* One typeface for everything, as in Reeleando: Rubik, self-hosted. */
+  --font-display: 'Rubik Variable', 'Avenir Next', 'Segoe UI', Roboto, sans-serif;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -34,7 +36,11 @@
   }
   body {
     @apply bg-abismo font-display text-tinta antialiased;
-    font-optical-sizing: auto;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 3px solid var(--color-teal);
@@ -77,47 +83,6 @@
     height: 0.7rem;
     background: var(--color-teal);
     clip-path: polygon(0 0, 30% 0, 100% 50%, 30% 100%, 0 100%, 70% 50%);
-  }
-
-  /* Underline that draws in from the left on hover and leaves to the right. */
-  .link-draw {
-    position: relative;
-  }
-  .link-draw::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: -2px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 400ms var(--ease-out-strong);
-  }
-  .link-draw:hover::after,
-  .link-draw:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-
-  /* Brand dot grid used by generated project covers. */
-  .dot-grid {
-    background-image: radial-gradient(rgb(32 163 171 / 0.35) 1px, transparent 1.2px);
-    background-size: 18px 18px;
-  }
-
-  /* Process cards: a tint rises from the bottom on hover (small, one-shot clip). */
-  .step-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: #fff;
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 600ms var(--ease-out-strong);
-  }
-  .step-card:hover::before {
-    clip-path: inset(0 0 0 0);
   }
 
   /* FAQ: the answer's height animates where the browser supports ::details-content. */

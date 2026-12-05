@@ -11,8 +11,6 @@
     "scripts/video-camera.mjs",
     "src/lib/booking.ts",
     "src/lib/projects.ts",
-    "src/lib/bento.ts",
-    "src/lib/marquee.ts",
     "src/lib/particles/shapes.ts",
     "src/lib/particles/physics.ts",
     "src/lib/particles/svgPath.ts",
@@ -23,7 +21,7 @@
     "server/mail/message.ts",
     "server/mail/config.ts",
     "server/mail/smtp.ts",
-    "src/content/site.ts:135-136"
+    "src/content/site.ts:150-153"
   ],
   "reporters": [
     "clear-text",

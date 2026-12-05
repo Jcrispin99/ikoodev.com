@@ -1,56 +1,34 @@
-import { motion } from 'motion/react'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { site } from '../content/site'
 import { Logo } from './Logo'
-import { MagneticLink } from './ui/MagneticLink'
 
-/**
- * Floating capsules (logo · nav · action) on dark glass, readable over both the
- * dark and the light sections. A highlight slides to whichever link is hovered.
- */
+/** A solid night bar, as in Reeleando: logo, the sections, and the one action always in reach. */
 export function SiteHeader() {
-  const [hovered, setHovered] = useState<string | null>(null)
-  const capsule = 'rounded-full bg-abismo/75 ring-1 ring-white/10 backdrop-blur-md'
-
   return (
-    <header className="pointer-events-none fixed inset-x-0 z-40 top-[max(0.75rem,env(safe-area-inset-top))]">
-      <div className="wrap flex items-center justify-between gap-3">
-        <Link to="/" aria-label="ikoodev, ir al inicio" className={`${capsule} pointer-events-auto px-4 py-2 transition-colors hover:bg-abismo`}>
-          <Logo className="h-8 w-auto" />
+    <header className="fixed inset-x-0 top-0 z-40 bg-noche text-niebla shadow-[0_1px_0_var(--color-noche)]">
+      <div className="wrap flex h-[4.5rem] items-center gap-7">
+        <Link to="/" aria-label="ikoodev, ir al inicio" className="shrink-0 rounded-md py-2">
+          <Logo className="h-9 w-auto" />
         </Link>
 
-        <nav aria-label="Navegación principal" className={`${capsule} pointer-events-auto hidden p-1 md:block`}>
-          <ul className="flex items-center" onMouseLeave={() => setHovered(null)}>
+        <nav aria-label="Navegación principal" className="mx-auto hidden md:block">
+          <ul className="flex items-center gap-7">
             {site.nav.map((item) => (
               <li key={item.to}>
-                <Link
-                  to={item.to}
-                  onMouseEnter={() => setHovered(item.to)}
-                  onFocus={() => setHovered(item.to)}
-                  onBlur={() => setHovered(null)}
-                  className="relative inline-flex min-h-10 items-center rounded-full px-4 text-sm text-bruma transition-colors duration-200 hover:text-niebla focus-visible:text-niebla"
-                >
-                  {hovered === item.to && (
-                    <motion.span
-                      layoutId="nav-highlight"
-                      className="absolute inset-0 rounded-full bg-white/10"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
-                    />
-                  )}
-                  <span className="relative">{item.label}</span>
+                <Link to={item.to} className="inline-flex min-h-11 items-center font-medium underline-offset-[0.3em] hover:underline focus-visible:underline">
+                  {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <MagneticLink
+        <Link
           to="/agendar"
-          className="pointer-events-auto inline-flex min-h-11 items-center rounded-full bg-teal px-5 text-sm font-semibold text-abismo shadow-[0_8px_30px_-8px_rgb(32_163_171/0.7)] transition-colors hover:bg-brillo"
+          className="ml-auto inline-flex min-h-[2.875rem] shrink-0 items-center rounded-[10px] bg-teal px-[1.125rem] font-bold text-abismo transition-[background-color,transform] duration-150 hover:bg-brillo active:translate-y-0.5 md:ml-0"
         >
           {site.bookCta}
-        </MagneticLink>
+        </Link>
       </div>
     </header>
   )

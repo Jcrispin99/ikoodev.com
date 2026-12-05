@@ -34,10 +34,18 @@ export const site = {
   bookCta: 'Agendar reunión',
 
   hero: {
-    headline: { light: 'Tu idea,', bold: 'dentro del código.' } satisfies Headline,
+    /** Read as one sentence: the lines, then the giant sign. "Tu idea, dentro del CÓDIGO." */
+    lines: ['Tu idea,', 'dentro del'],
+    sign: 'código',
     lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
     introCta: 'Ver la intro',
-    scrollHint: 'Desliza',
+  },
+
+  /** The teal band after the hero: one word and what it means here. */
+  meaning: {
+    word: 'a medida',
+    note: 'así hacemos cada web, app y sistema',
+    text: 'Software pensado para tu forma de trabajar, no al revés. Y si quieres, te enseñamos cómo se hace.',
   },
 
   pillars: [
@@ -86,7 +94,13 @@ export const site = {
   booking: {
     headline: { light: '¿Hablamos?', bold: 'Agenda una reunión.' } satisfies Headline,
     body: 'Elige el tipo de reunión, propón un día y una hora, y te confirmamos por correo.',
-    deckHint: 'Pasa el cursor sobre las tarjetas',
+  },
+
+  faqNote: '¿No ves tu pregunta? Agenda una reunión y la resolvemos juntos.',
+
+  closing: {
+    lines: ['¿Tienes una idea?', 'Construyámosla.'],
+    write: 'o escríbenos a',
   },
 
   faq: {
@@ -131,6 +145,9 @@ export const site = {
     closing: 'Hecho con código, en español.',
   },
 } as const
+
+/** The hero headline as one sentence, for the heading's accessible name. */
+export const heroSentence = `${site.hero.lines.join(' ')} ${site.hero.sign}.`
 
 export const mailto = (email: string, subject: string, body?: string) =>
   `mailto:${email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`

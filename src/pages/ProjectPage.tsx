@@ -5,7 +5,7 @@ import { site } from '../content/site'
 import { findProject, siteVisibility, visibleProjects } from '../lib/projects'
 import { buttonOnDark } from '../components/ui'
 import { ArrowLeft, ArrowUpRight } from '../components/ui/icons'
-import { MagneticLink } from '../components/ui/MagneticLink'
+
 import { ProjectCover } from '../components/ui/ProjectCover'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -119,7 +119,7 @@ export function ProjectPage() {
               <span className="block font-light">¿Algo parecido</span>
               <span className="block font-bold">para tu negocio?</span>
             </p>
-            <MagneticLink to="/agendar" className={`${buttonOnDark} mt-8`}>{site.bookCta}</MagneticLink>
+            <Link to="/agendar" className={`${buttonOnDark} mt-8`}>{site.bookCta}</Link>
           </div>
           {next && next !== project && (
             <Link to={`/proyectos/${next.slug}`} className="group relative block aspect-[16/10] overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
