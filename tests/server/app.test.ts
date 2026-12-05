@@ -3,6 +3,8 @@ import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
 import { createApp } from '../../server/app'
 import { createStore } from '../../server/store'
+import type { Notify } from '../../server/notify'
+import type { Mock } from 'vitest'
 
 const valid = {
   type: 'proyecto',
@@ -18,10 +20,13 @@ const valid = {
 let server: Server
 let base: string
 let store: ReturnType<typeof createStore>
+/** Never finishes: proves the visitor's answer does not wait for the mail. */
+let notify: Mock<Notify>
 
 beforeEach(async () => {
   store = createStore(':memory:')
-  server = createApp({ store, adminPassword: 'clave-de-prueba', rateLimit: { max: 3, windowMs: 60_000 } })
+  notify = vi.fn<Notify>(() => new Promise(() => {}))
+  server = createApp({ store, adminPassword: 'clave-de-prueba', rateLimit: { max: 3, windowMs: 60_000 }, notify })
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r))
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
@@ -66,6 +71,36 @@ describe('POST /api/solicitudes', () => {
   it('refuses huge bodies', async () => {
     const res = await post({ ...valid, message: 'x'.repeat(50_000) })
     expect(res.status).toBe(413)
+  })
+})
+
+describe('mail', () => {
+  it('hands each saved request to the mail with its number, without making the visitor wait', async () => {
+    expect((await post(valid)).status).toBe(201)
+    expect(notify).toHaveBeenCalledWith(1, valid)
+  })
+
+  it('sends nothing for requests it refuses, or for bots', async () => {
+    await post({ ...valid, email: 'ana@' })
+    await post({ ...valid, website: 'spam' })
+    expect(notify).not.toHaveBeenCalled()
+  })
+
+  it('keeps working when the mail breaks unexpectedly', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    notify.mockRejectedValueOnce(new Error('se cayó'))
+    expect((await post(valid)).status).toBe(201)
+    await vi.waitFor(() => expect(logged).toHaveBeenCalledWith(new Error('se cayó')))
+    expect((await post(valid)).status).toBe(201)
+    logged.mockRestore()
+  })
+
+  it('works without mail configured', async () => {
+    const quiet = createApp({ store, adminPassword: '', rateLimit: { max: 3, windowMs: 60_000 } })
+    await new Promise<void>((r) => quiet.listen(0, '127.0.0.1', r))
+    const res = await fetch(`http://127.0.0.1:${(quiet.address() as AddressInfo).port}/api/solicitudes`, { method: 'POST', body: JSON.stringify(valid) })
+    expect(res.status).toBe(201)
+    await new Promise<void>((r) => quiet.close(() => r()))
   })
 })
 

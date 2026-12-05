@@ -38,10 +38,16 @@ export function createStore(path: string) {
     'insert into solicitudes (created_at, type, day, time, name, email, company, message, consent) values (?, ?, ?, ?, ?, ?, ?, ?, 1)',
   )
   const select = db.prepare('select id, created_at, type, day, time, name, email, company, message from solicitudes order by id desc')
+  // created_at is ISO 8601 in UTC, so comparing the text compares the moments
+  const count = db.prepare('select count(*) as n from solicitudes where email = ? collate nocase and created_at >= ?')
 
   return {
-    add(r: MeetingRequest, at: Date): void {
-      insert.run(at.toISOString(), r.type, r.day, r.time, r.name, r.email, r.company, r.message)
+    /** Saves the request and returns its number. */
+    add(r: MeetingRequest, at: Date): number {
+      return Number(insert.run(at.toISOString(), r.type, r.day, r.time, r.name, r.email, r.company, r.message).lastInsertRowid)
+    },
+    countSince(email: string, since: Date): number {
+      return (count.get(email, since.toISOString()) as { n: number }).n
     },
     list(): StoredRequest[] {
       return select.all() as unknown as StoredRequest[]

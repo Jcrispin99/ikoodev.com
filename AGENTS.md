@@ -11,7 +11,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 | `npm run dev` | Dev server. Draft projects are visible here. |
 | `npm test` | All tests |
 | `npm run typecheck` | `tsc -b`. It also type-checks the `.mjs` scripts through JSDoc. |
-| `npm run test:mutation` | Stryker on `scripts/` and `src/lib`. Keep it at 100%; mark only true equivalents with `Stryker disable` and a reason. |
+| `npm run test:mutation` | Stryker on `scripts/`, `src/lib` and the server's store and mail. Keep it at 100%; mark only true equivalents with `Stryker disable` and a reason. |
 | `npm run build` | Production build into `dist/`. Drafts are excluded. |
 | `npm run video:build` | Rebuilds the intro film, its poster and `public/og-image.jpg` from `video/`. Needs ffmpeg. |
 | `npm run skills:sync` | Reinstalls the UI skills from `skills.manifest.json` |
@@ -54,16 +54,21 @@ Lines marked `VERIFY` are defaults written without real ikoodev data. Confirm th
 
 The form validates with `lib/booking.ts`, then POSTs to `/api/solicitudes`. A small Node API in `server/` (built-in `node:http` and `node:sqlite`, no dependencies) checks the request again with the same rules, plus types, length caps and a honeypot field. It stores the request in SQLite.
 
+- Every conversation goes through **hello@ikoodev.com** (`site.contactEmail`). Once a request is stored, the API mails it from that mailbox (`server/notify.ts`, `server/letters.ts`, SMTP in `server/mail/`):
+  - the **notice** goes to hello@ikoodev.com, written the same way as the mail fallback. Its Reply-To is the visitor, so you answer with plain Reply.
+  - the **receipt** goes to the visitor, with what they sent and that the meeting is confirmed by email. Its Reply-To is hello@ikoodev.com. A visitor gets at most 3 receipts a day to the same address, so nobody can use the form to flood someone else's inbox.
+  - The visitor never waits for the mail. A letter that fails is logged (`journalctl -u ikoodev-api`, "No salió el correo…") and not retried: the request is still in `/admin`.
+- Mail needs `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` (all three or none; see `.env.example`). It is the same Dynadot mailbox Reeleando uses: port 465, AUTH LOGIN. Without them, requests are only stored.
 - `GET /admin` lists the requests and `GET /admin/solicitudes.csv` exports them. Both use HTTP Basic, user `admin`, password `ADMIN_PASSWORD`.
 - If the API can't be reached, the form opens the visitor's mail app with the request written, so no contact is lost.
 - Requests are rate-limited per visitor (5 per 10 minutes).
 
-Locally, run `npm run build && npm run api` (port 3000); `npm run dev` and `vite preview` proxy `/api` and `/admin` to it.
+Locally, put the variables in `.env` (git-ignored; copy `.env.example`), then run `npm run build && npm run api` (port 3000). `npm run dev` and `vite preview` proxy `/api` and `/admin` to it.
 
 On the VPS, the API runs as the systemd service `ikoodev-api`, as user `ikoodev`:
 
 - The database is `/home/ikoodev/data/contactos.db`.
-- Environment variables live in `/home/ikoodev/.config/ikoodev-api.env`.
+- Environment variables live in `/home/ikoodev/.config/ikoodev-api.env`: `ADMIN_PASSWORD`, plus `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` for mail. After editing it, restart the service. The startup line says `mail from hello@ikoodev.com`, or `mail off`.
 - nginx proxies `/api/` and `/admin` to port 3000.
 - After `npm run build`, run `systemctl restart ikoodev-api` (as root).
 

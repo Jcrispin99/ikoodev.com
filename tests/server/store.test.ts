@@ -37,6 +37,20 @@ describe('contact store (SQLite)', () => {
     }
   })
 
+  it('gives each request its number', () => {
+    const store = createStore(':memory:')
+    expect([store.add(request, new Date()), store.add(request, new Date())]).toEqual([1, 2])
+  })
+
+  it('counts the requests from one address since a moment, whatever its capitals', () => {
+    const store = createStore(':memory:')
+    store.add(request, new Date('2026-11-27T09:00:00Z'))
+    store.add({ ...request, email: 'LUIS@x.pe' }, new Date('2026-11-28T09:00:00Z'))
+    store.add(request, new Date('2026-11-28T10:00:00Z'))
+    store.add({ ...request, email: 'otra@x.pe' }, new Date('2026-11-28T10:00:00Z'))
+    expect(store.countSince('luis@x.pe', new Date('2026-11-28T09:00:00Z'))).toBe(2)
+  })
+
   it('treats SQL-looking text as plain text', () => {
     const store = createStore(':memory:')
     store.add({ ...request, name: "Robert'); DROP TABLE solicitudes;--" }, new Date())

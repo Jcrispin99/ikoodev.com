@@ -21,8 +21,8 @@ export const site = {
   name: 'ikoodev',
   url: 'https://ikoodev.com',
   tagline: ['Código', 'Tutoriales', 'Tecnología'],
-  /** VERIFY: real inbox. */
-  contactEmail: 'hola@ikoodev.com',
+  /** The inbox for every conversation: meeting requests arrive here and replies leave from here (SMTP_USER on the server). */
+  contactEmail: 'hello@ikoodev.com',
   /** VERIFY: YouTube / blog URL. While undefined, no tutorials link is rendered. */
   tutorialsUrl: undefined as string | undefined,
 

@@ -17,6 +17,12 @@
     "src/lib/particles/physics.ts",
     "src/lib/particles/svgPath.ts",
     "src/lib/particles/choreography.ts",
+    "server/store.ts",
+    "server/letters.ts",
+    "server/notify.ts",
+    "server/mail/message.ts",
+    "server/mail/config.ts",
+    "server/mail/smtp.ts",
     "src/content/site.ts:135-136"
   ],
   "reporters": [

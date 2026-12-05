@@ -1,6 +1,6 @@
 // The tiny API behind /agendar, on Node's built-in http server.
 //
-//   POST /api/solicitudes      store a meeting request (JSON)
+//   POST /api/solicitudes      store a meeting request (JSON), then mail it (notify.ts)
 //   GET  /admin                list of requests (HTTP Basic, user "admin")
 //   GET  /admin/solicitudes.csv the same list as CSV
 //
@@ -9,6 +9,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { meetingTypes } from '../src/content/booking'
+import type { Notify } from './notify'
 import type { Store, StoredRequest } from './store'
 import { parseSubmission } from './submission'
 
@@ -17,12 +18,14 @@ type Options = {
   /** Empty = /admin stays closed. */
   adminPassword: string
   rateLimit: { max: number; windowMs: number }
+  /** Mails each saved request. Absent = no mail configured: requests are only stored. */
+  notify?: Notify
   now?: () => Date
 }
 
 const MAX_BODY = 16 * 1024
 
-export function createApp({ store, adminPassword, rateLimit, now = () => new Date() }: Options) {
+export function createApp({ store, adminPassword, rateLimit, notify, now = () => new Date() }: Options) {
   const hits = new Map<string, number[]>()
 
   async function route(req: IncomingMessage, res: ServerResponse) {
@@ -46,8 +49,10 @@ export function createApp({ store, adminPassword, rateLimit, now = () => new Dat
     const parsed = parseSubmission(data)
     if ('bot' in parsed) return json(res, 201, { ok: true }) // look normal to the bot, store nothing
     if (!parsed.ok) return json(res, 400, { ok: false, errors: parsed.errors })
-    store.add(parsed.request, now())
+    const id = store.add(parsed.request, now())
     json(res, 201, { ok: true })
+    // after answering: the visitor never waits for the mail server
+    notify?.(id, parsed.request).catch((error) => console.error(error))
   }
 
   function admin(req: IncomingMessage, res: ServerResponse, format: 'html' | 'csv') {

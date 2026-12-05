@@ -8,3 +8,4 @@ reports
 *.tsbuildinfo
 dist-server
 data/
+.env
