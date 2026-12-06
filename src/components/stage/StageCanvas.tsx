@@ -1,0 +1,304 @@
+// The 3D scene behind the stage's text (KodyStage.tsx), loaded on its own.
+// Every frame it works out how far down the beats the visitor is (the blocks
+// are measured once, then only scrollY is read), eases toward it, asks
+// lib/stage.ts for the scene there and copies it onto the meshes. It renders
+// only while on screen, and drops the glow and the pixel density if the
+// device cannot keep up.
+import { PerformanceMonitor, RoundedBox, Sparkles } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { AdditiveBlending, Color, ConeGeometry, DoubleSide, GridHelper, Group, MathUtils, Mesh, MeshBasicMaterial, ShaderMaterial } from 'three'
+import { meetingTypes } from '../../content/booking'
+import { site } from '../../content/site'
+import { stage } from '../../content/stage'
+import { beatNear, beatPosition, beatsOf, STAGE_FOV, stageAt, stageFrame, TILE_SIZE, type Scene } from '../../lib/stage'
+import { INK } from '../home/workshop/Drawings'
+import { glow, Kody3D, useKodyRig, type KodyRig } from './Kody3D'
+import { glyphTexture } from './textures'
+
+const NIGHT = '#08202f'
+/** The visitor reads in the middle of the screen. */
+const READ_AT = 0.5
+const TEAL = new Color(INK.teal)
+const BRILLO = new Color(INK.brillo)
+
+/** Whether the element shows on screen. */
+function useOnScreen(element: RefObject<HTMLElement | null>): boolean {
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const target = element.current
+    if (!target) return
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry!.isIntersecting))
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [element])
+  return seen
+}
+
+/** The middle of each beat's text block, in page pixels: measured once and again when the layout changes. */
+function useBeatCenters(track: RefObject<HTMLElement | null>): RefObject<number[]> {
+  const centers = useRef<number[]>([])
+  useEffect(() => {
+    const element = track.current
+    if (!element) return
+    const measure = () => {
+      centers.current = [...element.querySelectorAll<HTMLElement>('[data-beat]')].map((block) => {
+        const { top, height } = block.getBoundingClientRect()
+        return top + window.scrollY + height / 2
+      })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [track])
+  return centers
+}
+
+/** Where the pointer is, from -1 to 1 across the window (y up). */
+function usePointer(): RefObject<{ x: number; y: number }> {
+  const pointer = useRef({ x: 0, y: 0 })
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      pointer.current = { x: (event.clientX / window.innerWidth) * 2 - 1, y: 1 - (event.clientY / window.innerHeight) * 2 }
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  }, [])
+  return pointer
+}
+
+type TileParts = { group: Group | null; rim: MeshBasicMaterial | null; icons: (Mesh | null)[] }
+
+/** A glass tile with a lit rim and two pictures: its pillar's, and its meeting type's. */
+function Tile({ parts, pictures }: { parts: TileParts; pictures: readonly ReturnType<typeof glyphTexture>[] }) {
+  return (
+    <group ref={(group) => void (parts.group = group)}>
+      <RoundedBox args={[TILE_SIZE + 0.08, TILE_SIZE + 0.08, 0.06]} radius={0.16} smoothness={4} position={[0, 0, -0.05]}>
+        <meshBasicMaterial ref={(material) => void (parts.rim = material)} toneMapped={false} />
+      </RoundedBox>
+      <RoundedBox args={[TILE_SIZE, TILE_SIZE, 0.12]} radius={0.14} smoothness={4}>
+        <meshBasicMaterial color="#0f3347" transparent opacity={0.88} />
+      </RoundedBox>
+      {pictures.map((map, i) => (
+        <mesh key={i} ref={(mesh) => void (parts.icons[i] = mesh)} position={[0, 0, 0.07]}>
+          <planeGeometry args={[TILE_SIZE * 0.78, TILE_SIZE * 0.78]} />
+          <meshBasicMaterial map={map} transparent toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+const beamShader = {
+  uniforms: { color: { value: new Color() }, strength: { value: 0.6 } },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    varying float vFacing;
+    void main() {
+      vUv = uv;
+      vec4 view = modelViewMatrix * vec4(position, 1.0);
+      vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-view.xyz)));
+      gl_Position = projectionMatrix * view;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 color;
+    uniform float strength;
+    varying vec2 vUv;
+    varying float vFacing;
+    void main() {
+      float along = pow(vUv.y, 2.4);
+      float soft = pow(vFacing, 2.2);
+      gl_FragColor = vec4(color * strength * along * soft, 1.0);
+      #include <colorspace_fragment>
+    }`,
+}
+
+/** Where each beam comes from, high and behind, and where it lands around Kody. */
+const BEAMS = [
+  { from: [-5, 9, -6], to: [-1.3, 0, 0.6] },
+  { from: [-2, 10, -7], to: [-0.5, 0, 0.3] },
+  { from: [0.6, 10, -7], to: [0.3, 0, 0.4] },
+  { from: [3, 9.5, -6], to: [1.1, 0, 0.3] },
+  { from: [5.5, 8.5, -5], to: [1.7, 0, 0.7] },
+] as const
+
+function useBeamGeometry() {
+  return useMemo(() => {
+    const length = 12
+    const cone = new ConeGeometry(1.3, length, 40, 1, true)
+    cone.translate(0, -length / 2, 0)
+    cone.rotateX(-Math.PI / 2)
+    return cone
+  }, [])
+}
+
+/** The spot of light Kody stands in. */
+const spotShader = {
+  uniforms: { color: { value: new Color() } },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 color;
+    varying vec2 vUv;
+    void main() {
+      float fall = 1.0 - smoothstep(0.0, 0.5, distance(vUv, vec2(0.5)));
+      gl_FragColor = vec4(color * fall * 0.55, 1.0);
+      #include <colorspace_fragment>
+    }`,
+}
+
+function Show({ track }: { track: RefObject<HTMLElement | null> }) {
+  const beats = useMemo(() => beatsOf(site.pillars.length, site.process.steps.length), [])
+  const pictures = useMemo(
+    () => site.pillars.map((pillar, i) => [glyphTexture(stage.pillarGlyphs[pillar.id]), glyphTexture(stage.meetingGlyphs[meetingTypes[i]!.id])]),
+    [],
+  )
+  const tiles = useMemo<TileParts[]>(() => pictures.map(() => ({ group: null, rim: null, icons: [] })), [pictures])
+  const kody = useKodyRig()
+  const centers = useBeatCenters(track)
+  const pointer = usePointer()
+  const beams = useRef<(Mesh | null)[]>([])
+  const beamMaterials = useMemo(() => BEAMS.map(() => new ShaderMaterial({ ...beamShader, uniforms: { color: { value: new Color() }, strength: { value: 0.6 } }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide })), [])
+  const spot = useMemo(() => new ShaderMaterial({ ...spotShader, uniforms: { color: { value: new Color() } }, transparent: true, depthWrite: false, blending: AdditiveBlending }), [])
+  const grid = useRef<GridHelper>(null)
+  const beamGeometry = useBeamGeometry()
+  const position = useRef<number | null>(null)
+  const look = useRef({ x: 0, y: 0 })
+  const light = useMemo(() => new Color(), [])
+  const { camera, size } = useThree()
+  const frame = stageFrame(size.width / size.height)
+
+  useFrame((state, delta) => {
+    const target = beatPosition(centers.current, window.scrollY + window.innerHeight * READ_AT)
+    position.current = position.current === null ? target : MathUtils.damp(position.current, target, 5, delta)
+    const scene = stageAt(beats, position.current)
+    const near = beatNear(beats, position.current)
+    const time = state.clock.elapsedTime
+    look.current.x = MathUtils.damp(look.current.x, pointer.current.x, 4, delta)
+    look.current.y = MathUtils.damp(look.current.y, pointer.current.y, 4, delta)
+    light.copy(TEAL).lerp(BRILLO, scene.light)
+
+    pose(kody, scene, time, look.current, near.kind === 'step' ? near.index + 1 : null)
+
+    scene.tiles.forEach((tile, i) => {
+      const parts = tiles[i]!
+      parts.group?.position.set(tile.x, tile.y + Math.sin(time * 1.3 + i * 2) * 0.06, tile.z)
+      parts.group?.scale.setScalar(tile.scale)
+      parts.group?.rotation.set(Math.sin(time * 0.7 + i) * 0.08, Math.sin(time * 0.5 + i * 1.7) * 0.22, 0)
+      parts.rim?.color.copy(light).multiplyScalar(0.45 + tile.glow * 2.6)
+      parts.icons.forEach((icon, which) => {
+        if (!icon) return
+        icon.visible = (which === 1) === (near.kind === 'meetings')
+        ;(icon.material as MeshBasicMaterial).color.setScalar(0.55 + tile.glow * 1.7)
+      })
+    })
+
+    beams.current.forEach((beam, i) => {
+      if (!beam) return
+      const { to } = BEAMS[i]!
+      beam.lookAt(to[0] + frame.kodyX + Math.sin(time * 0.35 + i * 1.3) * 0.5, to[1], to[2])
+      const material = beamMaterials[i]!
+      material.uniforms.color!.value.copy(light)
+      material.uniforms.strength!.value = 0.7 + scene.light * 0.35 + Math.sin(time * 0.8 + i) * 0.08
+    })
+    spot.uniforms.color!.value.copy(light)
+    if (grid.current) grid.current.material.opacity = scene.floor * 0.4
+
+    camera.position.set(frame.kodyX * 0.25 + look.current.x * 0.3, frame.lookY + 0.6 + look.current.y * 0.15, frame.distance)
+    camera.lookAt(0, frame.lookY, 0)
+  })
+
+  return (
+    <>
+      {/* Far things fade into the night; Kody and its tiles never do. */}
+      <fog attach="fog" args={[NIGHT, frame.distance + 3, frame.distance + 28]} />
+      <group position={[frame.kodyX, 0, 0]}>
+        <Kody3D rig={kody} />
+        {tiles.map((parts, i) => (
+          <Tile key={i} parts={parts} pictures={pictures[i]!} />
+        ))}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.2]} material={spot}>
+          <circleGeometry args={[1.6, 48]} />
+        </mesh>
+        <gridHelper
+          ref={grid}
+          args={[40, 40, INK.teal, INK.teal]}
+          onUpdate={({ material }: GridHelper) => {
+            material.transparent = true
+            material.opacity = 0
+            material.depthWrite = false
+          }}
+        />
+        <Sparkles count={60} scale={[9, 5, 5]} position={[0, 2.6, -1]} size={3} speed={0.25} color={INK.brillo} opacity={0.7} />
+      </group>
+      {BEAMS.map(({ from }, i) => (
+        <mesh key={i} ref={(mesh) => void (beams.current[i] = mesh)} position={[from[0] + frame.kodyX, from[1], from[2]]} geometry={beamGeometry} material={beamMaterials[i]} />
+      ))}
+    </>
+  )
+}
+
+/** Copies the scene onto Kody, with what lives on top of it: the bob, the wave, following the pointer, the antenna's pulse. */
+function pose(kody: KodyRig, scene: Scene, time: number, look: { x: number; y: number }, count: number | null) {
+  kody.root.current?.rotation.set(0, scene.turn, 0)
+  if (kody.body.current) kody.body.current.position.y = Math.sin(time * 2.2) * 0.025
+  kody.head.current?.rotation.set(-scene.head.tilt - look.y * 0.12, scene.head.turn + look.x * 0.25, 0)
+  kody.eyes.current?.position.set(look.x * 0.05, 0.4 + look.y * 0.03, 0.37)
+  const { left, right } = scene.arms
+  kody.arms.left.current?.rotation.set(left.x, 0, left.z)
+  kody.arms.right.current?.rotation.set(right.x, 0, right.z + Math.sin(time * 9) * 0.28 * scene.wave)
+  kody.light.current?.scale.setScalar(1 + Math.sin(time * 3) * 0.1)
+  if (kody.eyes.current) kody.eyes.current.visible = count === null
+  kody.numbers.current.forEach((number, i) => {
+    if (number) number.visible = count === i + 1
+  })
+}
+
+/** Tells once the scene has drawn a couple of frames, so the canvas never shows half-ready. */
+function Drawn({ onDrawn }: { onDrawn: () => void }) {
+  const frames = useRef(0)
+  useFrame(() => {
+    frames.current += 1
+    if (frames.current === 2) onDrawn()
+  })
+  return null
+}
+
+function Glow() {
+  const { size } = useThree()
+  return (
+    <EffectComposer multisampling={size.width < 768 ? 0 : 4}>
+      <Bloom mipmapBlur intensity={1.4} luminanceThreshold={0.95} luminanceSmoothing={0.25} />
+    </EffectComposer>
+  )
+}
+
+export default function StageCanvas({ track }: { track: RefObject<HTMLElement | null> }) {
+  const holder = useRef<HTMLDivElement>(null)
+  const seen = useOnScreen(holder)
+  const [rich, setRich] = useState(true)
+  const [drawn, setDrawn] = useState(false)
+  return (
+    <div ref={holder} className={`absolute inset-0 transition-opacity duration-700 ease-out ${drawn ? 'opacity-100' : 'opacity-0'}`}>
+      <Canvas
+        flat
+        dpr={rich ? [1, 2] : 1}
+        frameloop={seen ? 'always' : 'never'}
+        camera={{ fov: STAGE_FOV, near: 0.1, far: 60, position: [0, 2.5, 9] }}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
+      >
+        <PerformanceMonitor onIncline={() => setRich(true)} onDecline={() => setRich(false)} flipflops={3} onFallback={() => setRich(false)} />
+        <color attach="background" args={[NIGHT]} />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[-4, 6, 6]} intensity={2.2} />
+        <directionalLight position={[3, 4, -5]} intensity={1.6} color={glow(INK.brillo, 1)} />
+        <Show track={track} />
+        <Drawn onDrawn={() => setDrawn(true)} />
+        {rich && <Glow />}
+      </Canvas>
+    </div>
+  )
+}
