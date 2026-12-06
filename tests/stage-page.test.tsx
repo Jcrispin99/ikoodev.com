@@ -6,7 +6,13 @@ import { site } from '../src/content/site'
 import { stage } from '../src/content/stage'
 
 // jsdom draws nothing: the 3D scene itself is checked in the browser. These tests check what the stage says.
-vi.mock('../src/components/stage/StageCanvas', () => ({ default: () => null }))
+const scene = vi.hoisted(() => ({ fails: false }))
+vi.mock('../src/components/stage/StageCanvas', () => ({
+  default: () => {
+    if (scene.fails) throw new Error('Failed to fetch dynamically imported module')
+    return null
+  },
+}))
 
 const { getContext } = HTMLCanvasElement.prototype
 const { matchMedia } = window
@@ -17,6 +23,7 @@ function browserWith({ webgl, reducedMotion }: { webgl: boolean; reducedMotion: 
 }
 
 afterEach(() => {
+  scene.fails = false
   HTMLCanvasElement.prototype.getContext = getContext
   window.matchMedia = matchMedia
 })
@@ -69,6 +76,19 @@ describe('home page with WebGL: Kody on stage', () => {
     expect(follows(workshop, theStage()!)).toBe(true)
     expect(follows(theStage()!, projects)).toBe(true)
     expect(follows(projects, faq)).toBe(true)
+  })
+})
+
+describe('when the 3D scene cannot load (a deploy replaced its file, the network dropped)', () => {
+  it('still tells the whole story, and the rest of the page stays', async () => {
+    browserWith({ webgl: true, reducedMotion: false })
+    scene.fails = true
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderHome()
+    expect(await screen.findByRole('heading', { level: 2, name: stage.hello })).toBeInTheDocument()
+    expect(theStage()).toBeInTheDocument()
+    expect(within(theStage()!).getAllByRole('link', { name: /min/ })).toHaveLength(meetingTypes.length)
+    expect(document.getElementById('faq')).toBeInTheDocument()
   })
 })
 

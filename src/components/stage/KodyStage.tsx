@@ -4,7 +4,7 @@
 // each beat (lib/stage.ts). It stands in for the drawn pillars, steps and
 // meetings, which come back when the browser has no WebGL or the visitor asks
 // for less motion, so nothing is lost. The 3D code loads on its own, after the page.
-import { lazy, Suspense, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useRef, useState, type ReactNode } from 'react'
 import { site } from '../../content/site'
 import { stage } from '../../content/stage'
 import { kodyStage } from '../../content/workshop'
@@ -13,6 +13,20 @@ import { MeetingList, PillarText } from '../home/Sections'
 import { sectionTitle } from '../ui'
 
 const StageCanvas = lazy(() => import('./StageCanvas'))
+
+/**
+ * If the scene cannot load or draw (a deploy replaced its file under an open tab, the network dropped), the
+ * stage goes on without it: the text tells everything on the night background, and the rest of the page stays.
+ */
+class WithoutScene extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 function hasWebGL(): boolean {
   const gl = document.createElement('canvas').getContext('webgl2')
@@ -37,9 +51,11 @@ export function KodyStage() {
   return (
     <section aria-label={stage.label} {...kodyStage} className="relative bg-noche text-niebla">
       <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
-        <Suspense fallback={null}>
-          <StageCanvas track={track} />
-        </Suspense>
+        <WithoutScene>
+          <Suspense fallback={null}>
+            <StageCanvas track={track} />
+          </Suspense>
+        </WithoutScene>
       </div>
       <div ref={track} className="relative -mt-[100svh]">
         <div data-beat className={beat}>
