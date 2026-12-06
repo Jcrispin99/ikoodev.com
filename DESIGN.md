@@ -22,6 +22,15 @@ The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word
 - **Kody keeps the visitor company on every page.** Below the workshop, and on the booking, project, legal and 404 pages, it stands in the bottom right corner and does one thing per scene. There is only ever one Kody on screen: while the street or the closing is visible, the companion stays away.
 - The page notices the visitor: every pair of drawn eyes follows the pointer, and pointing at a room turns its people toward you.
 
+**Kody on stage (v4).** Below the teal band, a 3D Kody tells what ikoodev does while the page scrolls, on night blue, as in a reel the client brought: there a hand pointed at floating icons; the client asked for our mascot instead, in our colours. The text scrolls on the left (at the bottom on phones), one block per beat, and the scene plays each beat:
+
+- **Hello:** Kody waves under three glass tiles hung in an arc (`</>`, a document, a gear: the three pillars).
+- **Each pillar:** Kody points at its tile with the arm on its side and looks up at it; the tile comes forward, grows and its rim lights up.
+- **Each step:** a grid floor appears, the tiles step back and dim, and Kody raises its arm with the step's number on its screen, turning a little to one side, then the other.
+- **Meetings:** the tiles line up over Kody and turn into the three meeting types (a globe, a chat bubble, a "?"); Kody opens both arms.
+
+Kody is built from rounded boxes with the drawing's measures, toon shaded with the dark ink outline, so it is still the drawn Kody. Its eyes, antenna light and the `>` on its chest glow. Cones of teal light come from above and turn bright cyan toward the meetings; a few specks float. The pillars, steps and meetings are the same words as the drawn sections (`PillarText`, `MeetingList`), which come back whenever the stage is not shown.
+
 The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 
 ## Colour
@@ -89,6 +98,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Closing | Kody stands on the right of the call to action (beside the button on phones), its arm pointing at "Agendar reunión". It looks at you, waves when you point at the button (or at it), says hello when clicked; its bubble opens to the left | `ClosingKody`, `.closing-kody` |
 | FAQ | One answer open at a time; the chevron turns, the answer opens smoothly | `<details name="faq">` with `::details-content` |
 | Buttons | Press down 2 px | `ui.ts` |
+| Kody's stage | Scrolling plays the beats (above), easing toward where the visitor is. Kody's head and eyes follow the pointer, it bobs, it waves on hello; the tiles float. The canvas fades in once it has drawn, renders only while on screen, and drops the glow and pixel density if the device cannot keep up. Decoration only (`aria-hidden`): the text says it all | `components/stage/*`, `lib/stage.ts` |
 | 404 | The `<i>` particles react to the pointer | `ParticleStage` (v2) |
 
 The pillar cards and the generated project covers reuse the room drawings (`RoomWindow`), so the whole page speaks one visual language. The pillar windows move, because they sit in a `LiveScene`; a cover moves while its card is pointed at, and on its project page. Automatización covers show a back room that is not on the street (`backRooms` in `content/workshop.ts`): spreadsheets ride a belt into a machine and a finished report comes out.
@@ -106,6 +116,7 @@ The pillar cards and the generated project covers reuse the room drawings (`Room
 These are deliberate. Do not "fix" them.
 
 - **Rich motion in the hero:** the client asked for movement ("que alguien programando nos vea y nos salude").
+- **3D, glow and light cones on Kody's stage:** the client asked for a real-time 3D scene like the reel. They stay inside the stage, in the brand's teal and cyan; the rest of the page is still flat. Its render loop is the second JavaScript motion (after the eyes): it reads only `scrollY` per frame (the text blocks are measured once and on resize) and writes only to WebGL. With reduced motion or without WebGL the drawn sections are shown instead, so nothing is missing.
 - **Custom easing curves**, from emil-design-eng.
 - **No gradients.** The "Construimos" progress bar is a track and a fill.
 - **Brand tokens** and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
