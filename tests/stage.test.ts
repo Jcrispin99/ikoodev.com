@@ -1,11 +1,15 @@
 import {
   aimAt,
+  beatNear,
   beatPosition,
   beatsOf,
   canStage,
   countAt,
   KODY_HEIGHT,
   SHOULDERS,
+  STAGE_FOV,
+  STAGE_HALF_WIDTH,
+  STAGE_TOP,
   stageAt,
   stageFrame,
   TILE_SIZE,
@@ -212,13 +216,23 @@ describe('the scene at each beat', () => {
     expect(b!.y).toBe(c!.y)
     expect(a!.x).toBeLessThan(b!.x)
     expect(c!.x - b!.x).toBeCloseTo(b!.x - a!.x)
-    expect(b!.x - a!.x).toBeGreaterThan(TILE_SIZE * b!.scale)
+    expect(b!.x - a!.x - TILE_SIZE * b!.scale).toBeGreaterThan((TILE_SIZE * b!.scale) / 4)
     expect(b!.x).toBeCloseTo(0)
     for (const tile of scene.tiles) expect(tile.glow).toBeGreaterThan(at(beatOf('hello')).tiles[0]!.glow)
     for (const arm of [scene.arms.left, scene.arms.right]) expect(pointing(arm).z).toBeGreaterThan(0.3)
     expect(pointing(scene.arms.left).x).toBeLessThan(0)
     expect(pointing(scene.arms.right).x).toBeGreaterThan(0)
     expect(scene.head).toEqual({ turn: 0, tilt: 0 })
+  })
+
+  it('keeps every tile within the stage, at every point of the way, so the camera can frame it all', () => {
+    for (let position = 0; position <= beats.length - 1; position += 0.125) {
+      for (const tile of at(position).tiles) {
+        const half = (TILE_SIZE * tile.scale) / 2
+        expect(Math.abs(tile.x) + half).toBeLessThanOrEqual(STAGE_HALF_WIDTH)
+        expect(tile.y + half).toBeLessThanOrEqual(STAGE_TOP)
+      }
+    }
   })
 
   it('warms from teal to bright cyan by the end', () => {
@@ -260,6 +274,18 @@ describe('between two beats', () => {
   })
 })
 
+describe('the beat nearest to the visitor', () => {
+  it('is the one whose text is closest to the reading line', () => {
+    expect(beatNear(beats, 1.4)).toEqual({ kind: 'pillar', index: 0 })
+    expect(beatNear(beats, 1.6)).toEqual({ kind: 'pillar', index: 1 })
+  })
+
+  it('is the first or the last one past either end', () => {
+    expect(beatNear(beats, -3)).toEqual({ kind: 'hello' })
+    expect(beatNear(beats, 50)).toEqual({ kind: 'meetings' })
+  })
+})
+
 describe('what Kody shows on its screen', () => {
   it('is the number of the step it counts', () => {
     expect([0, 1, 2, 3].map((step) => countAt(beats, beatOf('step', step)))).toEqual([1, 2, 3, 4])
@@ -280,15 +306,37 @@ describe('what Kody shows on its screen', () => {
 })
 
 describe('where Kody stands on the screen', () => {
-  it('stands to the right of the text on a wide screen', () => {
-    expect(stageFrame(16 / 9).kodyX).toBeGreaterThan(1)
+  /** Half of what the camera sees across and up, at Kody's depth. */
+  const halfView = (aspect: number) => {
+    const { distance } = stageFrame(aspect)
+    const up = distance * Math.tan((STAGE_FOV / 2) * (Math.PI / 180))
+    return { up, across: up * aspect }
+  }
+  const PHONE = 9 / 19.5
+
+  it('stands to the right of the text on a wide screen, seen from its chest', () => {
+    const wide = stageFrame(16 / 9)
+    expect(wide.kodyX).toBeGreaterThan(1)
+    expect(wide.lookY).toBeGreaterThan(SHOULDERS.left.y)
+    expect(wide.lookY).toBeLessThan(KODY_HEIGHT)
   })
 
-  it('stands in the middle and higher on a tall screen, with the text below, and seen from farther away', () => {
-    const [wide, tall] = [stageFrame(16 / 9), stageFrame(9 / 19)]
-    expect(tall.kodyX).toBe(0)
-    expect(tall.kodyY).toBeGreaterThan(wide.kodyY)
-    expect(tall.distance).toBeGreaterThan(wide.distance)
+  it('stands in the middle of a tall screen, in its upper half, leaving the lower half to the text', () => {
+    for (const aspect of [PHONE, 3 / 4, 1]) {
+      const frame = stageFrame(aspect)
+      expect(frame.kodyX).toBe(0)
+      expect(frame.lookY).toBeLessThan(0.1)
+      expect(frame.lookY + halfView(aspect).up).toBeGreaterThan(STAGE_TOP)
+    }
+  })
+
+  it('backs away on a narrow screen until the whole stage fits across it', () => {
+    for (const aspect of [PHONE, 3 / 4, 1]) expect(halfView(aspect).across).toBeGreaterThanOrEqual(STAGE_HALF_WIDTH - 1e-9)
+    expect(stageFrame(PHONE).distance).toBeGreaterThan(stageFrame(3 / 4).distance)
+  })
+
+  it('never comes closer on a tall screen than on a wide one', () => {
+    expect(stageFrame(1).distance).toBeGreaterThan(stageFrame(16 / 9).distance)
   })
 
   it('turns wide at a 1.1 aspect', () => {

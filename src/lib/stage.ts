@@ -78,7 +78,7 @@ export function aimAt(from: Point, to: Point): ArmAim {
 const REST = { left: { x: 0, z: -0.12 }, right: { x: 0, z: 0.12 } } as const
 /** How far in front of Kody it looks, and the height of its eyes. */
 const GAZE = { depth: 3, eyes: 1.7 }
-const ARC = { y: 1.65, radius: 1.85, z: 0.3 }
+const ARC = { y: 1.55, radius: 1.7, z: 0.3 }
 
 /** The pillar tiles hang in an arc over Kody, from upper left (150°) to upper right (30°). */
 function arcSpot(i: number, count: number): Point {
@@ -122,7 +122,7 @@ function sceneOf(beat: Beat, count: number): Scene {
         light: 0.4,
         head: { turn: 0, tilt: 0.15 },
         arms: { ...REST, right: aimAt(SHOULDERS.right, { x: 0.9, y: 3.4, z: 0.4 }) },
-        tiles: spots.map((spot) => ({ x: spot.x * 1.25, y: spot.y + 0.5, z: -1.8, scale: 0.7, glow: 0.08 })),
+        tiles: spots.map((spot) => ({ x: spot.x * 1.25, y: spot.y + 0.35, z: -1.8, scale: 0.7, glow: 0.08 })),
       }
     case 'meetings':
       return {
@@ -132,7 +132,7 @@ function sceneOf(beat: Beat, count: number): Scene {
           left: aimAt(SHOULDERS.left, { x: -1.15, y: 1.75, z: 1 }),
           right: aimAt(SHOULDERS.right, { x: 1.15, y: 1.75, z: 1 }),
         },
-        tiles: spots.map((_, i) => ({ x: (i - (count - 1) / 2) * 1.2, y: 2.85, z: 0.7, scale: 1, glow: 0.9 })),
+        tiles: spots.map((_, i) => ({ x: (i - (count - 1) / 2) * 1.15, y: 3.05, z: 0.4, scale: 0.9, glow: 0.9 })),
       }
   }
 }
@@ -166,15 +166,33 @@ export function stageAt(beats: readonly Beat[], position: number): Scene {
   return next ? mix(here, sceneOf(next, count), hold(p - i)) : here
 }
 
+/** The beat whose text is closest to the visitor. */
+export function beatNear(beats: readonly Beat[], position: number): Beat {
+  return beats[Math.round(clampTo(beats, position))]!
+}
+
 /** The number Kody's screen shows while it counts a step, or null for its eyes. */
 export function countAt(beats: readonly Beat[], position: number): number | null {
-  const beat = beats[Math.round(clampTo(beats, position))]!
+  const beat = beatNear(beats, position)
   return beat.kind === 'step' ? beat.index + 1 : null
 }
 
-/** Where Kody stands for a screen of this aspect (width / height), and how far away the camera is. */
-export function stageFrame(aspect: number): { kodyX: number; kodyY: number; distance: number } {
-  return aspect >= 1.1 ? { kodyX: 1.75, kodyY: 0, distance: 9 } : { kodyX: 0, kodyY: 1.3, distance: 13 }
+/** The camera's vertical field of view, in degrees. */
+export const STAGE_FOV = 32
+/** How far the stage reaches to each side of Kody, and how high: its tiles at their biggest included. */
+export const STAGE_HALF_WIDTH = 2.3
+export const STAGE_TOP = 4
+
+/**
+ * Where Kody stands for a screen of this aspect (width / height), the height the camera looks at and how far
+ * away it is. On a wide screen Kody stands to the right of the text. On a tall one it stands in the middle of
+ * the upper half, the text taking the lower half, and the camera backs away until the whole stage fits.
+ */
+export function stageFrame(aspect: number): { kodyX: number; lookY: number; distance: number } {
+  if (aspect >= 1.1) return { kodyX: 1.75, lookY: 2, distance: 9 }
+  const tan = Math.tan((STAGE_FOV / 2) * (Math.PI / 180))
+  const distance = 1.1 * Math.max(STAGE_TOP / tan, STAGE_HALF_WIDTH / (tan * aspect))
+  return { kodyX: 0, lookY: (STAGE_TOP - distance * tan) / 2, distance }
 }
 
 /** The stage needs WebGL, and stays away for visitors who ask for less motion: the flat sections tell the same. */
