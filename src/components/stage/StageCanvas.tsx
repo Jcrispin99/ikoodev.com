@@ -289,12 +289,13 @@ export default function StageCanvas({ track }: { track: RefObject<HTMLElement | 
     <div ref={holder} className={`absolute inset-0 transition-opacity duration-700 ease-out ${drawn ? 'opacity-100' : 'opacity-0'}`}>
       <Canvas
         flat
-        dpr={rich ? [1, 2] : 1}
+        dpr={rich ? [1, 1.5] : 1}
         frameloop={seen ? 'always' : 'never'}
         camera={{ fov: STAGE_FOV, near: 0.1, far: 60, position: [0, 2.5, 9] }}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
       >
-        <PerformanceMonitor onIncline={() => setRich(true)} onDecline={() => setRich(false)} flipflops={3} onFallback={() => setRich(false)} />
+        {/* Only while drawing: off screen no frames come, and it would read that pause as a slow device. */}
+        {seen && <PerformanceMonitor onIncline={() => setRich(true)} onDecline={() => setRich(false)} flipflops={3} onFallback={() => setRich(false)} />}
         <color attach="background" args={[NIGHT]} />
         <ambientLight intensity={1.2} />
         <directionalLight position={[-4, 6, 6]} intensity={2.2} />
