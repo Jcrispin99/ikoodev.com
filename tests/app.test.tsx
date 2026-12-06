@@ -198,13 +198,13 @@ describe('home page', () => {
     }
   })
 
-  it('plays the brand intro in a dialog with player controls', async () => {
+  it('leaves booking to the header: the hero has no buttons and no intro film', () => {
     renderAt('/')
-    await userEvent.click(screen.getByRole('button', { name: new RegExp(site.hero.introCta) }))
-    const dialog = screen.getByRole('dialog', { name: site.film.title })
-    expect(dialog.querySelector('video')).toHaveAttribute('controls')
-    await userEvent.click(within(dialog).getByRole('button', { name: /cerrar/i }))
-    expect(dialog).not.toHaveAttribute('open')
+    const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })
+    expect(within(hero).queryByRole('link', { name: site.bookCta })).not.toBeInTheDocument()
+    expect(within(hero).queryByRole('button', { name: /intro/i })).not.toBeInTheDocument()
+    expect(document.querySelector('video')).toBeNull()
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: site.bookCta })).toHaveAttribute('href', '/agendar')
   })
 
   it('explains how we work in numbered steps', () => {

@@ -38,7 +38,6 @@ export const site = {
     lines: ['Tu idea,', 'dentro del'],
     sign: 'código',
     lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
-    introCta: 'Ver la intro',
   },
 
   /** The teal band after the hero: one word and what it means here. */
@@ -131,14 +130,6 @@ export const site = {
         a: 'Sí. Adaptamos cada sesión a tu nivel, desde los primeros pasos hasta temas avanzados.',
       },
     ],
-  },
-
-  film: {
-    title: 'La intro de ikoodev',
-    description:
-      'Animación de la marca ikoodev: una línea de luz cruza un fondo azul noche, aparece el símbolo de la i entre corchetes, un destello da paso al logotipo completo sobre blanco y cierra con el lema Código, Tutoriales, Tecnología.',
-    src: '/media/ikoodev-intro.mp4',
-    poster: '/media/ikoodev-intro-poster.jpg',
   },
 
   footer: {

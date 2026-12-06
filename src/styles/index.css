@@ -96,25 +96,5 @@
   .faq-item[open]::details-content {
     block-size: auto;
   }
-
-  /* Intro dialog */
-  .intro-dialog::backdrop {
-    background: rgb(4 17 25 / 0.85);
-    backdrop-filter: blur(6px);
-  }
-  .intro-dialog[open] {
-    animation: dialog-in 350ms var(--ease-out-strong);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .intro-dialog[open] {
-      animation: none;
-    }
-  }
 }
 
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
-  }
-}
