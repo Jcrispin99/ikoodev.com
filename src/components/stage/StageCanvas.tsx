@@ -11,8 +11,9 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AdditiveBlending, Color, ConeGeometry, DoubleSide, GridHelper, Group, MathUtils, Mesh, MeshBasicMaterial, ShaderMaterial } from 'three'
 import { meetingTypes } from '../../content/booking'
 import { site } from '../../content/site'
-import { stage } from '../../content/stage'
-import { beatNear, beatPosition, beatsOf, STAGE_FOV, stageAt, stageFrame, TILE_SIZE, type Scene } from '../../lib/stage'
+import { litRooms, stage } from '../../content/stage'
+import { workshopRooms } from '../../content/workshop'
+import { beatNear, beatPosition, STAGE_FOV, stageAt, stageFrame, stageOf, TILE_SIZE, type Scene } from '../../lib/stage'
 import { INK } from '../home/workshop/Drawings'
 import { glow, Kody3D, useKodyRig, type KodyRig } from './Kody3D'
 import { glyphTexture } from './textures'
@@ -69,10 +70,10 @@ function usePointer(): RefObject<{ x: number; y: number }> {
   return pointer
 }
 
-type TileParts = { group: Group | null; rim: MeshBasicMaterial | null; icons: (Mesh | null)[] }
+type TileParts = { group: Group | null; rim: MeshBasicMaterial | null; icon: MeshBasicMaterial | null }
 
-/** A glass tile with a lit rim and two pictures: its pillar's, and its meeting type's. */
-function Tile({ parts, pictures }: { parts: TileParts; pictures: readonly ReturnType<typeof glyphTexture>[] }) {
+/** A glass tile with a lit rim and a picture: its room's, or its meeting type's. */
+function Tile({ parts, picture }: { parts: TileParts; picture: ReturnType<typeof glyphTexture> }) {
   return (
     <group ref={(group) => void (parts.group = group)}>
       <RoundedBox args={[TILE_SIZE + 0.08, TILE_SIZE + 0.08, 0.06]} radius={0.16} smoothness={4} position={[0, 0, -0.05]}>
@@ -81,12 +82,10 @@ function Tile({ parts, pictures }: { parts: TileParts; pictures: readonly Return
       <RoundedBox args={[TILE_SIZE, TILE_SIZE, 0.12]} radius={0.14} smoothness={4}>
         <meshBasicMaterial color="#0f3347" transparent opacity={0.88} />
       </RoundedBox>
-      {pictures.map((map, i) => (
-        <mesh key={i} ref={(mesh) => void (parts.icons[i] = mesh)} position={[0, 0, 0.07]}>
-          <planeGeometry args={[TILE_SIZE * 0.78, TILE_SIZE * 0.78]} />
-          <meshBasicMaterial map={map} transparent toneMapped={false} />
-        </mesh>
-      ))}
+      <mesh position={[0, 0, 0.07]}>
+        <planeGeometry args={[TILE_SIZE * 0.78, TILE_SIZE * 0.78]} />
+        <meshBasicMaterial ref={(material) => void (parts.icon = material)} map={picture} transparent toneMapped={false} />
+      </mesh>
     </group>
   )
 }
@@ -155,12 +154,22 @@ const spotShader = {
 }
 
 function Show({ track }: { track: RefObject<HTMLElement | null> }) {
-  const beats = useMemo(() => beatsOf(site.pillars.length, site.process.steps.length), [])
-  const pictures = useMemo(
-    () => site.pillars.map((pillar, i) => [glyphTexture(stage.pillarGlyphs[pillar.id]), glyphTexture(stage.meetingGlyphs[meetingTypes[i]!.id])]),
+  const show = useMemo(
+    () =>
+      stageOf({
+        rooms: workshopRooms.length,
+        pillars: site.pillars.map((pillar) => litRooms(pillar.id)),
+        steps: site.process.steps.length,
+        meetings: meetingTypes.length,
+      }),
     [],
   )
-  const tiles = useMemo<TileParts[]>(() => pictures.map(() => ({ group: null, rim: null, icons: [] })), [pictures])
+  // The rooms' tiles, then the meetings', as the scene lists them.
+  const pictures = useMemo(
+    () => [...workshopRooms.map((room) => stage.roomGlyphs[room.id]), ...meetingTypes.map((type) => stage.meetingGlyphs[type.id])].map(glyphTexture),
+    [],
+  )
+  const tiles = useMemo<TileParts[]>(() => pictures.map(() => ({ group: null, rim: null, icon: null })), [pictures])
   const kody = useKodyRig()
   const centers = useBeatCenters(track)
   const pointer = usePointer()
@@ -178,8 +187,8 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
   useFrame((state, delta) => {
     const target = beatPosition(centers.current, window.scrollY + window.innerHeight * READ_AT)
     position.current = position.current === null ? target : MathUtils.damp(position.current, target, 5, delta)
-    const scene = stageAt(beats, position.current)
-    const near = beatNear(beats, position.current)
+    const scene = stageAt(show, position.current)
+    const near = beatNear(show, position.current)
     const time = state.clock.elapsedTime
     look.current.x = MathUtils.damp(look.current.x, pointer.current.x, 4, delta)
     look.current.y = MathUtils.damp(look.current.y, pointer.current.y, 4, delta)
@@ -187,17 +196,15 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
 
     pose(kody, scene, time, look.current, near.kind === 'step' ? near.index + 1 : null)
 
-    scene.tiles.forEach((tile, i) => {
-      const parts = tiles[i]!
-      parts.group?.position.set(tile.x, tile.y + Math.sin(time * 1.3 + i * 2) * 0.06, tile.z)
-      parts.group?.scale.setScalar(tile.scale)
-      parts.group?.rotation.set(Math.sin(time * 0.7 + i) * 0.08, Math.sin(time * 0.5 + i * 1.7) * 0.22, 0)
-      parts.rim?.color.copy(light).multiplyScalar(0.45 + tile.glow * 2.6)
-      parts.icons.forEach((icon, which) => {
-        if (!icon) return
-        icon.visible = (which === 1) === (near.kind === 'meetings')
-        ;(icon.material as MeshBasicMaterial).color.setScalar(0.55 + tile.glow * 1.7)
-      })
+    ;[...scene.rooms, ...scene.meetings].forEach((tile, i) => {
+      const { group, rim, icon } = tiles[i]!
+      if (!group) return
+      group.visible = tile.scale > 0.01
+      group.position.set(tile.x, tile.y + Math.sin(time * 1.3 + i * 2) * 0.06, tile.z)
+      group.scale.setScalar(Math.max(tile.scale, 0.01))
+      group.rotation.set(Math.sin(time * 0.7 + i) * 0.08, Math.sin(time * 0.5 + i * 1.7) * 0.22, 0)
+      rim?.color.copy(light).multiplyScalar(0.45 + tile.glow * 2.6)
+      icon?.color.setScalar(0.55 + tile.glow * 1.7)
     })
 
     beams.current.forEach((beam, i) => {
@@ -222,7 +229,7 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
       <group position={[frame.kodyX, 0, 0]}>
         <Kody3D rig={kody} />
         {tiles.map((parts, i) => (
-          <Tile key={i} parts={parts} pictures={pictures[i]!} />
+          <Tile key={i} parts={parts} picture={pictures[i]!} />
         ))}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.2]} material={spot}>
           <circleGeometry args={[1.6, 48]} />

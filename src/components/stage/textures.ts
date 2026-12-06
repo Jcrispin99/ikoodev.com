@@ -28,15 +28,6 @@ const ring = (ctx: CanvasRenderingContext2D, r: number) => {
 const PAINT: Record<TileGlyph, Paint> = {
   code: textOf('</>', 15, 37),
   doc: strokeOf('M22 26h20M22 32h20M22 38h12', 3),
-  gear: (ctx) => {
-    ctx.lineWidth = 4
-    ctx.lineCap = 'butt'
-    ctx.setLineDash([3.93, 3.93])
-    ring(ctx, 7.5)
-    ctx.setLineDash([])
-    ctx.lineWidth = 2.5
-    ring(ctx, 4.5)
-  },
   globe: (ctx) => {
     ctx.lineWidth = 2.5
     ring(ctx, 9)
@@ -45,6 +36,27 @@ const PAINT: Record<TileGlyph, Paint> = {
     ctx.ellipse(32, 32, 4, 9, 0, 0, Math.PI * 2)
     ctx.stroke()
     ctx.stroke(new Path2D('M23 32h18'))
+  },
+  phone: (ctx) => {
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.roundRect(26, 22, 12, 20, 3)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(32, 38, 1.3, 0, Math.PI * 2)
+    ctx.fill()
+  },
+  chart: (ctx) => ctx.fill(new Path2D('M21 41v-8h5v8zM29.5 41V27h5v14zM38 41V23h5v18z')),
+  server: (ctx) => {
+    ctx.lineWidth = 2.5
+    for (const y of [22, 34]) {
+      ctx.beginPath()
+      ctx.roundRect(22, y, 20, 8, 2)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(27, y + 4, 1.4, 0, Math.PI * 2)
+      ctx.fill()
+    }
   },
   chat: (ctx) => ctx.fill(new Path2D('M24 23h16a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-8l-6 5v-5h-2a4 4 0 0 1-4-4v-6a4 4 0 0 1 4-4z')),
   question: textOf('?', 22, 40),

@@ -4,15 +4,25 @@
 // the visitor scrolls between their blocks. Everything here is plain numbers,
 // so the 3D components only copy them onto meshes.
 //
+// The stage holds a glass tile per room of the street (web, apps …), hung
+// over Kody in the street's order, and a tile per meeting type, which only
+// shows at the end. Each pillar lights the rooms it is about.
+//
 // Space: Kody's own, in world units. Kody stands at the origin facing the
 // visitor (+z), about 2.4 tall; "left" and "right" are as the visitor sees them.
+
+/** Tile numbers, at least one. */
+export type Lit = readonly [number, ...number[]]
 
 /** What a beat of the stage tells. The page has one text block per beat, in this order. */
 export type Beat =
   | { readonly kind: 'hello' }
-  | { readonly kind: 'pillar'; readonly index: number }
+  | { readonly kind: 'pillar'; readonly index: number; readonly rooms: Lit }
   | { readonly kind: 'step'; readonly index: number }
   | { readonly kind: 'meetings' }
+
+/** How many room and meeting tiles the stage holds, and the beats it plays. */
+export type Stage = { readonly rooms: number; readonly meetings: number; readonly beats: readonly Beat[] }
 
 export type Point = { readonly x: number; readonly y: number; readonly z: number }
 
@@ -33,7 +43,10 @@ export type Scene = {
   readonly floor: number
   /** The colour of the light, from teal (0) to bright cyan (1). */
   readonly light: number
-  readonly tiles: readonly Tile[]
+  /** A tile per room of the street, left to right. */
+  readonly rooms: readonly Tile[]
+  /** A tile per meeting type, out of sight (scale 0) until the meetings. */
+  readonly meetings: readonly Tile[]
 }
 
 /** Kody's height, to the light on its antenna. */
@@ -46,13 +59,15 @@ export const SHOULDERS = {
   right: { x: 0.58, y: 1, z: 0 },
 } as const satisfies Record<string, Point>
 
-export function beatsOf(pillars: number, steps: number): Beat[] {
-  return [
+/** `pillars`: the rooms each pillar lights, by their place on the street. */
+export function stageOf({ rooms, pillars, steps, meetings }: { rooms: number; pillars: readonly Lit[]; steps: number; meetings: number }): Stage {
+  const beats: Beat[] = [
     { kind: 'hello' },
-    ...Array.from({ length: pillars }, (_, index) => ({ kind: 'pillar', index }) as const),
+    ...pillars.map((lit, index) => ({ kind: 'pillar', index, rooms: lit }) as const),
     ...Array.from({ length: steps }, (_, index) => ({ kind: 'step', index }) as const),
     { kind: 'meetings' },
   ]
+  return { rooms, meetings, beats }
 }
 
 /**
@@ -78,31 +93,57 @@ export function aimAt(from: Point, to: Point): ArmAim {
 const REST = { left: { x: 0, z: -0.12 }, right: { x: 0, z: 0.12 } } as const
 /** How far in front of Kody it looks, and the height of its eyes. */
 const GAZE = { depth: 3, eyes: 1.7 }
-const ARC = { y: 1.55, radius: 1.7, z: 0.3 }
+/** The rooms' arc: an oval around Kody, `spread` degrees wide and centred over it, from low on its left to low on its right. */
+const ARC = { y: 1.45, across: 1.85, up: 2, z: 0.3, spread: 150 }
+/** A room's size while Kody greets, while its pillar is told, while another one is, and while it waits at the back. */
+const ROOM = { rest: 0.8, lit: 0.95, aside: 0.7, back: 0.55 }
+const MEETING = { y: 3.05, z: 0.4, gap: 1.15, scale: 0.9 }
 
-/** The pillar tiles hang in an arc over Kody, from upper left (150°) to upper right (30°). */
 function arcSpot(i: number, count: number): Point {
   const share = count > 1 ? i / (count - 1) : 0.5
-  const angle = Math.PI * (5 / 6 - (2 / 3) * share)
-  return { x: Math.cos(angle) * ARC.radius, y: ARC.y + Math.sin(angle) * ARC.radius, z: ARC.z }
+  // From the top of the arc: 0 is right over Kody, exactly.
+  const angle = (Math.PI / 180) * ARC.spread * (share - 0.5)
+  return { x: Math.sin(angle) * ARC.across, y: ARC.y + Math.cos(angle) * ARC.up, z: ARC.z }
 }
+
+const middle = (points: readonly Point[]): Point => ({
+  x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+  y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+  z: points.reduce((sum, p) => sum + p.z, 0) / points.length,
+})
 
 const still = { turn: 0, wave: 0, floor: 0, light: 0, head: { turn: 0, tilt: 0 }, arms: REST }
 
-function pillarScene(index: number, count: number): Scene {
-  const tiles = Array.from({ length: count }, (_, i) => {
-    const spot = arcSpot(i, count)
-    return i === index ? { ...spot, z: spot.z + 0.6, scale: 1.3, glow: 1 } : { ...spot, scale: 0.85, glow: 0.15 }
-  })
-  const tile = tiles[index]!
-  // Tiles left of the middle get the left arm; the middle one and those right of it, the right arm.
-  const arms = index < (count - 1) / 2 ? { ...REST, left: aimAt(SHOULDERS.left, tile) } : { ...REST, right: aimAt(SHOULDERS.right, tile) }
-  const head = { turn: Math.atan2(tile.x, GAZE.depth), tilt: Math.atan2(tile.y - GAZE.eyes, GAZE.depth) }
-  return { ...still, head, arms, tiles }
+/** The meeting tiles in their row over Kody: lit, or out of sight in the same spots. */
+function meetingRow(count: number, shown: boolean): Tile[] {
+  return Array.from({ length: count }, (_, i) => ({
+    x: (i - (count - 1) / 2) * MEETING.gap,
+    y: MEETING.y,
+    z: MEETING.z,
+    scale: shown ? MEETING.scale : 0,
+    glow: shown ? 0.9 : 0,
+  }))
 }
 
-function sceneOf(beat: Beat, count: number): Scene {
-  const spots = Array.from({ length: count }, (_, i) => arcSpot(i, count))
+/** The rooms at the back, out of the way: a little wider, higher and dimmer. */
+const roomsBack = (spots: readonly Point[]): Tile[] =>
+  spots.map((spot) => ({ x: spot.x * 1.1, y: spot.y + 0.25, z: -1.8, scale: ROOM.back, glow: 0.08 }))
+
+function pillarScene(lit: Lit, spots: readonly Point[], stage: Stage): Scene {
+  const rooms = spots.map((spot, i) => (lit.includes(i) ? { ...spot, z: spot.z + 0.6, scale: ROOM.lit, glow: 1 } : { ...spot, scale: ROOM.aside, glow: 0.15 }))
+  const on = lit.map((i) => rooms[i]!)
+  const [left, right] = [on.filter((tile) => tile.x < 0), on.filter((tile) => tile.x >= 0)]
+  const arms = {
+    left: left.length ? aimAt(SHOULDERS.left, middle(left)) : REST.left,
+    right: right.length ? aimAt(SHOULDERS.right, middle(right)) : REST.right,
+  }
+  const gaze = middle(on)
+  const head = { turn: Math.atan2(gaze.x, GAZE.depth), tilt: Math.atan2(gaze.y - GAZE.eyes, GAZE.depth) }
+  return { ...still, head, arms, rooms, meetings: meetingRow(stage.meetings, false) }
+}
+
+function sceneOf(beat: Beat, stage: Stage): Scene {
+  const spots = Array.from({ length: stage.rooms }, (_, i) => arcSpot(i, stage.rooms))
   switch (beat.kind) {
     case 'hello':
       return {
@@ -110,10 +151,11 @@ function sceneOf(beat: Beat, count: number): Scene {
         wave: 1,
         head: { turn: 0, tilt: 0.1 },
         arms: { ...REST, right: aimAt(SHOULDERS.right, { x: 1.5, y: 2.7, z: 0.5 }) },
-        tiles: spots.map((spot) => ({ ...spot, scale: 1, glow: 0.35 })),
+        rooms: spots.map((spot) => ({ ...spot, scale: ROOM.rest, glow: 0.35 })),
+        meetings: meetingRow(stage.meetings, false),
       }
     case 'pillar':
-      return pillarScene(beat.index, count)
+      return pillarScene(beat.rooms, spots, stage)
     case 'step':
       return {
         ...still,
@@ -122,7 +164,8 @@ function sceneOf(beat: Beat, count: number): Scene {
         light: 0.4,
         head: { turn: 0, tilt: 0.15 },
         arms: { ...REST, right: aimAt(SHOULDERS.right, { x: 0.9, y: 3.4, z: 0.4 }) },
-        tiles: spots.map((spot) => ({ x: spot.x * 1.25, y: spot.y + 0.35, z: -1.8, scale: 0.7, glow: 0.08 })),
+        rooms: roomsBack(spots),
+        meetings: meetingRow(stage.meetings, false),
       }
     case 'meetings':
       return {
@@ -132,7 +175,8 @@ function sceneOf(beat: Beat, count: number): Scene {
           left: aimAt(SHOULDERS.left, { x: -1.15, y: 1.75, z: 1 }),
           right: aimAt(SHOULDERS.right, { x: 1.15, y: 1.75, z: 1 }),
         },
-        tiles: spots.map((_, i) => ({ x: (i - (count - 1) / 2) * 1.15, y: 3.05, z: 0.4, scale: 0.9, glow: 0.9 })),
+        rooms: roomsBack(spots),
+        meetings: meetingRow(stage.meetings, true),
       }
   }
 }
@@ -154,26 +198,25 @@ function hold(t: number): number {
   return x * x * (3 - 2 * x)
 }
 
-const clampTo = (beats: readonly Beat[], position: number) => Math.min(Math.max(position, 0), beats.length - 1)
+const clampTo = (stage: Stage, position: number) => Math.min(Math.max(position, 0), stage.beats.length - 1)
 
 /** The scene at `position` (from `beatPosition`). */
-export function stageAt(beats: readonly Beat[], position: number): Scene {
-  const count = beats.filter((beat) => beat.kind === 'pillar').length
-  const p = clampTo(beats, position)
+export function stageAt(stage: Stage, position: number): Scene {
+  const p = clampTo(stage, position)
   const i = Math.floor(p)
-  const here = sceneOf(beats[i]!, count)
-  const next = beats[i + 1]
-  return next ? mix(here, sceneOf(next, count), hold(p - i)) : here
+  const here = sceneOf(stage.beats[i]!, stage)
+  const next = stage.beats[i + 1]
+  return next ? mix(here, sceneOf(next, stage), hold(p - i)) : here
 }
 
 /** The beat whose text is closest to the visitor. */
-export function beatNear(beats: readonly Beat[], position: number): Beat {
-  return beats[Math.round(clampTo(beats, position))]!
+export function beatNear(stage: Stage, position: number): Beat {
+  return stage.beats[Math.round(clampTo(stage, position))]!
 }
 
 /** The number Kody's screen shows while it counts a step, or null for its eyes. */
-export function countAt(beats: readonly Beat[], position: number): number | null {
-  const beat = beatNear(beats, position)
+export function countAt(stage: Stage, position: number): number | null {
+  const beat = beatNear(stage, position)
   return beat.kind === 'step' ? beat.index + 1 : null
 }
 

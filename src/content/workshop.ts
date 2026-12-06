@@ -149,7 +149,7 @@ export const street: readonly Mover[] = [
 ]
 
 /** What Kody's screen shows instead of its eyes while it tells a scene. */
-export type Glyph = 'code' | 'chart' | 'check' | 'chat' | 'question' | 'calendar' | 'doc' | 'lost' | 'globe' | 'phone' | 'gear' | 'cart'
+export type Glyph = 'code' | 'chart' | 'check' | 'chat' | 'question' | 'calendar' | 'doc' | 'lost' | 'globe' | 'phone' | 'gear' | 'cart' | 'server'
 /** What Kody does with its body meanwhile. */
 export type KodyMove = 'points' | 'jumps' | 'nods' | 'thinks' | 'waves'
 export type KodyAct = { line: string; shows: Glyph; does: KodyMove }

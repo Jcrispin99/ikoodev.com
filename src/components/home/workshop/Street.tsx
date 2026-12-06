@@ -64,6 +64,14 @@ const GLYPHS: Record<Glyph, ReactNode> = {
       <circle cx="32" cy="32" r="4.5" {...glyphLine} />
     </>
   ),
+  server: (
+    <>
+      <rect x="22" y="22" width="20" height="8" rx="2" {...glyphLine} />
+      <rect x="22" y="34" width="20" height="8" rx="2" {...glyphLine} />
+      <circle cx="27" cy="26" r="1.4" fill={INK.brillo} />
+      <circle cx="27" cy="38" r="1.4" fill={INK.brillo} />
+    </>
+  ),
   cart: (
     <>
       <path d="M20 24h4l3 11h12l2-8H26" {...glyphLine} />
