@@ -227,15 +227,29 @@ export const STAGE_HALF_WIDTH = 2.3
 export const STAGE_TOP = 4
 
 /**
+ * On a wide screen the text takes the left; the stage fits around a point a little right of the middle, reaching
+ * half the screen's width (across, -1 is the left edge and 1 the right one): from -0.1 to 0.9.
+ */
+const BESIDE_TEXT = { middle: 0.4, half: 0.5 }
+/** On a tall screen the stage stands between the header and the text: from this far down the screen to that far. */
+const ABOVE_TEXT = { top: 0.12, feet: 0.55 }
+
+/**
  * Where Kody stands for a screen of this aspect (width / height), the height the camera looks at and how far
- * away it is. On a wide screen Kody stands to the right of the text. On a tall one it stands in the middle of
- * the upper half, the text taking the lower half, and the camera backs away until the whole stage fits.
+ * away it is. On a wide screen Kody stands right of the text, and the camera backs away until the whole stage
+ * fits between the text and the right edge, from its feet to its top. On a tall one it stands in the middle,
+ * between the header and the text below, and the camera backs away until the whole stage fits there and across.
  */
 export function stageFrame(aspect: number): { kodyX: number; lookY: number; distance: number } {
-  if (aspect >= 1.1) return { kodyX: 1.75, lookY: 2, distance: 9 }
   const tan = Math.tan((STAGE_FOV / 2) * (Math.PI / 180))
-  const distance = 1.1 * Math.max(STAGE_TOP / tan, STAGE_HALF_WIDTH / (tan * aspect))
-  return { kodyX: 0, lookY: (STAGE_TOP - distance * tan) / 2, distance }
+  if (aspect >= 1.1) {
+    const across = STAGE_HALF_WIDTH / BESIDE_TEXT.half
+    const distance = Math.max(across / (tan * aspect), (1.1 * STAGE_TOP) / 2 / tan)
+    return { kodyX: BESIDE_TEXT.middle * distance * tan * aspect, lookY: STAGE_TOP / 2, distance }
+  }
+  // Half of what the camera sees up, at Kody's depth.
+  const up = Math.max((1.1 * STAGE_HALF_WIDTH) / aspect, STAGE_TOP / (2 * (ABOVE_TEXT.feet - ABOVE_TEXT.top)))
+  return { kodyX: 0, lookY: STAGE_TOP - up * (1 - 2 * ABOVE_TEXT.top), distance: up / tan }
 }
 
 /** The stage needs WebGL, and stays away for visitors who ask for less motion: the flat sections tell the same. */

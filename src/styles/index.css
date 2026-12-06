@@ -4,6 +4,8 @@
 
 /* Hover styles only where a real pointer exists, so touch screens never hide content behind a hover. */
 @custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+/* Kody's stage puts its text beside Kody from this aspect up, as stageFrame (lib/stage.ts) does. */
+@custom-variant beside (@media (min-aspect-ratio: 11/10));
 
 /* Brand tokens. Values come from the official logo (navy #112E43, teal #20A3AB)
    and the intro storyboard. Contrast pairs allowed for text: see DESIGN.md. */

@@ -395,18 +395,45 @@ describe('where Kody stands on the screen', () => {
     expect(wide.lookY).toBeLessThan(KODY_HEIGHT)
   })
 
-  it('stands in the middle of a tall screen, in its upper half, leaving the lower half to the text', () => {
-    for (const aspect of [PHONE, 3 / 4, 1]) {
-      const frame = stageFrame(aspect)
-      expect(frame.kodyX).toBe(0)
-      expect(frame.lookY).toBeLessThan(0.1)
-      expect(frame.lookY + halfView(aspect).up).toBeGreaterThan(STAGE_TOP)
+  it('stands in the middle of a tall screen, between the header and the text: its top tile below the top 12%, its feet above 55%', () => {
+    for (const aspect of [PHONE, 3 / 4, 0.69, 1]) {
+      const { kodyX, lookY } = stageFrame(aspect)
+      const { up } = halfView(aspect)
+      const fromTop = (y: number) => (lookY + up - y) / (2 * up)
+      expect(kodyX).toBe(0)
+      expect(fromTop(STAGE_TOP)).toBeGreaterThanOrEqual(0.12 - 1e-9)
+      expect(fromTop(0)).toBeLessThanOrEqual(0.55 + 1e-9)
     }
+  })
+
+  it('comes as close as it can on a tall screen: the stage fills the width, or the room between header and text', () => {
+    expect(halfView(PHONE).across).toBeCloseTo(1.1 * STAGE_HALF_WIDTH)
+    expect(halfView(1).up).toBeCloseTo(STAGE_TOP / (2 * (0.55 - 0.12)))
   })
 
   it('backs away on a narrow screen until the whole stage fits across it', () => {
     for (const aspect of [PHONE, 3 / 4, 1]) expect(halfView(aspect).across).toBeGreaterThanOrEqual(STAGE_HALF_WIDTH - 1e-9)
     expect(stageFrame(PHONE).distance).toBeGreaterThan(stageFrame(3 / 4).distance)
+  })
+
+  it('fits the whole stage on any wide screen, right of the text, feet to the top tile', () => {
+    // The text takes the left of the screen, up to a little left of its middle (-0.1 of the way across).
+    for (const aspect of [1.1, 1.25, 16 / 10, 16 / 9, 2.4]) {
+      const { kodyX, lookY } = stageFrame(aspect)
+      const { across, up } = halfView(aspect)
+      expect(kodyX + STAGE_HALF_WIDTH).toBeLessThanOrEqual(0.9 * across + 1e-9)
+      expect(kodyX - STAGE_HALF_WIDTH).toBeGreaterThanOrEqual(-0.1 * across - 1e-9)
+      expect(lookY + up).toBeGreaterThanOrEqual(STAGE_TOP)
+      expect(lookY - up).toBeLessThanOrEqual(0)
+    }
+  })
+
+  it('comes as close as it can on a wide screen: the stage reaches the right, or its top', () => {
+    for (const aspect of [1.25, 16 / 9]) {
+      const { kodyX } = stageFrame(aspect)
+      expect(kodyX + STAGE_HALF_WIDTH).toBeCloseTo(0.9 * halfView(aspect).across)
+    }
+    expect(halfView(2.4).up).toBeCloseTo((1.1 * STAGE_TOP) / 2)
   })
 
   it('never comes closer on a tall screen than on a wide one', () => {

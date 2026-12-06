@@ -41,9 +41,9 @@ export function useStage(): boolean {
 }
 
 /** One beat's block: a screen tall, its text on the left on wide screens and at the bottom on phones. */
-const beat = 'grid min-h-[92svh] items-end pb-[5svh] md:items-center md:pb-0'
+const beat = 'grid min-h-[92svh] items-end pb-[5svh] beside:items-center beside:pb-0'
 /** Keeps the text readable over the scene. */
-const panel = 'max-w-[32rem] rounded-2xl bg-noche/85 p-5 md:bg-transparent md:p-0'
+const panel = 'max-w-[32rem] rounded-2xl bg-noche/85 p-5 beside:bg-transparent beside:p-0'
 
 export function KodyStage() {
   const track = useRef<HTMLDivElement>(null)
@@ -79,7 +79,7 @@ export function KodyStage() {
 
         <div id="proceso" aria-labelledby="stage-proceso">
           <div className="wrap sticky top-[5.5rem] z-10">
-            <h2 id="stage-proceso" className={`${sectionTitle} w-fit rounded-xl bg-noche/85 px-4 py-2 md:bg-transparent md:px-0`}>
+            <h2 id="stage-proceso" className={`${sectionTitle} w-fit rounded-xl bg-noche/85 px-4 py-2 beside:bg-transparent beside:px-0`}>
               {process.headline.light} {process.headline.bold}
             </h2>
           </div>
@@ -101,7 +101,7 @@ export function KodyStage() {
         </div>
 
         {/* On phones its cards are taller than the lower half: they start there, so Kody's offer shows first. */}
-        <div data-beat className={`${beat} pt-[50svh] md:pt-0`}>
+        <div data-beat className={`${beat} pt-[50svh] beside:pt-0`}>
           <div className="wrap">
             <div className={panel}>
               <h2 className={sectionTitle}>{booking.headline.light} {booking.headline.bold}</h2>
