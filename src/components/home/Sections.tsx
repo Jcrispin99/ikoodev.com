@@ -46,6 +46,39 @@ function PillarWindow({ pillar }: { pillar: Pillar }) {
   )
 }
 
+/** Text colours for a light section and for the night stage. */
+const TONES = {
+  light: { chip: 'bg-niebla text-teal-texto', quiet: 'text-pizarra', link: 'text-teal-texto' },
+  dark: { chip: 'bg-noche-2 text-brillo', quiet: 'text-bruma', link: 'text-brillo' },
+} as const
+
+/** What a pillar says: its word, headline, what it covers and, for tutorials, where to find them. Shared with the stage. */
+export function PillarText({ pillar, tone, className = '' }: { pillar: Pillar; tone: keyof typeof TONES; className?: string }) {
+  const colours = TONES[tone]
+  return (
+    <div className={className}>
+      <p className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${colours.chip}`}>{pillar.word}</p>
+      <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
+        {pillar.headline.light} {pillar.headline.bold}
+      </h2>
+      <p className={`mt-3 text-lg text-pretty ${colours.quiet}`}>{pillar.body}</p>
+      <ul className="chevron-list mt-5 space-y-2 font-medium">
+        {pillar.includes.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      {pillar.id === 'tutoriales' &&
+        (site.tutorialsUrl ? (
+          <a href={site.tutorialsUrl} className={`mt-5 inline-flex items-center gap-2 font-bold underline underline-offset-4 ${colours.link}`}>
+            {site.tutorialsCta} <ArrowUpRight className="size-4" />
+          </a>
+        ) : (
+          <p className={`mt-5 ${colours.quiet}`}>{site.tutorialsPending}</p>
+        ))}
+    </div>
+  )
+}
+
 export function Pillars() {
   return (
     <section aria-label="Lo que hacemos" {...kodyScene('pillars')} className={`bg-white text-tinta ${block}`}>
@@ -55,24 +88,7 @@ export function Pillars() {
             <div className="relative">
               <PillarWindow pillar={pillar} />
             </div>
-            <p className="mt-6 w-fit rounded-full bg-niebla px-3 py-1 text-sm font-semibold text-teal-texto">{pillar.word}</p>
-            <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
-              {pillar.headline.light} {pillar.headline.bold}
-            </h2>
-            <p className="mt-3 text-lg text-pretty text-pizarra">{pillar.body}</p>
-            <ul className="chevron-list mt-5 space-y-2 font-medium">
-              {pillar.includes.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            {pillar.id === 'tutoriales' &&
-              (site.tutorialsUrl ? (
-                <a href={site.tutorialsUrl} className="mt-5 inline-flex items-center gap-2 font-bold text-teal-texto underline underline-offset-4">
-                  {site.tutorialsCta} <ArrowUpRight className="size-4" />
-                </a>
-              ) : (
-                <p className="mt-5 text-pizarra">{site.tutorialsPending}</p>
-              ))}
+            <PillarText pillar={pillar} tone="light" className="mt-6" />
           </li>
         ))}
       </ul>
@@ -140,6 +156,31 @@ export function ProcessSteps() {
 
 const MEETING_TINTS = ['bg-hielo', 'bg-[#cdeef0]', 'bg-[#e1ecf3]'] as const
 
+/** One link per meeting type, each opening the booking page with it chosen. Shared with the stage. */
+export function MeetingList() {
+  return (
+    <ul className="grid gap-3 text-tinta">
+      {meetingTypes.map((type, i) => (
+        <li key={type.id}>
+          <Link
+            to={`/agendar?tipo=${type.id}`}
+            className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl px-5 py-4 ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:ring-tinta focus-visible:ring-tinta ${MEETING_TINTS[i % MEETING_TINTS.length]}`}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-tinta text-white">
+              <ArrowUpRight className="size-5" />
+            </span>
+            <span>
+              <strong className="block text-[clamp(1.125rem,1.7vw,1.375rem)] font-bold">{type.title}</strong>
+              <span className="text-pizarra">{type.summary}</span>
+            </span>
+            <span className="font-semibold tabular-nums">{type.minutes} min</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Meetings() {
   const { headline, body } = site.booking
   return (
@@ -150,25 +191,7 @@ export function Meetings() {
           <p className={`mt-3 text-pizarra ${lede}`}>{body}</p>
         </div>
         <div>
-          <ul className="grid gap-3">
-            {meetingTypes.map((type, i) => (
-              <li key={type.id}>
-                <Link
-                  to={`/agendar?tipo=${type.id}`}
-                  className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl px-5 py-4 ring-2 ring-transparent transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:ring-tinta focus-visible:ring-tinta ${MEETING_TINTS[i % MEETING_TINTS.length]}`}
-                >
-                  <span className="grid size-10 place-items-center rounded-full bg-tinta text-white">
-                    <ArrowUpRight className="size-5" />
-                  </span>
-                  <span>
-                    <strong className="block text-[clamp(1.125rem,1.7vw,1.375rem)] font-bold">{type.title}</strong>
-                    <span className="text-pizarra">{type.summary}</span>
-                  </span>
-                  <span className="font-semibold tabular-nums">{type.minutes} min</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MeetingList />
         </div>
       </div>
     </section>
