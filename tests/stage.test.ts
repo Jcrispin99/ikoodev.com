@@ -41,7 +41,7 @@ const expectSameDirection = (a: Point, b: Point) => {
 }
 
 // The street's six rooms, left to right; the three pillars light some of them (Código: web, apps and systems;
-// Tutoriales: tutorials; Tecnología: code and servers); four steps; three meeting types.
+// Tutoriales: tutorials; Tecnología: code and deployment); four steps; three meeting types.
 const cast = { rooms: 6, pillars: [[0, 1, 4], [3], [2, 5]], steps: 4, meetings: 3 } as const
 const stage = stageOf(cast)
 const { beats } = stage
@@ -459,7 +459,7 @@ describe('which rooms each pillar lights', () => {
     const names = (id: Parameters<typeof litRooms>[0]) => litRooms(id).map((i) => workshopRooms[i]!.id)
     expect(names('codigo')).toEqual(['web', 'apps', 'sistemas'])
     expect(names('tutoriales')).toEqual(['tutoriales'])
-    expect(names('tecnologia')).toEqual(['codigo', 'servidores'])
+    expect(names('tecnologia')).toEqual(['codigo', 'despliegue'])
   })
 
   it('leaves no room of the street untold', () => {

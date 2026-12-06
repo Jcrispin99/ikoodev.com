@@ -21,13 +21,13 @@ export const stage = {
     codigo: 'code',
     tutoriales: 'doc',
     sistemas: 'chart',
-    servidores: 'server',
+    despliegue: 'server',
   } satisfies Record<RoomId, TileGlyph>,
   /** The rooms each pillar lights while Kody tells it: what the pillar is about on the street. */
   pillarRooms: {
     codigo: ['web', 'apps', 'sistemas'],
     tutoriales: ['tutoriales'],
-    tecnologia: ['codigo', 'servidores'],
+    tecnologia: ['codigo', 'despliegue'],
   } satisfies Record<Pillar['id'], readonly [RoomId, ...RoomId[]]>,
   /** The tiles that come forward at the end, one per meeting type. */
   meetingGlyphs: { proyecto: 'globe', consultoria: 'chat', mentoria: 'question' } satisfies Record<MeetingTypeId, TileGlyph>,

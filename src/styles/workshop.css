@@ -192,7 +192,9 @@
 }
 .pause:hover, .pause:focus-visible { border-color: var(--color-brillo); }
 
-.build > *, .type rect, .grow rect, .ring, .donut, .tail, .gear, .done { transform-box: fill-box; }
+.build > *, .type rect, .grow rect, .ring, .donut, .tail, .gear, .done, .deploy-bar, .flame { transform-box: fill-box; }
+.deploy-bar { transform-origin: left center; }
+.flame { transform-origin: top; }
 .build > *, .donut, .gear, .done { transform-origin: center; }
 .type rect { transform-origin: left center; }
 .grow rect { transform-origin: bottom; }
@@ -420,8 +422,11 @@
   & .donut { animation: spin 6s linear infinite; }
   & .room-sistemas .visitor .arm-points { animation: point 2.2s ease-in-out infinite alternate; }
 
-  /* Servidores: blinking lights all night, and the cat dreams. */
+  /* Despliegue: the pipeline's steps light in turn, the bar fills, the rocket lifts off; the cat dreams. */
   & .led { animation: blink 1.2s steps(2, jump-none) calc(var(--i) * -0.37s) infinite alternate; }
+  & .deploy-bar { animation: deploy 5s linear infinite; }
+  & .rocket { animation: launch 5s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+  & .flame { animation: flicker 0.18s ease-in-out infinite alternate; }
   & .tail { animation: wag 1.4s ease-in-out infinite alternate; }
   & .zzz text { animation: zzz 3s ease-out calc(var(--i) * 1.5s) infinite both; }
   /* Automatización (covers only): the sheets ride into the machine, the gear turns, the report is ticked. */
@@ -468,9 +473,10 @@
 .is-reacting .kody-arm { animation: kody-wave 0.5s ease-in-out infinite alternate; }
 .is-reacting .walker { animation-play-state: paused !important; }
 
-/* Servidores: the cat wakes up and the lights race. */
+/* Despliegue: the cat wakes up, the steps race and the rocket goes at once. */
 .is-reacting .tail { animation: wag 0.3s ease-in-out infinite alternate; }
 .is-reacting .led { animation: blink 0.25s steps(2, jump-none) calc(var(--i) * -0.07s) infinite alternate; }
+.is-reacting .rocket { animation: launch 1.6s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
 
 @keyframes announce { 0% { transform: scale(0); } 2% { transform: scale(1.1); } 3.5%, 93% { transform: scale(1); } 95%, 100% { transform: scale(0); } }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
@@ -480,6 +486,9 @@
 @keyframes ring { 0%, 30%, 100% { transform: none; } 5%, 15%, 25% { transform: rotate(14deg); } 10%, 20% { transform: rotate(-14deg); } }
 @keyframes type-line { 0% { transform: scaleX(0); } 8%, 85% { transform: none; } 95%, 100% { transform: scaleX(0); } }
 @keyframes blink { from { opacity: 1; } to { opacity: 0.15; } }
+@keyframes deploy { 0% { transform: scaleX(0.1); } 70%, 100% { transform: none; } }
+@keyframes launch { 0%, 62% { transform: none; opacity: 1; } 86% { transform: translateY(-120px); opacity: 0; } 87% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+@keyframes flicker { from { transform: scaleY(0.7); } to { transform: scaleY(1.15); } }
 @keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
 @keyframes coder-head { 0%, 60%, 88%, 100% { transform: none; } 63%, 85% { transform: rotate(-4deg); } }
 @keyframes face-side { 0%, 61% { opacity: 1; } 62%, 86% { opacity: 0; } 87%, 100% { opacity: 1; } }

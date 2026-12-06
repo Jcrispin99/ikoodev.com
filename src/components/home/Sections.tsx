@@ -32,7 +32,7 @@ export function Meaning() {
 }
 
 /** Which workshop room illustrates each pillar. Its window moves, as in the workshop. */
-const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'servidores' }
+const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'despliegue' }
 
 /** The pillar's room window: it moves, looks at you and answers a click, as in the workshop. */
 function PillarWindow({ pillar }: { pillar: Pillar }) {

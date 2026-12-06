@@ -53,6 +53,16 @@ describe('home page', () => {
     workshopRooms.forEach((room, i) => expect(rooms[i]).toHaveTextContent(room.caption))
   })
 
+  it('ends the street with deployment, since ikoodev ships what it builds and does not sell servers', async () => {
+    renderAt('/')
+    const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
+    const last = within(workshop).getAllByRole('listitem').at(-1)!
+    expect(last).toHaveTextContent(/^Despliegue:/)
+    expect(workshop).not.toHaveTextContent(/servidor/i)
+    await userEvent.click(within(last).getByRole('button', { name: 'Lanzar el despliegue' }))
+    expect(within(last).getByRole('status')).toHaveTextContent('¡Desplegado! Ya está en línea.')
+  })
+
   it('has someone coding in the workshop who waves back when greeted', async () => {
     renderAt('/')
     const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
@@ -156,7 +166,7 @@ describe('home page', () => {
   it('makes the drawing of each pillar answer a click, like its room in the workshop', async () => {
     renderAt('/')
     const pillars = screen.getByRole('region', { name: 'Lo que hacemos' })
-    for (const id of ['codigo', 'tutoriales', 'servidores']) {
+    for (const id of ['codigo', 'tutoriales', 'despliegue']) {
       const { reaction } = workshopRooms.find((room) => room.id === id)!
       await userEvent.click(within(pillars).getByRole('button', { name: reaction.button }))
       expect(within(pillars).getByText(reaction.reply)).toHaveAttribute('role', 'status')

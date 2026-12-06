@@ -7,7 +7,7 @@
 
 import type { ProjectCategory } from './projects'
 
-export type RoomId = 'web' | 'apps' | 'codigo' | 'tutoriales' | 'sistemas' | 'servidores'
+export type RoomId = 'web' | 'apps' | 'codigo' | 'tutoriales' | 'sistemas' | 'despliegue'
 /** Every window there is a drawing for: the rooms on the street, plus the back rooms. */
 export type WindowId = RoomId | 'automatizacion'
 
@@ -101,13 +101,13 @@ export const workshopRooms: readonly Room[] = [
     staff: { skin: SKIN.oscura, hair: HAIR.castano, top: '#127880', gesture: 'receives' },
   },
   {
-    id: 'servidores',
-    label: 'Servidores',
-    caption: 'Servidores: luces que parpadean toda la noche, y un gato que duerme encima.',
+    id: 'despliegue',
+    label: 'Despliegue',
+    caption: 'Despliegue: el pipeline pasa paso a paso, un cohete despega a producción, y un gato duerme encima de la pantalla.',
     wall: '#1d4f69',
     ink: '#ffffff',
     glass: '#041119',
-    reaction: { button: 'Despertar al gato', reply: '¡Miau! Todo sigue en línea.' },
+    reaction: { button: 'Lanzar el despliegue', reply: '¡Desplegado! Ya está en línea.' },
     staff: { skin: SKIN.media, hair: HAIR.cano, top: '#6fe3e8', gesture: 'receives' },
   },
 ]

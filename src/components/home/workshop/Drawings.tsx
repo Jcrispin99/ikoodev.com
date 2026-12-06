@@ -183,31 +183,38 @@ const Sistemas = () => (
   </>
 )
 
-const Servidores = () => (
+/** Deployment: the pipeline's three steps light in turn, the bar fills and a rocket lifts off to production. */
+const Despliegue = () => (
   <>
-    <rect x="46" y="30" width="72" height="128" rx="6" fill={INK.noche} stroke={INK.agua} strokeWidth="2" />
-    {Array.from({ length: 6 }, (_, i) => (
-      <g key={i}>
-        <rect x="54" y={40 + i * 19} width="56" height="13" rx="2" fill={INK.tinta} />
-        <circle className="led" style={nth(i)} cx="61" cy={46.5 + i * 19} r="2.4" fill={INK.brillo} />
-        <circle className="led" style={nth(i + 3)} cx="69" cy={46.5 + i * 19} r="2.4" fill={INK.teal} />
-        <path d={`M80 ${46.5 + i * 19}h24`} {...line(2, INK.noche)} />
+    <rect x="14" y="34" width="106" height="96" rx="6" fill={INK.noche} stroke={INK.agua} strokeWidth="2" />
+    <path d="M34 64h66" {...line(3, INK.tinta)} />
+    {[34, 67, 100].map((cx, i) => (
+      <g key={cx}>
+        <circle className="led" style={nth(i * 2)} cx={cx} cy="64" r="8" fill={INK.brillo} />
+        <path d={`M${cx - 3.5} 64l2.5 2.5 5-5`} {...line(2, INK.noche)} />
       </g>
     ))}
-    <path d="M118 60c22 0 14 50 34 56M118 90c18 0 10 40 30 50" {...line(3, INK.teal)} />
-    {/* the cat */}
-    <path className="tail" d="M60 22c-10 0-14 8-8 12" {...line(4, '#8a9aa6')} />
-    <ellipse cx="80" cy="23" rx="20" ry="8" fill="#8a9aa6" />
+    <rect x="28" y="94" width="78" height="10" rx="5" fill={INK.tinta} />
+    <rect className="deploy-bar" x="28" y="94" width="78" height="10" rx="5" fill={INK.teal} />
+    <g className="rocket">
+      <path className="flame" d="M135 136l5 12 5-12z" fill={INK.brillo} />
+      <path d="M140 92c7 8 9 22 8 44h-16c-1-22 1-36 8-44z" fill={INK.niebla} stroke={DARK} strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="140" cy="112" r="3.5" fill={INK.teal} stroke={DARK} strokeWidth="1.5" />
+      <path d="M132 122l-7 12h7zM148 122l7 12h-7z" fill={INK.teal} stroke={DARK} strokeWidth="1.5" strokeLinejoin="round" />
+    </g>
+    {/* the cat, asleep on the screen */}
+    <path className="tail" d="M60 26c-10 0-14 8-8 12" {...line(4, '#8a9aa6')} />
+    <ellipse cx="80" cy="27" rx="20" ry="8" fill="#8a9aa6" />
     <g className="cat-head">
-      <circle cx="98" cy="21" r="7.5" fill="#8a9aa6" />
-      <path d="M93 16l1-8 5 5zM101 15l4-6 1 7z" fill="#8a9aa6" />
-      <path className="cat-asleep" d="M97 22c1 1 2 1 3 0" {...line(1.4, DARK)} />
+      <circle cx="98" cy="25" r="7.5" fill="#8a9aa6" />
+      <path d="M93 20l1-8 5 5zM101 19l4-6 1 7z" fill="#8a9aa6" />
+      <path className="cat-asleep" d="M97 26c1 1 2 1 3 0" {...line(1.4, DARK)} />
       {/* awake: clicked */}
-      <circle className="cat-awake" cx="98.5" cy="21" r="1.9" fill={DARK} />
+      <circle className="cat-awake" cx="98.5" cy="25" r="1.9" fill={DARK} />
     </g>
     <g className="zzz" fill={INK.brillo}>
-      <text x="108" y="12" style={nth(0)}>z</text>
-      <text x="116" y="6" style={nth(1)}>z</text>
+      <text x="108" y="16" style={nth(0)}>z</text>
+      <text x="116" y="10" style={nth(1)}>z</text>
     </g>
     <path d="M0 158h164v18H0z" fill={INK.noche} />
   </>
@@ -271,7 +278,7 @@ const DRAWINGS: Record<WindowId, () => ReactNode> = {
   codigo: Codigo,
   tutoriales: Tutoriales,
   sistemas: Sistemas,
-  servidores: Servidores,
+  despliegue: Despliegue,
   automatizacion: Automatizacion,
 }
 
