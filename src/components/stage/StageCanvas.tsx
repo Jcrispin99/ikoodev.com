@@ -99,7 +99,9 @@ const beamShader = {
     void main() {
       vUv = uv;
       vec4 view = modelViewMatrix * vec4(position, 1.0);
-      vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-view.xyz)));
+      // How squarely the cone faces the camera, 0 at its rims. Lengths are kept off zero: normalize(0) is NaN.
+      vec3 n = normalMatrix * normal;
+      vFacing = abs(dot(n, -view.xyz)) / max(length(n) * length(view.xyz), 1e-6);
       gl_Position = projectionMatrix * view;
     }`,
   fragmentShader: /* glsl */ `
@@ -108,8 +110,10 @@ const beamShader = {
     varying vec2 vUv;
     varying float vFacing;
     void main() {
-      float along = pow(vUv.y, 2.4);
-      float soft = pow(vFacing, 2.2);
+      // pow() of anything below zero is NaN on some GPUs (Apple's among them), and interpolation can dip a hair
+      // below zero at the cone's base. One NaN pixel is enough for the bloom to spread black squares over the stage.
+      float along = pow(clamp(vUv.y, 0.0, 1.0), 2.4);
+      float soft = pow(clamp(vFacing, 0.0, 1.0), 2.2);
       gl_FragColor = vec4(color * strength * along * soft, 1.0);
       #include <colorspace_fragment>
     }`,
