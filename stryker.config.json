@@ -14,6 +14,7 @@
     "src/lib/gaze.ts",
     "src/lib/delivery.ts",
     "src/lib/companion.ts",
+    "src/lib/stage.ts",
     "src/lib/particles/shapes.ts",
     "src/lib/particles/physics.ts",
     "src/lib/particles/svgPath.ts",
