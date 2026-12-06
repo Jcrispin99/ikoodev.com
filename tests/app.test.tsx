@@ -198,6 +198,14 @@ describe('home page', () => {
     }
   })
 
+  it('tells the offer as one plain sentence, with what we do and the tagline', () => {
+    renderAt('/')
+    const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })
+    expect(within(hero).getByRole('heading', { level: 1 }).textContent).toBe('Tu idea, dentro del código.')
+    expect(within(hero).getByText(site.hero.lead)).toBeInTheDocument()
+    expect(within(hero).getByText(site.tagline.join(' • '))).toBeInTheDocument()
+  })
+
   it('leaves booking to the header: the hero has no buttons and no intro film', () => {
     renderAt('/')
     const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })

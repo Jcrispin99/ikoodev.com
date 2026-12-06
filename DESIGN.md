@@ -12,7 +12,7 @@ The landing takes the language of **Reeleando**'s landing page (another ikoodev 
 - Chunky square-ish buttons that press down.
 - Motion only moves or fades things (`transform`, `opacity`), so a cheap phone does not stutter.
 
-The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word is a giant teal sign with a deep extrusion, whose letters light up one by one. Under the sign sits **the night workshop**: a row of lit rooms, one per thing ikoodev does (web, apps, code, tutorials, systems, servers).
+The hero opens with **our logo**, `<ikoo Dev>`, big over **the night workshop**: a row of lit rooms, one per thing ikoodev does (web, apps, code, tutorials, systems, servers). Scrolling opens it while it stays on screen: the `<` and the `>` part to the sides, the name gives way to the offer between them, **"Tu idea, dentro del código."** (literally inside the code's brackets, "código" in teal, with the lead under it), and the rooms part too, three to each side, leaving Kody and the robot in the middle of the street. The client asked for this instead of the intro film and the giant CÓDIGO sign; booking lives in the header, so the hero has no buttons. Its still picture is the opened one: the offer between the brackets and the rooms in a row. That is what visitors who ask for less motion, and browsers without scroll-driven animation, see.
 
 - In the **Código** room someone programs, seated in profile with the street people's proportions (short legs drawn as rounded bars, like `Person`): the knees go under the desk's overhang, the forearm rests on the keyboard, and the trousers are teal with white trainers so the legs read on the dark glass. Every 10 s they turn to you and wave.
 - Every room's window is a button that does the room's thing and says so in a bubble (`reaction` in `content/workshop.ts`). The coder's is "Saludar a quien programa": they face you, wave and say "¡Hola! Gracias por pasar."
@@ -24,10 +24,10 @@ The hero reads as one sentence: **"Tu idea, dentro del CÓDIGO."** The last word
 
 **Kody on stage (v4).** Below the teal band, a 3D Kody tells what ikoodev does while the page scrolls, on night blue, as in a reel the client brought: there a hand pointed at floating icons; the client asked for our mascot instead, in our colours. The text scrolls on the left (at the bottom on phones), one block per beat, and the scene plays each beat:
 
-- **Hello:** Kody waves under three glass tiles hung in an arc (`</>`, a document, a gear: the three pillars).
-- **Each pillar:** Kody points at its tile with the arm on its side and looks up at it; the tile comes forward, grows and its rim lights up.
+- **Hello:** Kody waves under six glass tiles hung in an arc, the street's rooms in the street's order (a globe, a phone, `</>`, a document, a chart, a server), three on each side.
+- **Each pillar:** its rooms come forward, grow and light up (Código: web, apps, systems; Tutoriales: tutorials; Tecnología: code, servers); Kody points at the lit ones on each side with that side's arm and looks up at them.
 - **Each step:** a grid floor appears, the tiles step back and dim, and Kody raises its arm with the step's number on its screen, turning a little to one side, then the other.
-- **Meetings:** the tiles line up over Kody and turn into the three meeting types (a globe, a chat bubble, a "?"); Kody opens both arms.
+- **Meetings:** the rooms stay back and three new tiles grow in a row over Kody, the meeting types (a globe, a chat bubble, a "?"); Kody opens both arms.
 
 Kody is built from rounded boxes with the drawing's measures, toon shaded with the dark ink outline, so it is still the drawn Kody. Its eyes, antenna light and the `>` on its chest glow. Cones of teal light come from above and turn bright cyan toward the meetings; a few specks float. The pillars, steps and meetings are the same words as the drawn sections (`PillarText`, `MeetingList`), which come back whenever the stage is not shown.
 
@@ -81,7 +81,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | Where | What happens | Implementation |
 |---|---|---|
 | Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
-| Sign | The letters of CÓDIGO light up one by one (once) | `.sign` in `workshop.css` |
+| Hero opens | While the hero stays on screen for a screen and a bit of scrolling, the logo's brackets part to beside the offer, the name fades out, the offer and the lead fade in between them, and the rooms part one room each way (the cornice parts with them). CSS scroll-driven animation only (`view-timeline`), transform and opacity; the workshop's pause button does not stop it. Without support, or with reduced motion, the hero is the still, opened picture | `.hero`, `.mark-*`, `.part-left` / `.part-right` in `workshop.css`; the logo's pieces from `lib/logo.ts` |
 | Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, blinking servers). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
 | Coder | Every 10 s turns to you and waves | `.coder` keyframes |
 | Rooms (click) | Each window is a button: the page publishes, the phone gets a notification, the coder waves, the presenter greets the camera, the bars jump, the cat wakes up. A `role="status"` bubble says what happened; it plays even in a paused scene | `Reaction.tsx` (`useReaction`, `Answer`), `.is-reacting` |
@@ -115,7 +115,8 @@ The pillar cards and the generated project covers reuse the room drawings (`Room
 
 These are deliberate. Do not "fix" them.
 
-- **Rich motion in the hero:** the client asked for movement ("que alguien programando nos vea y nos salude").
+- **Rich motion in the hero:** the client asked for movement ("que alguien programando nos vea y nos salude"), and for the logo to open on scroll.
+- **A hero that holds while it opens:** it stays on screen for about a screen of scrolling. The client asked for the logo and the rooms to part as the visitor scrolls; it is CSS only, and the still picture is complete.
 - **3D, glow and light cones on Kody's stage:** the client asked for a real-time 3D scene like the reel. They stay inside the stage, in the brand's teal and cyan; the rest of the page is still flat. Its render loop is the second JavaScript motion (after the eyes): it reads only `scrollY` per frame (the text blocks are measured once and on resize) and writes only to WebGL. With reduced motion or without WebGL the drawn sections are shown instead, so nothing is missing.
 - **Custom easing curves**, from emil-design-eng.
 - **No gradients.** The "Construimos" progress bar is a track and a fill.

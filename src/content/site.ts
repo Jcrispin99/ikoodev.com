@@ -34,7 +34,7 @@ export const site = {
   bookCta: 'Agendar reunión',
 
   hero: {
-    /** Read as one sentence: the lines, then the giant sign. "Tu idea, dentro del CÓDIGO." */
+    /** Read as one sentence, between the logo's brackets: the lines, then the word in teal. "Tu idea, dentro del código." */
     lines: ['Tu idea,', 'dentro del'],
     sign: 'código',
     lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
@@ -136,9 +136,6 @@ export const site = {
     closing: 'Hecho con código, en español.',
   },
 } as const
-
-/** The hero headline as one sentence, for the heading's accessible name. */
-export const heroSentence = `${site.hero.lines.join(' ')} ${site.hero.sign}.`
 
 export const mailto = (email: string, subject: string, body?: string) =>
   `mailto:${email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`

@@ -20,7 +20,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 
 | Route | File |
 |---|---|
-| `/` | `pages/HomePage.tsx`: hero with the CÓDIGO sign and the night workshop, teal band, **Kody's 3D stage** (pillars, process and meeting types), projects, FAQ, closing. Without WebGL or with reduced motion the stage gives way to the drawn sections: pillars, projects, process, meeting types |
+| `/` | `pages/HomePage.tsx`: hero with our logo over the night workshop, which opens on scroll (the brackets part around the offer, the rooms part), teal band, **Kody's 3D stage** (pillars, process and meeting types), projects, FAQ, closing. Without WebGL or with reduced motion the stage gives way to the drawn sections: pillars, projects, process, meeting types |
 | `/proyectos/:slug` | `pages/ProjectPage.tsx` |
 | `/agendar` (`?tipo=proyecto\|consultoria\|mentoria`) | `pages/BookingPage.tsx` |
 | `/legal/privacidad`, `/legal/terminos`, `/legal/cookies` | `pages/LegalPage.tsx` |
@@ -44,8 +44,8 @@ The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in
 | Projects | `src/content/projects.ts`. Instructions are at the top of the file. Images go in `public/proyectos/<slug>/`. Set `status: 'published'` to show a project on the live site. |
 | Meeting types, days, hours, time zone | `src/content/booking.ts` |
 | Policies | `src/content/legal.ts`. Fill `entity`: anything left `null` shows as a highlighted `[completar: …]`. |
-| Kody's 3D stage (Three.js, React Three Fiber, bloom) | Choreography in `src/lib/stage.ts` (beats, the scene at each scroll position, framing); glyphs per tile in `src/content/stage.ts` (the words come from `site.ts` and `booking.ts`); the section in `src/components/stage/KodyStage.tsx`; the 3D Kody in `Kody3D.tsx`; the scene in `StageCanvas.tsx`, a chunk of its own loaded after the page |
-| Pure logic (tested) | `src/lib/` (particles, booking, projects, gaze, delivery, companion, stage) |
+| Kody's 3D stage (Three.js, React Three Fiber, bloom) | Choreography in `src/lib/stage.ts` (beats, the scene at each scroll position, framing); a tile per room of the street, and which rooms each pillar lights, in `src/content/stage.ts` (the words come from `site.ts` and `booking.ts`); the section in `src/components/stage/KodyStage.tsx`; the 3D Kody in `Kody3D.tsx`; the scene in `StageCanvas.tsx`, a chunk of its own loaded after the page |
+| Pure logic (tested) | `src/lib/` (particles, booking, projects, gaze, delivery, companion, stage, logo) |
 | Brand tokens | `src/styles/index.css` |
 | Shared button recipes | `src/components/ui.ts` |
 | Design system and interaction inventory | `DESIGN.md`. **Read it before any UI change.** |

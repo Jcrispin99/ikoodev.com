@@ -25,13 +25,20 @@ const Skyline = () => (
   </svg>
 )
 
-/** Shared cornice and the lamp posts between rooms. */
+/** The cornice over the rooms and the lamp posts at both ends, in two halves that part with their rooms. */
 const Rig = () => (
-  <svg className="rig" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
-    <path d="M40 92h1200" strokeWidth="10" />
-    <path d="M30 380V120M1250 380V120" strokeWidth="7" />
-    <path d="M18 128h28M1234 128h28" strokeWidth="5" />
-  </svg>
+  <>
+    <svg className="rig part-left" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
+      <path d="M40 92h600" strokeWidth="10" />
+      <path d="M30 380V120" strokeWidth="7" />
+      <path d="M18 128h28" strokeWidth="5" />
+    </svg>
+    <svg className="rig part-right" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
+      <path d="M640 92h600" strokeWidth="10" />
+      <path d="M1250 380V120" strokeWidth="7" />
+      <path d="M1234 128h28" strokeWidth="5" />
+    </svg>
+  </>
 )
 
 function RoomFacade({ room }: { room: Room }) {
@@ -66,13 +73,16 @@ function useDelivery(stops: number): Delivery {
   return delivery
 }
 
-/** `delivery`: what the drone is doing at this room right now, if it is here. `packages`: how many it has got so far. */
-function RoomItem({ room, delivery, packages }: { room: Room; delivery?: DeliveryPhase; packages: number }) {
+/**
+ * `delivery`: what the drone is doing at this room right now, if it is here. `packages`: how many it has got so far.
+ * `side`: the half of the street it parts toward when the hero opens.
+ */
+function RoomItem({ room, delivery, packages, side }: { room: Room; delivery?: DeliveryPhase; packages: number; side: 'left' | 'right' }) {
   const [reacting, react] = useReaction()
   const state = `${delivery ? ` is-${delivery}` : ''}${reacting || delivery === 'upgraded' ? ' is-reacting' : ''}`
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li className={`room room-${room.id} sees-you${state}`} style={turn}>
+    <li className={`room room-${room.id} part-${side} sees-you${state}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
@@ -132,7 +142,13 @@ function Scene() {
           <Rig />
           <ul className="rooms" aria-label="El taller de ikoodev, de noche">
             {workshopRooms.map((room, stop) => (
-              <RoomItem key={room.id} room={room} delivery={stop === delivery.stop ? delivery.phase : undefined} packages={packages[stop]!} />
+              <RoomItem
+                key={room.id}
+                room={room}
+                delivery={stop === delivery.stop ? delivery.phase : undefined}
+                packages={packages[stop]!}
+                side={stop < workshopRooms.length / 2 ? 'left' : 'right'}
+              />
             ))}
           </ul>
           <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} />

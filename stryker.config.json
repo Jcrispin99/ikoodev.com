@@ -26,7 +26,7 @@
     "server/mail/message.ts",
     "server/mail/config.ts",
     "server/mail/smtp.ts",
-    "src/content/site.ts:150-153"
+    "src/content/site.ts:140-141"
   ],
   "reporters": [
     "clear-text",
