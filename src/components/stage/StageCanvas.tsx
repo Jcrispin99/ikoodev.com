@@ -13,10 +13,10 @@ import { meetingTypes } from '../../content/booking'
 import { site } from '../../content/site'
 import { litRooms, stage } from '../../content/stage'
 import { workshopRooms } from '../../content/workshop'
-import { beatNear, beatPosition, STAGE_FOV, stageAt, stageFrame, stageOf, TILE_SIZE, type Scene } from '../../lib/stage'
+import { beatNear, beatPosition, CARD, STAGE_FOV, stageAt, stageFrame, stageOf, TILE_SIZE, type Scene, type Tile as Spot } from '../../lib/stage'
 import { INK } from '../home/workshop/Drawings'
 import { glow, Kody3D, useKodyRig, type KodyRig } from './Kody3D'
-import { glyphTexture } from './textures'
+import { cardTexture, glyphTexture } from './textures'
 
 const NIGHT = '#08202f'
 /** The visitor reads in the middle of the screen. */
@@ -72,7 +72,22 @@ function usePointer(): RefObject<{ x: number; y: number }> {
 
 type TileParts = { group: Group | null; rim: MeshBasicMaterial | null; icon: MeshBasicMaterial | null }
 
-/** A glass tile with a lit rim and a picture: its room's, or its meeting type's. */
+/** A room's card: the room's front as on the street, on a lit rim. */
+function Card({ parts, picture }: { parts: TileParts; picture: ReturnType<typeof cardTexture> }) {
+  return (
+    <group ref={(group) => void (parts.group = group)}>
+      <RoundedBox args={[CARD.width + 0.07, CARD.height + 0.07, 0.05]} radius={0.05} smoothness={4} position={[0, 0, -0.04]}>
+        <meshBasicMaterial ref={(material) => void (parts.rim = material)} toneMapped={false} />
+      </RoundedBox>
+      <mesh>
+        <planeGeometry args={[CARD.width, CARD.height]} />
+        <meshBasicMaterial ref={(material) => void (parts.icon = material)} map={picture} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+/** A meeting's glass tile, with a lit rim and its picture. */
 function Tile({ parts, picture }: { parts: TileParts; picture: ReturnType<typeof glyphTexture> }) {
   return (
     <group ref={(group) => void (parts.group = group)}>
@@ -164,12 +179,11 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
       }),
     [],
   )
-  // The rooms' tiles, then the meetings', as the scene lists them.
-  const pictures = useMemo(
-    () => [...workshopRooms.map((room) => stage.roomGlyphs[room.id]), ...meetingTypes.map((type) => stage.meetingGlyphs[type.id])].map(glyphTexture),
-    [],
-  )
-  const tiles = useMemo<TileParts[]>(() => pictures.map(() => ({ group: null, rim: null, icon: null })), [pictures])
+  // The rooms' cards and the meetings' tiles, as the scene lists them.
+  const fronts = useMemo(() => workshopRooms.map(cardTexture), [])
+  const glyphs = useMemo(() => meetingTypes.map((type) => glyphTexture(stage.meetingGlyphs[type.id])), [])
+  const cards = useMemo<TileParts[]>(() => fronts.map(() => ({ group: null, rim: null, icon: null })), [fronts])
+  const tiles = useMemo<TileParts[]>(() => glyphs.map(() => ({ group: null, rim: null, icon: null })), [glyphs])
   const kody = useKodyRig()
   const centers = useBeatCenters(track)
   const pointer = usePointer()
@@ -196,16 +210,9 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
 
     pose(kody, scene, time, look.current, near.kind === 'step' ? near.index + 1 : null)
 
-    ;[...scene.rooms, ...scene.meetings].forEach((tile, i) => {
-      const { group, rim, icon } = tiles[i]!
-      if (!group) return
-      group.visible = tile.scale > 0.01
-      group.position.set(tile.x, tile.y + Math.sin(time * 1.3 + i * 2) * 0.06, tile.z)
-      group.scale.setScalar(Math.max(tile.scale, 0.01))
-      group.rotation.set(Math.sin(time * 0.7 + i) * 0.08, Math.sin(time * 0.5 + i * 1.7) * 0.22, 0)
-      rim?.color.copy(light).multiplyScalar(0.45 + tile.glow * 2.6)
-      icon?.color.setScalar(0.55 + tile.glow * 1.7)
-    })
+    // A card's front is the room's own colours: lit, it only brightens a little. A tile's glyph glows.
+    scene.rooms.forEach((spot, i) => place(cards[i]!, spot, i, time, light, 0.55 + spot.glow * 0.5))
+    scene.meetings.forEach((spot, i) => place(tiles[i]!, spot, scene.rooms.length + i, time, light, 0.55 + spot.glow * 1.7))
 
     beams.current.forEach((beam, i) => {
       if (!beam) return
@@ -228,8 +235,11 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
       <fog attach="fog" args={[NIGHT, frame.distance + 3, frame.distance + 28]} />
       <group position={[frame.kodyX, 0, 0]}>
         <Kody3D rig={kody} />
+        {cards.map((parts, i) => (
+          <Card key={i} parts={parts} picture={fronts[i]!} />
+        ))}
         {tiles.map((parts, i) => (
-          <Tile key={i} parts={parts} picture={pictures[i]!} />
+          <Tile key={i} parts={parts} picture={glyphs[i]!} />
         ))}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.2]} material={spot}>
           <circleGeometry args={[1.6, 48]} />
@@ -250,6 +260,17 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
       ))}
     </>
   )
+}
+
+/** Puts a card or tile where the scene has it, floating a little (`i` keeps each on its own beat), lit by `glow`. */
+function place({ group, rim, icon }: TileParts, spot: Spot, i: number, time: number, light: Color, face: number) {
+  if (!group) return
+  group.visible = spot.scale > 0.01
+  group.position.set(spot.x, spot.y + Math.sin(time * 1.3 + i * 2) * 0.06, spot.z)
+  group.scale.setScalar(Math.max(spot.scale, 0.01))
+  group.rotation.set(Math.sin(time * 0.7 + i) * 0.08, Math.sin(time * 0.5 + i * 1.7) * 0.22, 0)
+  rim?.color.copy(light).multiplyScalar(0.45 + spot.glow * 2.6)
+  icon?.color.setScalar(face)
 }
 
 /** Copies the scene onto Kody, with what lives on top of it: the bob, the wave, following the pointer, the antenna's pulse. */

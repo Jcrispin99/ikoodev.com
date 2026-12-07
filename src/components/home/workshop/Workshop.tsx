@@ -72,14 +72,23 @@ const Rig = () => (
   </>
 )
 
-function RoomFacade({ room }: { room: Room }) {
+/** The sign over a room: its name in capitals, squeezed to fit (`width`), centred at (96, 40) of the facade. */
+export const roomSign = (room: Room) => {
   const label = room.label.toUpperCase()
+  return { label, width: Math.min(156, label.length * 15) }
+}
+
+/** A room's front: its wall, its sign, its window. The stage's cards draw it without the sign, which they paint in the brand's font. */
+export function RoomFacade({ room, signed = true }: { room: Room; signed?: boolean }) {
+  const { label, width } = roomSign(room)
   return (
     <svg className="facade" viewBox="0 0 192 270" aria-hidden="true">
       <rect y="0" width="192" height="270" fill={room.wall} />
-      <text className="room-sign" x="96" y="40" textAnchor="middle" textLength={Math.min(156, label.length * 15)} lengthAdjust="spacingAndGlyphs" fill={room.ink}>
-        {label}
-      </text>
+      {signed && (
+        <text className="room-sign" x="96" y="40" textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill={room.ink}>
+          {label}
+        </text>
+      )}
       <rect x="28" y="50" width="136" height="3" rx="1.5" fill={room.ink} opacity="0.3" />
       <rect x="14" y="62" width="164" height="176" rx="10" fill={room.glass} />
       <Drawing room={room.id} x={14} y={62} width={164} height={176} />

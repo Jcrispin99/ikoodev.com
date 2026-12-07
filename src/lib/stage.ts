@@ -4,9 +4,11 @@
 // the visitor scrolls between their blocks. Everything here is plain numbers,
 // so the 3D components only copy them onto meshes.
 //
-// The stage holds a glass tile per room of the street (web, apps …), hung
-// over Kody in the street's order, and a tile per meeting type, which only
-// shows at the end. Each pillar lights the rooms it is about.
+// The stage holds a card per room of the street (web, apps …): the room
+// itself, as on the street. Kody greets among them standing on the floor, three
+// on each side, as the street ends when the hero opens; as the visitor scrolls
+// on they rise into an arc around Kody, and each pillar lights the rooms it is
+// about. There is a tile per meeting type too, which only shows at the end.
 //
 // Space: Kody's own, in world units. Kody stands at the origin facing the
 // visitor (+z), about 2.4 tall; "left" and "right" are as the visitor sees them.
@@ -29,7 +31,7 @@ export type Point = { readonly x: number; readonly y: number; readonly z: number
 /** How an arm hanging straight down is turned: Euler angles, order XYZ (three.js's default). */
 export type ArmAim = { readonly x: number; readonly z: number }
 
-/** A floating glass tile: where it is, how big, how lit (0 to 1). */
+/** A room's card or a meeting's tile: where it is, how big, how lit (0 to 1). */
 export type Tile = Point & { readonly scale: number; readonly glow: number }
 
 export type Scene = {
@@ -43,7 +45,7 @@ export type Scene = {
   readonly floor: number
   /** The colour of the light, from teal (0) to bright cyan (1). */
   readonly light: number
-  /** A tile per room of the street, left to right. */
+  /** A card per room of the street, left to right. */
   readonly rooms: readonly Tile[]
   /** A tile per meeting type, out of sight (scale 0) until the meetings. */
   readonly meetings: readonly Tile[]
@@ -51,8 +53,10 @@ export type Scene = {
 
 /** Kody's height, to the light on its antenna. */
 export const KODY_HEIGHT = 2.4
-/** A tile's side at scale 1. */
+/** A meeting tile's side at scale 1. */
 export const TILE_SIZE = 0.9
+/** A room card at scale 1: the room's front, 192 by 270 on the street. */
+export const CARD = { width: 0.62, height: (0.62 * 270) / 192 } as const
 
 export const SHOULDERS = {
   left: { x: -0.58, y: 1, z: 0 },
@@ -95,9 +99,11 @@ const REST = { left: { x: 0, z: -0.12 }, right: { x: 0, z: 0.12 } } as const
 const GAZE = { depth: 3, eyes: 1.7 }
 /** The rooms' arc: an oval around Kody, `spread` degrees wide and centred over it, from low on its left to low on its right. */
 const ARC = { y: 1.45, across: 1.85, up: 2, z: 0.3, spread: 150 }
-/** A room's size while Kody greets, while its pillar is told, while another one is, and while it waits at the back. */
-const ROOM = { rest: 0.8, lit: 0.95, aside: 0.7, back: 0.55 }
+/** A room's size while its pillar is told, while another one is, and while it waits at the back. */
+const ROOM = { lit: 0.95, aside: 0.7, back: 0.55 }
 const MEETING = { y: 3.05, z: 0.4, gap: 1.15, scale: 0.9 }
+/** The rooms on the floor as the street leaves them: the nearest this far beside Kody, then one every `gap`. */
+const STREET = { first: 0.9, gap: 0.52, scale: 0.8, glow: 0.3 }
 
 function arcSpot(i: number, count: number): Point {
   const share = count > 1 ? i / (count - 1) : 0.5
@@ -142,6 +148,15 @@ function pillarScene(lit: Lit, spots: readonly Point[], stage: Stage): Scene {
   return { ...still, head, arms, rooms, meetings: meetingRow(stage.meetings, false) }
 }
 
+/** The rooms standing on the floor in the street's order, half on each side of Kody, softly lit. */
+function streetRow(count: number): Tile[] {
+  return Array.from({ length: count }, (_, i) => {
+    const offset = i - (count - 1) / 2
+    const x = Math.sign(offset) * (STREET.first + (Math.abs(offset) - 0.5) * STREET.gap)
+    return { x, y: (CARD.height * STREET.scale) / 2, z: ARC.z, scale: STREET.scale, glow: STREET.glow }
+  })
+}
+
 function sceneOf(beat: Beat, stage: Stage): Scene {
   const spots = Array.from({ length: stage.rooms }, (_, i) => arcSpot(i, stage.rooms))
   switch (beat.kind) {
@@ -151,7 +166,7 @@ function sceneOf(beat: Beat, stage: Stage): Scene {
         wave: 1,
         head: { turn: 0, tilt: 0.1 },
         arms: { ...REST, right: aimAt(SHOULDERS.right, { x: 1.5, y: 2.7, z: 0.5 }) },
-        rooms: spots.map((spot) => ({ ...spot, scale: ROOM.rest, glow: 0.35 })),
+        rooms: streetRow(stage.rooms),
         meetings: meetingRow(stage.meetings, false),
       }
     case 'pillar':

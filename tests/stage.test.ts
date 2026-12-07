@@ -3,6 +3,7 @@ import {
   beatNear,
   beatPosition,
   canStage,
+  CARD,
   countAt,
   KODY_HEIGHT,
   SHOULDERS,
@@ -47,14 +48,17 @@ const stage = stageOf(cast)
 const { beats } = stage
 const at = (position: number): Scene => stageAt(stage, position)
 const beatOf = (kind: string, index = 0) => beats.findIndex((b) => b.kind === kind && ('index' in b ? b.index === index : true))
+/** A meeting tile's side, and a room card's width and height. */
 const side = (tile: Tile) => TILE_SIZE * tile.scale
+const wide = (card: Tile) => CARD.width * card.scale
+const tall = (card: Tile) => CARD.height * card.scale
 const center = (tiles: readonly Tile[]): Point => ({
   x: tiles.reduce((sum, t) => sum + t.x, 0) / tiles.length,
   y: tiles.reduce((sum, t) => sum + t.y, 0) / tiles.length,
   z: tiles.reduce((sum, t) => sum + t.z, 0) / tiles.length,
 })
-/** Whether two tiles cover each other on screen, depth aside. */
-const overlap = (a: Tile, b: Tile) => Math.abs(a.x - b.x) < (side(a) + side(b)) / 2 && Math.abs(a.y - b.y) < (side(a) + side(b)) / 2
+/** Whether two room cards cover each other on screen, depth aside. */
+const overlap = (a: Tile, b: Tile) => Math.abs(a.x - b.x) < (wide(a) + wide(b)) / 2 && Math.abs(a.y - b.y) < (tall(a) + tall(b)) / 2
 /** Whether an arm hangs at rest. */
 const rests = (arm: ArmAim) => Math.abs(arm.z) < 0.3 && Math.abs(arm.x) < 0.01
 
@@ -173,8 +177,8 @@ describe('the scene at each beat', () => {
     })
   })
 
-  it('hangs the rooms in an arc over Kody, as on the street: half on its left, half on its right, rising to the middle', () => {
-    const { rooms } = at(beatOf('hello'))
+  it('hangs the rooms in an arc over Kody while it tells: half on its left, half on its right, rising to the middle', () => {
+    const { rooms } = at(beatOf('pillar', 1))
     for (let i = 1; i < rooms.length; i++) expect(rooms[i]!.x).toBeGreaterThan(rooms[i - 1]!.x)
     expect(rooms.filter((t) => t.x < 0)).toHaveLength(3)
     rooms.forEach((tile, i) => {
@@ -191,8 +195,8 @@ describe('the scene at each beat', () => {
     for (const beat of ['hello', 'pillar'] as const) {
       for (const pillar of beat === 'hello' ? [0] : [0, 1, 2]) {
         for (const tile of at(beatOf(beat, pillar)).rooms) {
-          const beside = Math.abs(tile.x) - side(tile) / 2 > SHOULDERS.right.x
-          const over = tile.y - side(tile) / 2 > KODY_HEIGHT
+          const beside = Math.abs(tile.x) - wide(tile) / 2 > SHOULDERS.right.x
+          const over = tile.y - tall(tile) / 2 > KODY_HEIGHT
           expect(beside || over).toBe(true)
         }
       }
@@ -208,7 +212,7 @@ describe('the scene at each beat', () => {
 
   it('spreads any number of rooms over the arc, left to right, mirrored', () => {
     for (const count of [4, 5]) {
-      const { rooms } = stageAt(stageOf({ rooms: count, pillars: [[0]], steps: 1, meetings: 1 }), 0)
+      const { rooms } = stageAt(stageOf({ rooms: count, pillars: [[0]], steps: 1, meetings: 1 }), 1)
       for (let i = 1; i < count; i++) expect(rooms[i]!.x).toBeGreaterThan(rooms[i - 1]!.x)
       rooms.forEach((tile, i) => expect(tile.x).toBeCloseTo(-rooms[count - 1 - i]!.x))
     }
@@ -222,9 +226,9 @@ describe('the scene at each beat', () => {
   })
 
   it('hangs a lone room right over Kody', () => {
-    const [only] = stageAt(stageOf({ rooms: 1, pillars: [[0]], steps: 1, meetings: 1 }), 0).rooms
+    const [only] = stageAt(stageOf({ rooms: 1, pillars: [[0]], steps: 1, meetings: 1 }), 1).rooms
     expect(only!.x).toBeCloseTo(0)
-    expect(only!.y - side(only!) / 2).toBeGreaterThan(KODY_HEIGHT)
+    expect(only!.y - tall(only!) / 2).toBeGreaterThan(KODY_HEIGHT)
   })
 
   it('greets: one arm up and waving, every room softly lit', () => {
@@ -237,14 +241,14 @@ describe('the scene at each beat', () => {
     expect(hello.rooms[0]!.glow).toBeGreaterThan(0)
   })
 
-  it('counts the steps on a floor of its own, with the rooms pushed back and dimmed', () => {
+  it('counts the steps on a floor of its own, with the rooms pushed back from their arc and dimmed', () => {
     for (const step of [0, 1, 2, 3]) {
       const scene = at(beatOf('step', step))
       expect(scene.floor).toBe(1)
       expect(scene.wave).toBe(0)
       expect(pointing(scene.arms.right).y).toBeGreaterThan(0.8)
       scene.rooms.forEach((tile, i) => {
-        const before = at(beatOf('hello')).rooms[i]!
+        const before = at(beatOf('pillar', 1)).rooms[i]!
         expect(Math.abs(tile.x)).toBeGreaterThan(Math.abs(before.x))
         expect(tile.y).toBeGreaterThan(before.y)
         expect(tile.z).toBeLessThan(0)
@@ -299,10 +303,14 @@ describe('the scene at each beat', () => {
     hidden.forEach((tile, i) => expect({ ...tile, scale: 0, glow: 0 }).toEqual({ ...shown[i]!, scale: 0, glow: 0 }))
   })
 
-  it('keeps every tile within the stage, at every point of the way, so the camera can frame it all', () => {
+  it('keeps every card and tile within the stage, at every point of the way, so the camera can frame it all', () => {
     for (let position = 0; position <= beats.length - 1; position += 0.125) {
       const scene = at(position)
-      for (const tile of [...scene.rooms, ...scene.meetings]) {
+      for (const card of scene.rooms) {
+        expect(Math.abs(card.x) + wide(card) / 2).toBeLessThanOrEqual(STAGE_HALF_WIDTH)
+        expect(card.y + tall(card) / 2).toBeLessThanOrEqual(STAGE_TOP)
+      }
+      for (const tile of scene.meetings) {
         expect(Math.abs(tile.x) + side(tile) / 2).toBeLessThanOrEqual(STAGE_HALF_WIDTH)
         expect(tile.y + side(tile) / 2).toBeLessThanOrEqual(STAGE_TOP)
       }
@@ -314,6 +322,35 @@ describe('the scene at each beat', () => {
     expect(at(beatOf('meetings')).light).toBe(1)
     expect(at(beatOf('step', 0)).light).toBeGreaterThan(0)
     expect(at(beatOf('step', 0)).light).toBeLessThan(1)
+  })
+})
+
+describe('the rooms coming up around Kody', () => {
+  const hello = at(beatOf('hello'))
+  const first = at(beatOf('pillar', 0))
+
+  it('greets among the rooms as the street ends when the hero opens: three on each side of Kody, in a row on the floor, in the street\'s order', () => {
+    const { rooms } = hello
+    for (let i = 1; i < rooms.length; i++) expect(rooms[i]!.x).toBeGreaterThan(rooms[i - 1]!.x)
+    expect(rooms.filter((card) => card.x < 0)).toHaveLength(3)
+    for (const card of rooms) {
+      expect(card.y - tall(card) / 2).toBeCloseTo(0, 1)
+      expect(card.y).toBeCloseTo(rooms[0]!.y)
+      expect(Math.abs(card.x) - wide(card) / 2).toBeGreaterThan(SHOULDERS.right.x)
+    }
+    rooms.forEach((card, i) => expect(card.x).toBeCloseTo(-rooms[rooms.length - 1 - i]!.x))
+  })
+
+  it('stands the cards side by side there, none covering another', () => {
+    const { rooms } = hello
+    rooms.forEach((a, i) => rooms.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)))
+  })
+
+  it('lifts them into the arc around Kody as the visitor scrolls on to the first pillar', () => {
+    at(beatOf('hello') + 0.5).rooms.forEach((card, i) => {
+      expect(card.y).toBeGreaterThan(hello.rooms[i]!.y)
+      expect(card.y).toBeLessThan(first.rooms[i]!.y)
+    })
   })
 })
 
