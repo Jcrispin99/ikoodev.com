@@ -194,10 +194,6 @@ function Scene() {
           <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} />
         </div>
       </div>
-      <p className="hint" aria-hidden="true">
-        <span className="if-narrow">Desliza y toca las salas</span>
-        <span className="if-wide">Haz clic en las salas y en Kody</span>
-      </p>
     </>
   )
 }

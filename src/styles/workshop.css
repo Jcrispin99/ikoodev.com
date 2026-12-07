@@ -380,14 +380,7 @@
 .room .react { inset: auto; left: calc(14 * var(--u)); top: calc(62 * var(--u)); width: calc(164 * var(--u)); height: calc(176 * var(--u)); border-radius: calc(10 * var(--u)); }
 .room .reply { left: calc(18 * var(--u)); top: calc(78 * var(--u)); max-width: calc(176 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(10 * var(--u)); font-size: calc(14 * var(--u)); }
 
-.hint { position: absolute; left: calc(var(--edge) - 6px); bottom: max(6px, calc(8 * var(--u))); padding-inline: 6px; border-radius: 4px; background: var(--asfalto); color: var(--color-brillo); font-size: 1rem; font-weight: 500; }
-.if-wide { display: none; }
 .workshop .pause { right: max(12px, calc(14 * var(--u))); bottom: max(8px, calc(12 * var(--u))); width: 46px; height: 46px; background: var(--asfalto); }
-
-@media (min-width: 1100px) {
-  .if-narrow { display: none; }
-  .if-wide { display: inline; }
-}
 
 /* ---------- Drawing parts (anywhere a drawing appears) ---------- */
 

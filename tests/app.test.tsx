@@ -87,6 +87,17 @@ describe('home page', () => {
     })
   })
 
+  it('goes from the hero straight on to what we do, with no word band in between', () => {
+    renderAt('/')
+    expect(screen.queryByRole('heading', { name: /^a medida$/i })).not.toBeInTheDocument()
+  })
+
+  it('lets the rooms invite a click on their own, with no instructions under the workshop', () => {
+    renderAt('/')
+    expect(screen.queryByText(/desliza y toca las salas/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/haz clic en las salas/i)).not.toBeInTheDocument()
+  })
+
   it('shows the night workshop, room by room', () => {
     renderAt('/')
     const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })

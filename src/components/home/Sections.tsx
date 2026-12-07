@@ -1,5 +1,5 @@
-// What follows the workshop, in Reeleando's rhythm: a teal band, the three
-// pillars, the steps on night blue, the meeting types, the questions and the
+// What follows the workshop, in Reeleando's rhythm: the three pillars, the
+// steps on night blue, the meeting types, the questions and the
 // closing block. Words come from content/; these components only render.
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -15,21 +15,6 @@ import { Kody } from './workshop/Street'
 
 const block = 'py-[clamp(56px,7.5vw,96px)]'
 const lede = 'max-w-[38rem] text-[clamp(1.0625rem,1.5vw,1.1875rem)] text-pretty'
-
-export function Meaning() {
-  const { word, note, text } = site.meaning
-  return (
-    <section aria-labelledby="a-medida" className={`bg-teal text-abismo ${block}`}>
-      <div className="wrap grid items-end gap-x-[clamp(40px,6vw,88px)] gap-y-6 md:grid-cols-[auto_minmax(0,1fr)]">
-        <div>
-          <h2 id="a-medida" className="text-[clamp(4.25rem,12.5vw,9.25rem)] font-black leading-[0.86] tracking-[-0.04em]">{word}</h2>
-          <p className="mt-[clamp(12px,1.6vw,20px)] text-lg">{note}</p>
-        </div>
-        <p className="text-[clamp(1.4375rem,2.7vw,2.125rem)] font-bold leading-[1.24] text-balance">{text}</p>
-      </div>
-    </section>
-  )
-}
 
 /** Which workshop room illustrates each pillar. Its window moves, as in the workshop. */
 const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'despliegue' }

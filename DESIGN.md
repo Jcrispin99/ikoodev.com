@@ -8,7 +8,7 @@ The landing takes the language of **Reeleando**'s landing page (another ikoodev 
 
 - A flat drawing, not a photo or a glow. Shapes are solid colours with a dark ink outline (`abismo`).
 - Heavy type, Rubik at 800–900, short lines, Spanish with *tú*.
-- Sections are solid colour blocks: night, teal, white, mist, night, mist, white, cyan.
+- Sections are solid colour blocks: night, white, mist, night, mist, white, cyan.
 - Chunky square-ish buttons that press down.
 - Motion only moves or fades things (`transform`, `opacity`), so a cheap phone does not stutter.
 
@@ -31,7 +31,7 @@ The hero opens with **our logo**, `<ikoo Dev>`, big over **the night workshop**:
 - **Where it comes from:** the page sends only the device's time zone. Our server asks MET Norway for the weather at that zone's main city and works out the sun's times for its date (`lib/sun.ts`). Dawn and dusk move with the seasons. There is no location prompt, and nothing is stored. The footer credits MET Norway, as its licence asks.
 - A line under the tagline says it in words ("Es de noche y llueve donde estás."). With `?cielo=noche|amanecer|dia|atardecer` and `?clima=despejado|nubes|nublado|niebla|lluvia|nieve|tormenta` any sky can be shown on purpose, without asking the server. If the weather does not arrive, the sky is the hour's, clear.
 
-**Kody on stage (v4).** Below the teal band, a 3D Kody tells what ikoodev does while the page scrolls, on night blue, as in a reel the client brought: there a hand pointed at floating icons; the client asked for our mascot instead, in our colours. The text scrolls on the left (at the bottom on phones), one block per beat, and the scene plays each beat:
+**Kody on stage (v4).** Right after the hero, a 3D Kody tells what ikoodev does while the page scrolls, on night blue, as in a reel the client brought: there a hand pointed at floating icons; the client asked for our mascot instead, in our colours. The text scrolls on the left (at the bottom on phones), one block per beat, and the scene plays each beat:
 
 - **Hello:** Kody waves among our six room cards standing on the floor, three on each side, as the street left them: each card is the room's front as the street draws it (Web, Apps, Código, Tutoriales, Sistemas, Despliegue), with its sign in the brand's font and a teal rim.
 - **Up to the first pillar:** as the visitor scrolls on, the cards rise from the floor and gather in an arc around Kody.
@@ -51,7 +51,7 @@ The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 | `noche` | `#08202F` | Header, the hero's night sky, the steps section |
 | `noche-2` | `#0C2A3D` | Raised surface on dark (other pages) |
 | `tinta` | `#112E43` | Brand navy: text on light, buttons on light |
-| `teal` | `#20A3AB` | Brand teal: the sign, primary buttons, the band after the hero. **Text only on dark** |
+| `teal` | `#20A3AB` | Brand teal: the sign, primary buttons. **Text only on dark** |
 | `teal-texto` | `#127880` | Teal for text on light |
 | `brillo` | `#6FE3E8` | Light cyan: accents on dark, and the closing block (with `tinta` text) |
 | `niebla` | `#EEF4F5` | Light sections (cool white, never cream) |
@@ -72,14 +72,13 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | niebla on noche | 15.0 |
 | bruma on noche | 7.7 |
 | teal on noche | 5.5 |
-| abismo on teal (band, buttons, Web sign) | 6.3 |
+| abismo on teal (buttons, Web sign) | 6.3 |
 | tinta on brillo (closing) | 9.2 |
 | tinta on white / on hielo | 14.0 / 12.0 |
 | pizarra on white / niebla / hielo | 6.1 / 5.5 / 5.3 |
 | pizarra on the meeting tints `#CDEEF0` / `#E1ECF3` | 5.0 / 5.1 |
 | teal-texto on white / niebla | 5.2 / 4.7 |
 | room signs: white on tinta, `#127880`, `#1D4F69`; tinta on agua | 14.0, 5.2, 8.8; 8.7 |
-| brillo on asphalt (the hint) | 11.7 |
 | hero text by hour (words, soft line), at the lowest band text sits on | night 14.1, 7.2; dawn 6.9, 5.1; day 10.9, 7.7; dusk 6.3, 4.9; grey day 9.5, 6.7 |
 | "código" in the offer (large text, needs 3:1) | night teal 5.1; dawn and dusk brillo 5.0, 4.6; day teal-texto 4.1; grey day 3.5 |
 | **teal on niebla** | **2.7. Do not use for text.** |
@@ -87,7 +86,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 ## Type
 
 - **Rubik Variable** (`@fontsource-variable/rubik`, self-hosted) is the only typeface, as in Reeleando.
-- Headings are a single weight: 800 for sections, 900 for the giant words (the sign, "a medida", the closing). The `Headline = { light, bold }` content is rendered as one sentence.
+- Headings are a single weight: 800 for sections, 900 for the giant words (the sign, the closing). The `Headline = { light, bold }` content is rendered as one sentence.
 - Headings use `text-balance`; paragraphs use `text-pretty`.
 
 ## Interaction inventory

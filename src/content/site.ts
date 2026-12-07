@@ -40,13 +40,6 @@ export const site = {
     lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
   },
 
-  /** The teal band after the hero: one word and what it means here. */
-  meaning: {
-    word: 'a medida',
-    note: 'así hacemos cada web, app y sistema',
-    text: 'Software pensado para tu forma de trabajar, no al revés. Y si quieres, te enseñamos cómo se hace.',
-  },
-
   pillars: [
     {
       id: 'codigo',

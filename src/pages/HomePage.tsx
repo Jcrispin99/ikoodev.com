@@ -1,6 +1,6 @@
 import { Hero } from '../components/home/Hero'
 import { Projects } from '../components/home/Projects'
-import { Closing, Faq, Meaning, Meetings, Pillars, ProcessSteps } from '../components/home/Sections'
+import { Closing, Faq, Meetings, Pillars, ProcessSteps } from '../components/home/Sections'
 import { KodyStage, useStage } from '../components/stage/KodyStage'
 import { projects } from '../content/projects'
 import { siteVisibility, visibleProjects } from '../lib/projects'
@@ -12,7 +12,6 @@ export function HomePage() {
     <>
       <title>ikoodev · Desarrollo de software a medida y tutoriales</title>
       <Hero />
-      <Meaning />
       {staged ? (
         <>
           <KodyStage />
