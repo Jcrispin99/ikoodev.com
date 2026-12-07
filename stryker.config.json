@@ -25,6 +25,7 @@
     "server/store.ts",
     "server/letters.ts",
     "server/notify.ts",
+    "server/weather.ts",
     "server/mail/message.ts",
     "server/mail/config.ts",
     "server/mail/smtp.ts",

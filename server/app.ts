@@ -1,6 +1,7 @@
 // The tiny API behind /agendar, on Node's built-in http server.
 //
 //   POST /api/solicitudes      store a meeting request (JSON), then mail it (notify.ts)
+//   GET  /api/clima?zona=…      the weather and the sun of a time zone, for the hero's sky (weather.ts)
 //   GET  /admin                list of requests (HTTP Basic, user "admin")
 //   GET  /admin/solicitudes.csv the same list as CSV
 //
@@ -11,6 +12,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { meetingTypes } from '../src/content/booking'
 import type { Notify } from './notify'
 import type { Store, StoredRequest } from './store'
+import type { Forecast } from './weather'
 import { parseSubmission } from './submission'
 
 type Options = {
@@ -20,17 +22,20 @@ type Options = {
   rateLimit: { max: number; windowMs: number }
   /** Mails each saved request. Absent = no mail configured: requests are only stored. */
   notify?: Notify
+  /** The weather of a time zone (weather.ts). Absent = the hero keeps its plain sky. */
+  weather?: (zone: string) => Promise<Forecast | null>
   now?: () => Date
 }
 
 const MAX_BODY = 16 * 1024
 
-export function createApp({ store, adminPassword, rateLimit, notify, now = () => new Date() }: Options) {
+export function createApp({ store, adminPassword, rateLimit, notify, weather, now = () => new Date() }: Options) {
   const hits = new Map<string, number[]>()
 
   async function route(req: IncomingMessage, res: ServerResponse) {
-    const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+    const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost')
     if (pathname === '/api/solicitudes' && req.method === 'POST') return submit(req, res)
+    if (pathname === '/api/clima' && req.method === 'GET') return forecast(res, searchParams.get('zona') ?? '')
     if (pathname === '/admin' && req.method === 'GET') return admin(req, res, 'html')
     if (pathname === '/admin/solicitudes.csv' && req.method === 'GET') return admin(req, res, 'csv')
     json(res, 404, { ok: false })
@@ -53,6 +58,13 @@ export function createApp({ store, adminPassword, rateLimit, notify, now = () =>
     json(res, 201, { ok: true })
     // after answering: the visitor never waits for the mail server
     notify?.(id, parsed.request).catch((error) => console.error(error))
+  }
+
+  async function forecast(res: ServerResponse, zone: string) {
+    const found = await weather?.(zone)
+    if (!found) return json(res, 404, {})
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=900' })
+    res.end(JSON.stringify(found))
   }
 
   function admin(req: IncomingMessage, res: ServerResponse, format: 'html' | 'csv') {

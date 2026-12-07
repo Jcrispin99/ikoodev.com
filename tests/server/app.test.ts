@@ -4,6 +4,7 @@ import type { Server } from 'node:http'
 import { createApp } from '../../server/app'
 import { createStore } from '../../server/store'
 import type { Notify } from '../../server/notify'
+import type { Forecast } from '../../server/weather'
 import type { Mock } from 'vitest'
 
 const valid = {
@@ -144,5 +145,38 @@ describe('admin', () => {
 describe('anything else', () => {
   it('answers 404', async () => {
     expect((await fetch(`${base}/api/otra-cosa`)).status).toBe(404)
+  })
+})
+
+describe('GET /api/clima', () => {
+  const sun = { rise: 335, set: 1103 }
+  const withWeather = async (run: (base: string, weather: Mock<(zone: string) => Promise<Forecast | null>>) => Promise<void>) => {
+    const weather = vi.fn(async (zone: string) => (zone === 'America/Lima' ? { symbol: 'cloudy', sun } : null))
+    const app = createApp({ store, adminPassword: '', rateLimit: { max: 3, windowMs: 60_000 }, weather })
+    await new Promise<void>((r) => app.listen(0, '127.0.0.1', r))
+    try {
+      await run(`http://127.0.0.1:${(app.address() as AddressInfo).port}`, weather)
+    } finally {
+      await new Promise<void>((r) => app.close(() => r()))
+    }
+  }
+
+  it('tells the weather and the sun of the visitor’s time zone, and lets browsers keep it a quarter of an hour', () =>
+    withWeather(async (at, weather) => {
+      const res = await fetch(`${at}/api/clima?zona=America%2FLima`)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('cache-control')).toBe('public, max-age=900')
+      expect(await res.json()).toEqual({ symbol: 'cloudy', sun })
+      expect(weather).toHaveBeenCalledWith('America/Lima')
+    }))
+
+  it('answers 404 for a zone it does not know or a request without one', () =>
+    withWeather(async (at) => {
+      expect((await fetch(`${at}/api/clima?zona=Mars%2FOlympus`)).status).toBe(404)
+      expect((await fetch(`${at}/api/clima`)).status).toBe(404)
+    }))
+
+  it('answers 404 when the API has no weather configured', async () => {
+    expect((await fetch(`${base}/api/clima?zona=America%2FLima`)).status).toBe(404)
   })
 })

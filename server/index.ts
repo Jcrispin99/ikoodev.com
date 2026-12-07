@@ -14,6 +14,7 @@ import { readMail } from './mail/config'
 import { createSmtp } from './mail/smtp'
 import { createNotifier } from './notify'
 import { createStore } from './store'
+import { createWeather, metNorway } from './weather'
 
 const port = Number(process.env.PORT ?? 3000)
 const host = process.env.HOST ?? '127.0.0.1'
@@ -25,7 +26,8 @@ mkdirSync(dirname(dbPath), { recursive: true })
 const store = createStore(dbPath)
 const now = () => new Date()
 const notify = mail ? createNotifier({ mailer: createSmtp(mail, now), store, now }) : undefined
-const app = createApp({ store, adminPassword, rateLimit: { max: 5, windowMs: 10 * 60_000 }, notify })
+const weather = createWeather({ ask: metNorway(), now })
+const app = createApp({ store, adminPassword, rateLimit: { max: 5, windowMs: 10 * 60_000 }, notify, weather, now })
 app.listen(port, host, () => {
   console.log(`ikoodev API on http://${host}:${port} · db ${dbPath} · mail ${mail ? `from ${mail.user}` : 'off'}`)
   if (!adminPassword) console.warn('ADMIN_PASSWORD is not set: /admin stays closed')
