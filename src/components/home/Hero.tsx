@@ -8,9 +8,15 @@
 // a row, Kody on the street. Over it all, the
 // sky of the visitor's hour and weather (Sky.tsx); its colours come from the
 // classes on the section (workshop.css), the logo's and the words' too.
+//
+// When Kody's 3D stage follows (`staged`), Kody does not stay in the street:
+// out of the i it falls to the street and walks to its middle as the rooms
+// part, and the hero, still on screen, fades into the stage, which shows the
+// same street in 3D and takes it on: one Kody, one scene.
 import { useMemo, type ReactNode } from 'react'
 import { site } from '../../content/site'
 import { skyLine } from '../../content/sky'
+import { handoverMark } from '../../content/stage'
 import { eyesOnI, kodyOverI, logoParts } from '../../lib/logo'
 import { LOGO_INK_PATH, LOGO_TEAL_PATH, LOGO_VIEWBOX } from '../../lib/logo-paths'
 import { skyOf } from '../../lib/sky'
@@ -30,15 +36,15 @@ const ink = (d: string) => <path className="mark-ink" d={d} fillRule="evenodd" /
 
 const percent = (n: number) => `${n}%`
 
-/** Booking lives in the header, always in reach, so the hero only tells. */
-export function Hero() {
+/** Booking lives in the header, always in reach, so the hero only tells. `staged`: Kody's 3D stage follows and takes the street over. */
+export function Hero({ staged = false }: { staged?: boolean }) {
   const { lines, sign, lead } = site.hero
   const parts = useMemo(() => logoParts(LOGO_TEAL_PATH, LOGO_INK_PATH), [])
   const kody = useMemo(() => kodyOverI(parts.i, LOGO_VIEWBOX), [parts])
   const reading = useSkyReading()
   const sky = skyOf(reading.phase, reading.weather ?? 'despejado')
   return (
-    <section className={`hero sky-${sky.phase} weather-${sky.weather}${sky.body ? ' has-body' : ' is-covered'}`} aria-labelledby="hero-title">
+    <section className={`hero${staged ? ' is-staged' : ''} sky-${sky.phase} weather-${sky.weather}${sky.body ? ' has-body' : ' is-covered'}`} aria-labelledby="hero-title">
       <div className="hero-pin">
         <Sky sky={sky} />
         <div className="hero-mark">
@@ -59,7 +65,7 @@ export function Hero() {
             </g>
           </Piece>
           <div className="mark-box" aria-hidden="true">
-            <div className="mark-kody" style={{ left: percent(kody.left), top: percent(kody.top), width: percent(kody.width) }}>
+            <div className="mark-kody" {...handoverMark('kody')} style={{ left: percent(kody.left), top: percent(kody.top), width: percent(kody.width) }}>
               <Kody />
             </div>
           </div>

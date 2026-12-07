@@ -24,6 +24,14 @@ export const stage = {
   meetingGlyphs: { proyecto: 'globe', consultoria: 'chat', mentoria: 'question' } satisfies Record<MeetingTypeId, TileGlyph>,
 } as const
 
+/**
+ * What the hero hands over to the stage as it fades into it: its Kody, out of the logo's i, and its rooms. The
+ * stage finds them by this mark and stands its own Kody and cards exactly on them.
+ */
+export type HandoverPart = 'kody' | 'room'
+export const handoverMark = (part: HandoverPart) => ({ 'data-handover': part })
+export const handoverSelector = (part: HandoverPart) => `[data-handover="${part}"]`
+
 const place = (room: RoomId) => workshopRooms.findIndex((r) => r.id === room)
 
 /** The rooms a pillar lights, by their place on the street. */

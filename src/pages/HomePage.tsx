@@ -11,7 +11,7 @@ export function HomePage() {
   return (
     <>
       <title>ikoodev · Desarrollo de software a medida y tutoriales</title>
-      <Hero />
+      <Hero staged={staged} />
       {staged ? (
         <>
           <KodyStage />

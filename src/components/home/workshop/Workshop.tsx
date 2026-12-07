@@ -2,6 +2,7 @@
 // street that scrolls sideways on phones. Everything is measured in --u (one
 // unit of a 1280-wide drawing), so it scales as one picture.
 import { useEffect, useReducer, useRef, type CSSProperties } from 'react'
+import { handoverMark } from '../../../content/stage'
 import { upgradeLabel, workshopRooms, type Room } from '../../../content/workshop'
 import { firstDelivery, nextDelivery, received, version, type Delivery, type DeliveryPhase } from '../../../lib/delivery'
 import { Check } from '../../ui/icons'
@@ -122,7 +123,7 @@ function RoomItem({ room, delivery, packages, side }: { room: Room; delivery?: D
   const state = `${delivery ? ` is-${delivery}` : ''}${reacting || delivery === 'upgraded' ? ' is-reacting' : ''}`
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li className={`room room-${room.id} part-${side} sees-you${state}`} style={turn}>
+    <li {...handoverMark('room')} className={`room room-${room.id} part-${side} sees-you${state}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (

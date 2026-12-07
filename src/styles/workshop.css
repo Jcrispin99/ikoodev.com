@@ -79,8 +79,10 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* The hero stays on screen for a screen and a bit of scrolling, and plays the opening along it. */
-    .hero { height: 215svh; view-timeline: --hero-open block; }
+    /* The hero stays on screen for a screen and a bit of scrolling, and plays the opening along it. The stage
+       that follows knows its height too: it pulls up under the hero's last stretch (below). */
+    .hero, .kody-stage { --hero-h: 215svh; }
+    .hero { height: var(--hero-h); view-timeline: --hero-open block; }
     .hero-pin { position: sticky; top: 0; height: 100svh; }
     /* The logo and the tagline sit in the middle of the room the street leaves. */
     .hero-mark, .hero .workshop { margin-top: auto; }
@@ -119,7 +121,37 @@
     .hero .mover-kody .walker { animation-name: kody-lands; animation-range: contain 35% contain 92%; }
     /* Pointing at Kody, focusing it or pausing the workshop must not stop it following the scroll. */
     .hero .street .mover-kody .walker, .hero .is-still .mover-kody .walker { animation-play-state: running !important; }
+
+    /* When Kody's 3D stage follows (Hero.tsx, `staged`), the hero hands its street over to the stage, so there is
+       one Kody and one scene. Kody out of the i falls to the street and walks to its middle as the rooms part; the
+       street's own Kody stays away. Then the hero, still on screen, fades: the stage has slid under it (pulled up
+       by the hero's last stretch) and shows the same street in 3D, its Kody and cards exactly on the drawn ones
+       (StageCanvas measures them), and takes it on from there. The sky's colour moves to the pinned screen, so
+       the hero's own box can let the stage through. */
+    .hero.is-staged { z-index: 1; background: none; pointer-events: none; }
+    .hero.is-staged .hero-pin {
+      background: var(--sky-3);
+      pointer-events: auto;
+      animation: hero-hands-over linear both;
+      animation-timeline: --hero-open;
+      animation-range: contain 82% contain 100%;
+    }
+    .hero.is-staged + .kody-stage { margin-top: calc(-1 * var(--hero-h) + 0.82 * (var(--hero-h) - 100svh)); }
+    .hero.is-staged .part-left, .hero.is-staged .part-right { animation-range: contain 30% contain 78%; }
+    .hero.is-staged .mark-kody { animation-name: kody-to-street; animation-range: contain 2% contain 80%; }
+    .hero.is-staged .mover-kody { visibility: hidden; }
+    .hero.is-staged .mover-kody .walker { animation: none; }
   }
+}
+@keyframes hero-hands-over { to { opacity: 0; visibility: hidden; } }
+/* Over the hero's 2% to 80%: out of the i by 12%, a hop, on the street by 34%, in its middle by 78%. The i's dot is
+   0.2179 of the logo's width left of the screen's middle. */
+@keyframes kody-to-street {
+  0% { opacity: 0; transform: scale(0.5, 0.92); }
+  13% { opacity: 1; transform: none; }
+  22% { transform: translateY(-5%); }
+  41% { transform: translateY(var(--fall)); }
+  97%, 100% { opacity: 1; transform: translate(calc(var(--mark-w) * 0.2179), var(--fall)); }
 }
 @keyframes i-goes { to { opacity: 0; } }
 @keyframes stem-widens { to { transform: scale(1.8, 0.86); } }

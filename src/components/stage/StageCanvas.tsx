@@ -4,16 +4,39 @@
 // lib/stage.ts for the scene there and copies it onto the meshes. It renders
 // only while on screen, and drops the glow and the pixel density if the
 // device cannot keep up.
+//
+// Where the hero hands its street over (workshop.css), the stage first lies
+// under the hero's last screen: it measures where the hero has drawn Kody and
+// the rooms, and films its own Kody and cards from there, exactly on them, so
+// the hero fades into the same street. Then the camera flies to the stage's
+// own shot.
 import { PerformanceMonitor, RoundedBox, Sparkles } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { AdditiveBlending, Color, ConeGeometry, DoubleSide, GridHelper, Group, MathUtils, Mesh, MeshBasicMaterial, ShaderMaterial } from 'three'
+import { AdditiveBlending, Color, ConeGeometry, DoubleSide, Fog, GridHelper, Group, MathUtils, Mesh, MeshBasicMaterial, ShaderMaterial } from 'three'
 import { meetingTypes } from '../../content/booking'
 import { site } from '../../content/site'
-import { litRooms, stage } from '../../content/stage'
+import { handoverSelector, litRooms, stage } from '../../content/stage'
 import { workshopRooms } from '../../content/workshop'
-import { beatNear, beatPosition, CARD, STAGE_FOV, stageAt, stageFrame, stageOf, TILE_SIZE, type Scene, type Tile as Spot } from '../../lib/stage'
+import {
+  beatNear,
+  beatPosition,
+  CARD,
+  shotAt,
+  STAGE_FOV,
+  stageAt,
+  stageFrame,
+  stageOf,
+  stageShot,
+  streetCards,
+  streetShot,
+  TILE_SIZE,
+  type Box,
+  type Scene,
+  type Shot,
+  type Tile as Spot,
+} from '../../lib/stage'
 import { INK } from '../home/workshop/Drawings'
 import { glow, Kody3D, useKodyRig, type KodyRig } from './Kody3D'
 import { cardTexture, glyphTexture } from './textures'
@@ -24,17 +47,42 @@ const READ_AT = 0.5
 const TEAL = new Color(INK.teal)
 const BRILLO = new Color(INK.brillo)
 
-/** Whether the element shows on screen. */
+/** Whether the hero hands its street over to the stage: where the page plays the hero on scroll (workshop.css). */
+const HANDED_OVER = CSS.supports('animation-timeline: view()')
+/** How far the stage moves from the street before what the hero drew is left behind: its screen stops staying put soon after. */
+const STREET_HELD = 0.2
+
+/**
+ * Whether the element shows on screen. Under the hero, which hides it until it fades, it only counts from when it
+ * reaches the top half: soon enough to be drawn when the hero starts fading, without drawing all the while.
+ */
 function useOnScreen(element: RefObject<HTMLElement | null>): boolean {
   const [seen, setSeen] = useState(false)
   useEffect(() => {
     const target = element.current
     if (!target) return
-    const observer = new IntersectionObserver(([entry]) => setSeen(entry!.isIntersecting))
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry!.isIntersecting), { rootMargin: HANDED_OVER ? '0px 0px -50% 0px' : '0px' })
     observer.observe(target)
     return () => observer.disconnect()
   }, [element])
   return seen
+}
+
+/** The box of an element on the page, from the top left of `canvas`. */
+const boxIn = (canvas: DOMRect, element: Element): Box => {
+  const { left, top, width, height } = element.getBoundingClientRect()
+  return { left: left - canvas.left, top: top - canvas.top, width, height }
+}
+
+/** The street the hero has drawn, as the stage films it: the shot that sees its Kody and a card on each room. Null if there is none. */
+function streetDrawn(canvas: HTMLCanvasElement): { shot: Shot; cards: Spot[] } | null {
+  const kody = document.querySelector(handoverSelector('kody'))
+  if (!HANDED_OVER || !kody) return null
+  const frame = canvas.getBoundingClientRect()
+  const screen = { width: frame.width, height: frame.height }
+  const shot = streetShot(boxIn(frame, kody), screen)
+  const rooms = [...document.querySelectorAll(handoverSelector('room'))].map((room) => boxIn(frame, room))
+  return { shot, cards: streetCards(rooms, shot, screen) }
 }
 
 /** The middle of each beat's text block, in page pixels: measured once and again when the layout changes. */
@@ -193,15 +241,21 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
   const grid = useRef<GridHelper>(null)
   const beamGeometry = useBeamGeometry()
   const position = useRef<number | null>(null)
+  const street = useRef<ReturnType<typeof streetDrawn>>(null)
   const look = useRef({ x: 0, y: 0 })
   const light = useMemo(() => new Color(), [])
-  const { camera, size } = useThree()
+  const { camera, size, gl } = useThree()
   const frame = stageFrame(size.width / size.height)
 
   useFrame((state, delta) => {
     const target = beatPosition(centers.current, window.scrollY + window.innerHeight * READ_AT)
     position.current = position.current === null ? target : MathUtils.damp(position.current, target, 5, delta)
-    const scene = stageAt(show, position.current)
+    // The hero's drawing only holds still while its screen does: measured until then, kept after.
+    if (target < STREET_HELD) street.current = streetDrawn(gl.domElement)
+    const scene = stageAt(show, position.current, street.current?.cards)
+    const shot = shotAt(position.current, stageShot(size.width / size.height), street.current?.shot ?? null)
+    // On the street the camera stays exactly on the hero's drawing; following the pointer comes in after it.
+    const follow = street.current ? MathUtils.clamp(position.current, 0, 1) : 1
     const near = beatNear(show, position.current)
     const time = state.clock.elapsedTime
     look.current.x = MathUtils.damp(look.current.x, pointer.current.x, 4, delta)
@@ -225,13 +279,17 @@ function Show({ track }: { track: RefObject<HTMLElement | null> }) {
     spot.uniforms.color!.value.copy(light)
     if (grid.current) grid.current.material.opacity = scene.floor * 0.4
 
-    camera.position.set(frame.kodyX * 0.25 + look.current.x * 0.3, frame.lookY + 0.6 + look.current.y * 0.15, frame.distance)
-    camera.lookAt(0, frame.lookY, 0)
+    camera.position.set(frame.kodyX + shot.eye.x + look.current.x * 0.3 * follow, shot.eye.y + look.current.y * 0.15 * follow, shot.eye.z)
+    camera.lookAt(frame.kodyX + shot.at.x, shot.at.y, shot.at.z)
+    // Far things fade into the night, however far the camera stands; Kody and its cards never do.
+    if (state.scene.fog instanceof Fog) {
+      state.scene.fog.near = shot.eye.z + 3
+      state.scene.fog.far = shot.eye.z + 28
+    }
   })
 
   return (
     <>
-      {/* Far things fade into the night; Kody and its tiles never do. */}
       <fog attach="fog" args={[NIGHT, frame.distance + 3, frame.distance + 28]} />
       <group position={[frame.kodyX, 0, 0]}>
         <Kody3D rig={kody} />
@@ -319,7 +377,7 @@ export default function StageCanvas({ track }: { track: RefObject<HTMLElement | 
         flat
         dpr={rich ? [1, 1.5] : 1}
         frameloop={seen ? 'always' : 'never'}
-        camera={{ fov: STAGE_FOV, near: 0.1, far: 60, position: [0, 2.5, 9] }}
+        camera={{ fov: STAGE_FOV, near: 0.1, far: 120, position: [0, 2.5, 9] }}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
       >
         {/* Only while drawing: off screen no frames come, and it would read that pause as a slow device. */}
