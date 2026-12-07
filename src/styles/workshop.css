@@ -13,7 +13,7 @@
   --vereda: #b9d3d8;
   --asfalto: #061a26;
   /* The logo: as wide as fits over the street (the logo is 2412 by 1036). */
-  --mark-w: clamp(15rem, min(44rem, 72vw, (100svh - 4.5rem - 440 * var(--u) - 7rem) * 2412 / 1036), 44rem);
+  --mark-w: clamp(15rem, min(44rem, 72vw, (100svh - 4.5rem - 440 * var(--u) - 8.5rem) * 2412 / 1036), 44rem);
   --mark-h: calc(var(--mark-w) * 1036 / 2412);
   --bracket-w: calc(var(--mark-w) * 0.184);
   --mark-gap: clamp(6px, 1.4vw, 22px);
@@ -28,18 +28,19 @@
   isolation: isolate;
   overflow: clip;
   container-type: inline-size;
-  background: var(--color-noche);
-  color: var(--color-niebla);
+  background: var(--sky-3);
+  color: var(--sky-ink);
 }
 @supports (width: 1cqw) {
   .hero {
     --wide: clamp(1100px, min(100cqw, (100svh - 18rem) * 1280 / 440), 1920px);
-    --mark-w: clamp(15rem, min(44rem, 72cqw, (100svh - 4.5rem - 440 * var(--u) - 7rem) * 2412 / 1036), 44rem);
+    --mark-w: clamp(15rem, min(44rem, 72cqw, (100svh - 4.5rem - 440 * var(--u) - 8.5rem) * 2412 / 1036), 44rem);
     --words-w: min(46rem, 100cqw - 2 * var(--edge) - 2 * var(--bracket-w) - 2 * var(--mark-gap));
   }
 }
 
-.hero-pin { display: flex; flex-direction: column; padding-top: 4.5rem; /* the fixed header */ }
+.hero-pin { position: relative; display: flex; flex-direction: column; padding-top: 4.5rem; /* the fixed header */ }
+.hero-pin > :not(.sky) { position: relative; }
 
 /* The logo's three pieces and the words share one cell, centred: drawn over each other the pieces are the logo. */
 .hero-mark { display: grid; place-items: center; margin-top: clamp(16px, 4svh, 44px); }
@@ -51,9 +52,12 @@
 
 .hero-words { display: grid; justify-items: center; gap: clamp(10px, 1.6svh, 16px); width: var(--words-w); text-align: center; }
 .hero-title { font-size: clamp(1.75rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.01em; text-wrap: balance; }
-.hero-code { color: var(--color-teal); }
+.hero-code { color: var(--sky-code); }
+.mark-teal { fill: var(--mark-teal); }
+.mark-ink { fill: var(--mark-ink); }
 .hero-lead { max-width: 34rem; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.45; text-wrap: pretty; }
-.hero-tagline { margin-top: clamp(12px, 2.6svh, 28px); color: var(--color-bruma); font-size: 1rem; text-align: center; }
+.hero-tagline { margin-top: clamp(12px, 2.6svh, 28px); color: var(--sky-soft); font-size: 1rem; text-align: center; }
+.sky-note { margin-top: 0.35rem; color: var(--sky-soft); font-size: 0.875rem; text-align: center; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -81,6 +85,156 @@
 @keyframes words-hidden { from { opacity: 0; transform: translateY(16px); } }
 @keyframes part-left { to { transform: translateX(calc(-1 * var(--part))); } }
 @keyframes part-right { to { transform: translateX(var(--part)); } }
+
+/* ---------- The sky: the visitor's hour and weather (components/home/Sky.tsx) ----------
+   Flat bands of colour, one set per hour; a cover of cloud greys them. The colours are registered so that
+   when the weather arrives, a moment after the page, the sky blends into it instead of jumping. */
+
+@property --sky-1 { syntax: '<color>'; inherits: true; initial-value: #051622; }
+@property --sky-2 { syntax: '<color>'; inherits: true; initial-value: #071c29; }
+@property --sky-3 { syntax: '<color>'; inherits: true; initial-value: #08202f; }
+@property --sky-4 { syntax: '<color>'; inherits: true; initial-value: #0a2636; }
+@property --sky-5 { syntax: '<color>'; inherits: true; initial-value: #0c2c3e; }
+@property --far { syntax: '<color>'; inherits: true; initial-value: #0a2535; }
+@property --mid { syntax: '<color>'; inherits: true; initial-value: #0b2a3c; }
+@property --near { syntax: '<color>'; inherits: true; initial-value: #0e3247; }
+
+.hero {
+  /* Night: the moon, the stars, the windows lit. */
+  --sky-1: #051622; --sky-2: #071c29; --sky-3: #08202f; --sky-4: #0a2636; --sky-5: #0c2c3e;
+  --far: #0a2535; --mid: #0b2a3c; --near: #0e3247; --win: 0.55;
+  --sky-ink: var(--color-niebla); --sky-soft: var(--color-bruma); --sky-code: var(--color-teal);
+  --mark-teal: var(--color-teal); --mark-ink: var(--color-niebla);
+  --cloud: #16384d; --sun-disc: var(--color-niebla); --sun-halo: rgb(238 244 245 / 0.08); --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%239db4c0' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 18M70 60l-3 18M130 20l-3 18M190 80l-3 18M40 130l-3 18M100 170l-3 18M160 140l-3 18M220 200l-3 18M10 210l-3 18M120 100l-3 18'/%3E%3C/g%3E%3C/svg%3E");
+  transition: --sky-1 1.2s, --sky-2 1.2s, --sky-3 1.2s, --sky-4 1.2s, --sky-5 1.2s, --far 1.2s, --mid 1.2s, --near 1.2s;
+}
+.hero.sky-amanecer {
+  --sky-1: #0a2433; --sky-2: #0f3348; --sky-3: #16435a; --sky-4: #1d5a6f; --sky-5: #2b7f8d;
+  --far: #2a6e7e; --mid: #1b4f63; --near: #123c50; --win: 0.25;
+  --sky-soft: #c3d6dd; --sky-code: var(--color-brillo); --cloud: #3c8e9c; --sun-halo: rgb(238 244 245 / 0.14);
+}
+.hero.sky-dia {
+  --sky-1: #9fdde1; --sky-2: #b1e4e7; --sky-3: #c3eaec; --sky-4: #d5f0f1; --sky-5: #e6f6f7;
+  --far: #b3dbe0; --mid: #86bcc7; --near: #5f9dad; --win: 0;
+  --sky-ink: var(--color-tinta); --sky-soft: #2c4658; --sky-code: var(--color-teal-texto);
+  --mark-teal: var(--color-teal-texto); --mark-ink: var(--color-tinta);
+  --cloud: #ffffff; --sun-disc: #ffffff; --sun-halo: rgb(255 255 255 / 0.4);
+  --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%234a6577' stroke-opacity='.5' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 18M70 60l-3 18M130 20l-3 18M190 80l-3 18M40 130l-3 18M100 170l-3 18M160 140l-3 18M220 200l-3 18M10 210l-3 18M120 100l-3 18'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hero.sky-atardecer {
+  --sky-1: #0a2232; --sky-2: #0f3045; --sky-3: #174560; --sky-4: #1d6075; --sky-5: #20a3ab;
+  --far: #1a6a7c; --mid: #124a5b; --near: #0e3345; --win: 0.5;
+  --sky-soft: #c9dbe1; --sky-code: var(--color-brillo); --cloud: #16495d; --sun-halo: rgb(111 227 232 / 0.16);
+}
+/* Under a cover of cloud, or in rain, snow or fog: grey by day, no glow on the horizon. */
+.hero.is-covered.sky-dia { --sky-1: #a9c6cd; --sky-2: #b6cfd5; --sky-3: #c3d8dd; --sky-4: #cfe0e4; --sky-5: #dbe8eb; --far: #b9cfd4; --mid: #8fb0b9; --near: #6b929d; --cloud: #eef3f4; }
+.hero.is-covered.sky-amanecer, .hero.is-covered.sky-atardecer { --sky-4: #16435a; --sky-5: #1d5068; --cloud: #24566b; }
+.hero.is-covered.sky-noche { --cloud: #12324a; }
+
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* The bands share the sky down to the horizon, the top of the rooms: the street fills the rest of the screen. */
+  --horizon: (100% - 344 * var(--u) - 3rem);
+  background: linear-gradient(
+    var(--sky-1) 0 calc(var(--horizon) * 0.3),
+    var(--sky-2) 0 calc(var(--horizon) * 0.53),
+    var(--sky-3) 0 calc(var(--horizon) * 0.71),
+    var(--sky-4) 0 calc(var(--horizon) * 0.86),
+    var(--sky-5) 0
+  );
+}
+.sky > * { transition: opacity 0.9s ease-out; }
+@starting-style { .sky > * { opacity: 0; } }
+
+.stars, .clouds, .falling, .fog { position: absolute; inset: 0; }
+.star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: var(--color-bruma); opacity: calc(var(--stars) * 0.55); }
+.star.bright { width: 3px; height: 3px; background: var(--color-niebla); opacity: calc(var(--stars) * 0.9); }
+.sparkle { position: absolute; width: clamp(12px, 1.3vw, 18px); fill: var(--color-brillo); opacity: var(--stars); }
+.constellation { position: absolute; left: 4%; top: 31%; width: clamp(110px, 15vw, 240px); overflow: visible; }
+.constellation-lines { fill: none; stroke: var(--color-brillo); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: 0.4; }
+.constellation circle { fill: var(--color-niebla); }
+.constellation circle.bright { fill: var(--color-brillo); }
+.meteor { position: absolute; left: 74%; top: 40%; width: clamp(70px, 9vw, 124px); opacity: 0; }
+.meteor-tail { fill: var(--color-brillo); opacity: 0.55; }
+.meteor-head { fill: var(--color-niebla); }
+.satellite { position: absolute; left: 0; top: 9%; width: clamp(80px, 10vw, 150px); }
+.satellite-trail { stroke: var(--color-bruma); stroke-width: 2; stroke-dasharray: 1 9; stroke-linecap: round; opacity: 0.6; }
+.satellite-body { fill: var(--color-bruma); }
+.satellite-panel { fill: #1d4f69; stroke: var(--color-bruma); stroke-width: 2; }
+.satellite-light { fill: var(--color-brillo); }
+
+/* The moon and the day's sun: up and to the right, away from the words, with flat rings of light. */
+.moon, .sun-high { position: absolute; top: 15%; right: 9%; width: clamp(40px, 5.5vw, 80px); aspect-ratio: 1; }
+.moon::before, .sun-high::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 clamp(16px, 2.6vw, 32px) rgb(111 227 232 / 0.08), 0 0 0 clamp(36px, 5.6vw, 72px) rgb(111 227 232 / 0.045);
+}
+.moon svg { position: relative; width: 100%; fill: var(--color-niebla); }
+.sun-high { top: 12%; width: clamp(56px, 7vw, 104px); }
+.sun-high::before { inset: 26%; box-shadow: 0 0 0 clamp(14px, 2vw, 26px) rgb(255 255 255 / 0.45), 0 0 0 clamp(30px, 4.4vw, 58px) rgb(255 255 255 / 0.22); }
+.sun-high svg { position: relative; width: 100%; overflow: visible; fill: #ffffff; }
+.sun-high .rays { stroke: #ffffff; stroke-width: 4; stroke-linecap: round; transform-origin: 50% 50%; }
+
+.cloud { position: absolute; width: calc(var(--s) * clamp(110px, 14vw, 210px)); color: var(--cloud); }
+.cloud svg { display: block; width: 100%; }
+
+.falling::before {
+  content: '';
+  position: absolute;
+  inset: -240px 0 0;
+  background: var(--drops) 0 0 / 240px 240px;
+}
+.falling-nieve::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23eef4f5' fill-opacity='.85'%3E%3Ccircle cx='20' cy='14' r='3.4'/%3E%3Ccircle cx='84' cy='70' r='2.6'/%3E%3Ccircle cx='146' cy='26' r='3.2'/%3E%3Ccircle cx='204' cy='98' r='3.6'/%3E%3Ccircle cx='46' cy='142' r='2.8'/%3E%3Ccircle cx='112' cy='188' r='3.4'/%3E%3Ccircle cx='172' cy='150' r='2.6'/%3E%3Ccircle cx='228' cy='214' r='3'/%3E%3Ccircle cx='14' cy='222' r='2.6'/%3E%3Ccircle cx='128' cy='112' r='3'/%3E%3C/g%3E%3C/svg%3E"); }
+.sky-dia .falling-nieve::before { filter: brightness(0.82); }
+
+.fog span { position: absolute; left: -10%; width: 120%; height: 9%; bottom: 30%; border-radius: 999px; background: rgb(238 244 245 / 0.12); }
+.fog span + span { bottom: 21%; height: 7%; }
+.sky-dia .fog span { background: rgb(255 255 255 / 0.45); }
+
+.bolt { position: absolute; left: 13%; top: 27%; width: clamp(16px, 1.8vw, 26px); fill: var(--color-brillo); opacity: 0; }
+
+/* The city behind the rooms (Workshop.tsx) takes the sky's colours. */
+.city-far { fill: var(--far); }
+.city-mid, .roofs rect { fill: var(--mid); }
+.roofs path { stroke: var(--mid); }
+.city-near { fill: var(--near); }
+.city-window { opacity: var(--win); }
+.beacon { fill: var(--color-brillo); }
+.signal path { stroke: var(--color-brillo); opacity: 0.25; }
+.sun-low { display: none; }
+.sun-disc { fill: var(--sun-disc); }
+.sun-halo { fill: var(--sun-halo); }
+.has-body.sky-amanecer .sun-dawn, .has-body.sky-atardecer .sun-dusk { display: inline; }
+
+/* The sky's loops: calm and few, all transform and opacity, stopped with the workshop (off screen or paused). */
+.hero .twinkle { animation: twinkle 3.2s ease-in-out calc(var(--i) * -0.7s) infinite alternate; }
+.hero .moon::before { animation: breathe 4s ease-in-out infinite alternate; }
+.hero .sun-high .rays { animation: spin 60s linear infinite; }
+.hero .meteor { animation: meteor 15s ease-in 4s infinite; }
+.hero .satellite { animation: orbit 48s linear infinite; }
+.hero .cloud { animation: drift 70s ease-in-out calc(var(--i) * -13s) infinite alternate; }
+.hero .falling::before { animation: fall 0.7s linear infinite; }
+.hero .falling-nieve::before { animation-duration: 9s; }
+.hero .fog span { animation: drift 40s ease-in-out infinite alternate; }
+.hero .fog span + span { animation-duration: 55s; animation-direction: alternate-reverse; }
+.hero .bolt { animation: flash 9s steps(1) infinite; }
+.hero .signal path { animation: signal 2.4s ease-out calc(var(--i) * 0.4s) infinite; }
+.hero:has(.workshop.is-still) :is(.sky *, .sky *::before, .signal path) { animation-play-state: paused; }
+
+@keyframes twinkle { to { opacity: calc(var(--stars) * 0.15); transform: scale(0.6); } }
+@keyframes breathe { to { transform: scale(1.04); } }
+@keyframes meteor { 0%, 93% { opacity: 0; transform: none; } 94% { opacity: 1; } 100% { opacity: 0; transform: translate(-90px, 52px); } }
+@keyframes orbit { from { transform: translateX(-20vw); } to { transform: translateX(110vw); } }
+@keyframes drift { to { transform: translateX(4vw); } }
+@keyframes fall { to { transform: translateY(240px); } }
+@keyframes flash { 0% { opacity: 0; } 96% { opacity: 1; } 96.8% { opacity: 0; } 97.4% { opacity: 1; } 98.2% { opacity: 0; } }
+@keyframes signal { 0%, 100% { opacity: 0.12; } 30% { opacity: 0.75; } }
 
 /* ---------- The workshop ---------- */
 
@@ -521,7 +675,7 @@
 @keyframes point { from { transform: rotate(14deg); } to { transform: rotate(30deg); } }
 @keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
 @keyframes zzz { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(6px, -10px); opacity: 0; } }
-@keyframes window { 0%, 70%, 100% { opacity: 0.55; } 78%, 92% { opacity: 0.12; } }
+@keyframes window { 0%, 70%, 100% { opacity: var(--win); } 78%, 92% { opacity: calc(var(--win) * 0.2); } }
 @keyframes steady { from { transform: rotate(-4deg); } to { transform: rotate(7deg); } }
 @keyframes nod { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
 @keyframes visit {
@@ -536,6 +690,7 @@
 @keyframes jump { 0%, 26%, 30%, 34%, 40%, 44%, 50%, 54%, 60%, 100% { transform: none; } 28%, 32%, 42%, 52%, 58% { transform: translateY(calc(-13 * var(--u))); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero { transition: none; }
   .hero *, .hero *::before, .hero *::after, .live *, .live *::before, .live *::after, .wakes *, .closing-kody *, .companion * { animation: none !important; transition: none !important; }
   .pause { display: none; }
 }

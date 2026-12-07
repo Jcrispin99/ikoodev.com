@@ -54,6 +54,7 @@ export const legalDocs: readonly LegalDoc[] = [
           },
           'Las solicitudes de reunión se guardan en una base de datos de nuestro propio servidor, a la que solo accede el equipo de ikoodev.',
           'No usamos herramientas de analítica, publicidad ni seguimiento en este sitio. El servidor puede registrar datos técnicos mínimos (como la dirección IP y el navegador) por seguridad, durante un tiempo limitado.',
+          'Para pintar el cielo de la portada según tu hora y tu clima, la página envía a nuestro servidor solo la zona horaria de tu dispositivo (por ejemplo, America/Lima). El servidor pregunta el clima a MET Norway (el instituto meteorológico de Noruega) con las coordenadas de la ciudad principal de esa zona, nunca las tuyas. No te pedimos tu ubicación y no guardamos esa consulta.',
         ],
       },
       {

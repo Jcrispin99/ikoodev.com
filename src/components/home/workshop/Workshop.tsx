@@ -11,16 +11,47 @@ import { DARK, Person } from './Person'
 import { Answer, useReaction } from './Reaction'
 import { Parcel, Street } from './Street'
 
-/** The city behind: dark blocks with a few lit windows, some of which blink. */
+/** The windows lit in the city at night: [x, y], in the skyline's units. Every fourth one blinks. */
+const CITY_WINDOWS = [
+  [32, 200], [96, 152], [104, 176], [242, 132], [258, 160], [384, 92], [400, 118], [416, 144], [566, 140], [700, 104],
+  [716, 128], [836, 130], [980, 112], [996, 138], [1110, 116], [1126, 140], [1196, 190],
+] as const
+
+/** The sun low over the city, at dawn on the left and at dusk on the right: drawn behind the buildings, shown by the hero's sky. */
+const LowSun = ({ when, x }: { when: 'dawn' | 'dusk'; x: number }) => (
+  <g className={`sun-low sun-${when}`}>
+    <circle cx={x} cy="70" r="150" className="sun-halo" />
+    <circle cx={x} cy="70" r="100" className="sun-halo" />
+    <circle cx={x} cy="70" r="58" className="sun-disc" />
+  </g>
+)
+
+/**
+ * The city behind, in three rows that fade into the sky the farther they stand, with roofs, an antenna
+ * that sends its signal, and a few lit windows. Its colours follow the hero's sky (workshop.css).
+ */
 const Skyline = () => (
   <svg className="skyline" viewBox="0 0 1280 366" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 366V150h70v-40h60v70h80v-90h70v60h90V40h80v110h60v-50h90v80h70V60h90v100h60v-70h80v120h90V70h70v90h70V366z" fill="#0b2a3c" />
-    <path d="M0 366V230h110v-30h90v60h120v-50h110v70h100v-40h120v50h110v-60h130v40h110v-30h120v50h160V366z" fill="#0e3247" />
-    {[
-      [32, 180], [96, 132], [104, 156], [242, 112], [258, 140], [384, 72], [400, 98], [416, 124], [566, 120], [700, 84],
-      [716, 108], [836, 110], [980, 92], [996, 118], [1110, 96], [1126, 120], [1196, 170],
-    ].map(([x, y], i) => (
-      <rect key={i} className={i % 4 === 1 ? 'window-blink' : undefined} style={{ '--i': i } as CSSProperties} x={x} y={y} width="9" height="12" fill={i % 3 === 0 ? '#20a3ab' : '#6fe3e8'} opacity="0.55" />
+    <LowSun when="dawn" x={400} />
+    <LowSun when="dusk" x={860} />
+    <path
+      className="city-far"
+      d="M0 366V150h40v-50h24v50h50V60h22V26h8v34h28v90h60v-44h40v64h70V96h50v-24h30v24h40v124h80V104h60V48h18v56h40v84h70v-50h60v34h90V76h40V36h16v40h50v110h80v-64h70v56h60V112h50V80h40v66h80V366z"
+    />
+    <path className="city-mid" d="M0 366V170h70v-40h60v70h80v-90h70v60h90V60h80v110h60v-50h90v80h70V80h90v100h60v-70h80v120h90V90h70v90h70V366z" />
+    <g className="roofs">
+      <path d="M410 60V30M406 30h8M1000 80V44M1100 86v20M1122 86v20" strokeWidth="4" />
+      <rect x="1094" y="64" width="34" height="22" rx="4" />
+    </g>
+    <rect className="beacon" x="1000" y="40" width="5" height="5" />
+    <g className="signal" fill="none" strokeWidth="3" strokeLinecap="round">
+      {['M994 34Q1002.5 26 1011 34', 'M987 28Q1002.5 14 1018 28', 'M980 22Q1002.5 2 1025 22'].map((d, i) => (
+        <path key={d} d={d} style={{ '--i': i } as CSSProperties} />
+      ))}
+    </g>
+    <path className="city-near" d="M0 366V250h110v-30h90v60h120v-50h110v70h100v-40h120v50h110v-60h130v40h110v-30h120v50h160V366z" />
+    {CITY_WINDOWS.map(([x, y], i) => (
+      <rect key={i} className={`city-window${i % 4 === 1 ? ' window-blink' : ''}`} style={{ '--i': i } as CSSProperties} x={x} y={y} width="9" height="12" fill={i % 3 === 0 ? '#20a3ab' : '#6fe3e8'} />
     ))}
   </svg>
 )

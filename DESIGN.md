@@ -22,6 +22,14 @@ The hero opens with **our logo**, `<ikoo Dev>`, big over **the night workshop**:
 - **Kody keeps the visitor company on every page.** Below the workshop, and on the booking, project, legal and 404 pages, it stands in the bottom right corner and does one thing per scene. There is only ever one Kody on screen: while the street or the closing is visible, the companion stays away.
 - The page notices the visitor: every pair of drawn eyes follows the pointer, and pointing at a room turns its people toward you.
 
+**The sky is the visitor's.** The client found the night background flat and asked for a sun or a moon by the hour, then for the weather too. The client picked the options on a design canvas. The hero's sky takes the visitor's hour and weather:
+
+- **The hour** gives one of four skies, each a set of flat colour bands down to the top of the rooms. **Night** has the moon, stars and lit windows. **Dawn** and **dusk** have a low sun half behind the city, with dusk's horizon in brand teal. **Day** has a pale cyan sky and a white sun with turning rays; the words turn navy (`tinta`) and the logo's teal turns `teal-texto`.
+- **Night details:** a `</>` constellation, a shooting star every 15 s, a satellite crossing slowly, and an antenna on the roofs that sends a signal.
+- **The weather** adds clouds, rain, snow, fog or a storm (rain and a lightning bolt). Under cover there is no sun or moon, the day turns grey and the horizon loses its glow.
+- **Where it comes from:** the page sends only the device's time zone. Our server asks MET Norway for the weather at that zone's main city and works out the sun's times for its date (`lib/sun.ts`). Dawn and dusk move with the seasons. There is no location prompt, and nothing is stored. The footer credits MET Norway, as its licence asks.
+- A line under the tagline says it in words ("Es de noche y llueve donde estás."). With `?cielo=noche|amanecer|dia|atardecer` and `?clima=despejado|nubes|nublado|niebla|lluvia|nieve|tormenta` any sky can be shown on purpose, without asking the server. If the weather does not arrive, the sky is the hour's, clear.
+
 **Kody on stage (v4).** Below the teal band, a 3D Kody tells what ikoodev does while the page scrolls, on night blue, as in a reel the client brought: there a hand pointed at floating icons; the client asked for our mascot instead, in our colours. The text scrolls on the left (at the bottom on phones), one block per beat, and the scene plays each beat:
 
 - **Hello:** Kody waves under six glass tiles hung in an arc, the street's rooms in the street's order (a globe, a phone, `</>`, a document, a chart, a server rack for deployment), three on each side.
@@ -38,7 +46,7 @@ The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 | Token | Hex | Use |
 |---|---|---|
 | `abismo` | `#041119` | Footer; the ink outline of every drawing |
-| `noche` | `#08202F` | Header, hero sky, the steps section |
+| `noche` | `#08202F` | Header, the hero's night sky, the steps section |
 | `noche-2` | `#0C2A3D` | Raised surface on dark (other pages) |
 | `tinta` | `#112E43` | Brand navy: text on light, buttons on light |
 | `teal` | `#20A3AB` | Brand teal: the sign, primary buttons, the band after the hero. **Text only on dark** |
@@ -50,6 +58,8 @@ The earlier v2 particle story (`<i>` → `</>`) now lives only on the 404 page.
 | `bruma` | `#9DB4C0` | Secondary text on dark |
 | `pizarra` | `#4A6577` | Secondary text on light |
 | `error` | `#B3261E` | Form errors on light |
+
+The sky's bands, the city behind the rooms and the clouds have their own shades per hour, in `workshop.css` (`.hero.sky-*`, `.is-covered`). The day sky runs from `#9FDDE1` at the top to `#E6F6F7` at the horizon. Dusk's horizon is the brand teal.
 
 The workshop adds a few drawing-only shades in `workshop.css` and in each room in `content/workshop.ts`. The sidewalk is `#B9D3D8`, the asphalt `#061A26`, the deep teal wall `#1D4F69` and the sign's extrusion `#0A4F55`. Skin and hair tones are natural colours, and the camera's recording dot is the one small red.
 
@@ -68,6 +78,8 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 | teal-texto on white / niebla | 5.2 / 4.7 |
 | room signs: white on tinta, `#127880`, `#1D4F69`; tinta on agua | 14.0, 5.2, 8.8; 8.7 |
 | brillo on asphalt (the hint) | 11.7 |
+| hero text by hour (words, soft line), at the lowest band text sits on | night 14.1, 7.2; dawn 6.9, 5.1; day 10.9, 7.7; dusk 6.3, 4.9; grey day 9.5, 6.7 |
+| "código" in the offer (large text, needs 3:1) | night teal 5.1; dawn and dusk brillo 5.0, 4.6; day teal-texto 4.1; grey day 3.5 |
 | **teal on niebla** | **2.7. Do not use for text.** |
 
 ## Type
@@ -82,6 +94,7 @@ Text pairs, measured (WCAG AA needs 4.5:1):
 |---|---|---|
 | Header | Solid night bar, links underline, the teal "Agendar reunión" presses down | `SiteHeader` |
 | Hero opens | While the hero stays on screen for a screen and a bit of scrolling, the logo's brackets part to beside the offer, the name fades out, the offer and the lead fade in between them, and the rooms part one room each way (the cornice parts with them). CSS scroll-driven animation only (`view-timeline`), transform and opacity; the workshop's pause button does not stop it. Without support, or with reduced motion, the hero is the still, opened picture | `.hero`, `.mark-*`, `.part-left` / `.part-right` in `workshop.css`; the logo's pieces from `lib/logo.ts` |
+| Sky | The sky of the visitor's hour and weather (above). When the weather arrives, a moment after the page, the colours blend into it over 1.2 s instead of jumping. The clock is read again every 5 minutes. Loops: stars twinkle, the moon breathes, the sun's rays turn once a minute, the shooting star and the satellite cross, clouds drift, rain and snow fall, the bolt flashes, the antenna's signal pulses. They pause with the workshop (off screen or paused) and stop with reduced motion. Decoration only (`aria-hidden`); the line under the tagline says it | `Sky.tsx` (`useSkyReading`, `Sky`), `content/sky.ts`, `lib/sky.ts`, `lib/sun.ts`, `GET /api/clima` (`server/weather.ts`); the low suns and the city in `Skyline` (`Workshop.tsx`) |
 | Workshop | Each room loops its own drawing (page builds, notifications, typing, recording, bars, a deploy pipeline with a rocket lifting off). Bubbles take turns on an 18 s loop. A visitor jumps, the cat sleeps. | `components/home/workshop/*`, `content/workshop.ts`, motion in `workshop.css` |
 | Coder | Every 10 s turns to you and waves | `.coder` keyframes |
 | Rooms (click) | Each window is a button: the page publishes, the phone gets a notification, the coder waves, the presenter greets the camera, the bars jump, the cat wakes up. A `role="status"` bubble says what happened; it plays even in a paused scene | `Reaction.tsx` (`useReaction`, `Answer`), `.is-reacting` |
@@ -107,6 +120,7 @@ The pillar cards and the generated project covers reuse the room drawings (`Room
 
 - **Animate:** only `transform` and `opacity`. Everything loops in CSS keyframes or transitions between CSS states. The one JavaScript motion is the eyes following the pointer (`useGaze`), because it follows input; it writes only `transform`. Kody's company (`lib/companion.ts`) and the drone's round (`lib/delivery.ts`) are state machines; the components only set state classes (and the drone's `--at`), and CSS moves things.
 - **Still = finished:** every drawing's resting state is its complete picture (bubbles shown, code typed, the visitor in place). With `prefers-reduced-motion` all animation is off and nothing is missing, and the pause buttons are hidden.
+- **The sky:** its loops live in the hero, outside a live scene, and pause with the workshop (`.hero:has(.workshop.is-still)`), so the pause button and leaving the screen stop them too.
 - **Scope:** loops only run inside a live scene (`.live`, rendered by `LiveScene`: the workshop, the pillar windows, a project page's cover), or in a project card being pointed at (`.wakes`). Each live scene pauses when it leaves the screen and has its own pause button. To make another drawing move, wrap it in `LiveScene`; never copy the keyframes. The loops sit under `:where(…)`, so any answer to a click (`.is-reacting`) wins over them.
 - **Answers:** a click's answer is a state (`.is-reacting`) with a still picture of its own, so with reduced motion the answer snaps into place and nothing is missing.
 - **Units:** the workshop is one 1280-wide drawing; everything in it is measured in `--u`. Never animate `--u` itself.
@@ -119,7 +133,8 @@ These are deliberate. Do not "fix" them.
 - **A hero that holds while it opens:** it stays on screen for about a screen of scrolling. The client asked for the logo and the rooms to part as the visitor scrolls; it is CSS only, and the still picture is complete.
 - **3D, glow and light cones on Kody's stage:** the client asked for a real-time 3D scene like the reel. They stay inside the stage, in the brand's teal and cyan; the rest of the page is still flat. Its render loop is the second JavaScript motion (after the eyes): it reads only `scrollY` per frame (the text blocks are measured once and on resize) and writes only to WebGL. With reduced motion or without WebGL the drawn sections are shown instead, so nothing is missing.
 - **Custom easing curves**, from emil-design-eng.
-- **No gradients.** The "Construimos" progress bar is a track and a fill.
+- **No gradients.** The "Construimos" progress bar is a track and a fill. The sky's bands are hard stops, flat blocks of colour, not a blend.
+- **Colour that moves, once:** when the weather or the hour changes, the sky's colours (registered with `@property`) blend over 1.2 s. It is a paint transition on the hero, but it happens about once per visit, so it is not a loop.
 - **Brand tokens** and a custom display scale (`clamp()` sizes) replace the Tailwind defaults.
 
 ## Don'ts

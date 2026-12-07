@@ -29,7 +29,11 @@ export function SiteFooter() {
         </nav>
 
         <p className="mt-4 text-bruma md:col-span-2">
-          {site.tagline.join(' • ')} · <span className="tabular-nums">© {new Date().getFullYear()}</span> ikoodev · {site.footer.closing}
+          {site.tagline.join(' • ')} · <span className="tabular-nums">© {new Date().getFullYear()}</span> ikoodev · {site.footer.closing} {site.footer.weather.before}{' '}
+          <a href={site.footer.weather.href} className="underline underline-offset-[0.2em] hover:text-niebla focus-visible:text-niebla">
+            {site.footer.weather.name}
+          </a>
+          .
         </p>
       </div>
     </footer>

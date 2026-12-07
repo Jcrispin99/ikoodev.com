@@ -134,6 +134,8 @@ export const site = {
 
   footer: {
     closing: 'Hecho con código, en español.',
+    /** The hero's weather comes from MET Norway (CC BY 4.0, which asks for this credit). */
+    weather: { before: 'El clima del cielo viene de', name: 'MET Norway', href: 'https://www.met.no/en' },
   },
 } as const
 

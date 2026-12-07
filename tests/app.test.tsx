@@ -45,6 +45,48 @@ describe('home page', () => {
     expect(h1).toHaveAccessibleName('Tu idea, dentro del código.')
   })
 
+  describe('the sky over the workshop', () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    const reply = (body: unknown) => new Response(JSON.stringify(body), { status: 200 })
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 6, 21, 30)) // 21:30 on the visitor's clock
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.restoreAllMocks()
+    })
+
+    it('asks for the weather of the visitor’s time zone, never their address, and says what the sky shows', async () => {
+      const ask = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply({ symbol: 'lightrain', sun: { rise: 335, set: 1103 } }))
+      renderAt('/')
+      const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })
+      expect(await within(hero).findByText('Es de noche y llueve donde estás.')).toBeInTheDocument()
+      expect(ask).toHaveBeenCalledExactlyOnceWith(`/api/clima?zona=${encodeURIComponent(zone)}`)
+    })
+
+    it('keeps the sky of the visitor’s hour when the weather cannot be had', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
+      renderAt('/')
+      const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })
+      expect(await within(hero).findByText('Es de noche donde estás.')).toBeInTheDocument()
+    })
+
+    it('shows any hour and weather asked for in the address, without asking for the real one', async () => {
+      const ask = vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply({ symbol: 'clearsky_night', sun: null }))
+      renderAt('/?cielo=amanecer&clima=nieve')
+      const hero = screen.getByRole('region', { name: 'Tu idea, dentro del código.' })
+      expect(within(hero).getByText('Amanece y nieva.')).toBeInTheDocument()
+      expect(ask).not.toHaveBeenCalled()
+    })
+
+    it('credits MET Norway for the weather in the footer', () => {
+      renderAt('/')
+      const credit = within(screen.getByRole('contentinfo')).getByRole('link', { name: 'MET Norway' })
+      expect(credit).toHaveAttribute('href', 'https://www.met.no/en')
+    })
+  })
+
   it('shows the night workshop, room by room', () => {
     renderAt('/')
     const workshop = screen.getByRole('list', { name: /taller de ikoodev/i })
@@ -300,6 +342,11 @@ describe('legal pages', () => {
     for (const doc of legalDocs) {
       expect(within(footer).getByRole('link', { name: doc.title })).toHaveAttribute('href', `/legal/${doc.slug}`)
     }
+  })
+
+  it('says what the sky over the home page sends, and to whom', () => {
+    renderAt('/legal/privacidad')
+    expect(screen.getByText(/zona horaria de tu dispositivo/i)).toHaveTextContent(/MET Norway/)
   })
 
   it.each(legalDocs.map((d) => [d.slug, d] as const))('renders the %s policy with all its sections', (slug, doc) => {

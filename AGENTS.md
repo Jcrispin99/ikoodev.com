@@ -11,7 +11,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 | `npm run dev` | Dev server. Draft projects are visible here. |
 | `npm test` | All tests |
 | `npm run typecheck` | `tsc -b`. It also type-checks the `.mjs` scripts through JSDoc. |
-| `npm run test:mutation` | Stryker on `scripts/`, `src/lib` and the server's store and mail. Keep it at 100%; mark only true equivalents with `Stryker disable` and a reason. |
+| `npm run test:mutation` | Stryker on `scripts/`, `src/lib` and the server's store, mail and weather. Keep it at 100%; mark only true equivalents with `Stryker disable` and a reason. |
 | `npm run build` | Production build into `dist/`. Drafts are excluded. |
 | `npm run video:build` | Rebuilds the intro film, its poster and `public/og-image.jpg` from `video/`. Needs ffmpeg. |
 | `npm run skills:sync` | Reinstalls the UI skills from `skills.manifest.json` |
@@ -45,7 +45,8 @@ The production VPS runs CloudPanel, with the site user `ikoodev` and the repo in
 | Meeting types, days, hours, time zone | `src/content/booking.ts` |
 | Policies | `src/content/legal.ts`. Fill `entity`: anything left `null` shows as a highlighted `[completar: …]`. |
 | Kody's 3D stage (Three.js, React Three Fiber, bloom) | Choreography in `src/lib/stage.ts` (beats, the scene at each scroll position, framing); a tile per room of the street, and which rooms each pillar lights, in `src/content/stage.ts` (the words come from `site.ts` and `booking.ts`); the section in `src/components/stage/KodyStage.tsx`; the 3D Kody in `Kody3D.tsx`; the scene in `StageCanvas.tsx`, a chunk of its own loaded after the page |
-| Pure logic (tested) | `src/lib/` (particles, booking, projects, gaze, delivery, companion, stage, logo) |
+| The hero's sky (the visitor's hour and weather: sun or moon, stars, clouds, rain, snow, fog, storm; the line that says it) | Which sky for which hour and weather in `src/lib/sky.ts`, the sun's times in `src/lib/sun.ts`; the line and the stars' and clouds' places in `src/content/sky.ts`; the drawing and the fetch in `src/components/home/Sky.tsx`; the low suns and the city in `Skyline` (`Workshop.tsx`); colours and loops in `workshop.css` ("The sky"). Show any sky with `/?cielo=noche\|amanecer\|dia\|atardecer&clima=despejado\|nubes\|nublado\|niebla\|lluvia\|nieve\|tormenta`. |
+| Pure logic (tested) | `src/lib/` (particles, booking, projects, gaze, delivery, companion, stage, logo, sky, sun) |
 | Brand tokens | `src/styles/index.css` |
 | Shared button recipes | `src/components/ui.ts` |
 | Design system and interaction inventory | `DESIGN.md`. **Read it before any UI change.** |
@@ -73,6 +74,15 @@ On the VPS, the API runs as the systemd service `ikoodev-api`, as user `ikoodev`
 - Environment variables live in `/home/ikoodev/.config/ikoodev-api.env`: `ADMIN_PASSWORD`, plus `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` for mail. After editing it, restart the service. The startup line says `mail from hello@ikoodev.com`, or `mail off`.
 - nginx proxies `/api/` and `/admin` to port 3000.
 - After `npm run build`, run `systemctl restart ikoodev-api` (as root).
+
+## How the sky gets its weather
+
+The home page sends only the visitor's time zone (`Intl`) to `GET /api/clima?zona=America/Lima`. The API looks up the zone's main city in `server/zones.ts` and asks MET Norway's Locationforecast for the weather there (`server/weather.ts`). It also works out the sun's times for that city's date, and answers `{ symbol, sun: { rise, set } }`, with the times in minutes of the zone's day. `symbol` is `null` when MET fails, and `sun` is `null` in polar day or night. An unknown zone answers 404. Whatever is missing, the page falls back to the hour's sky, clear, with a 6:00 / 18:30 sun.
+
+- MET Norway is free for commercial use under CC BY 4.0: keep the footer's credit (`site.footer.weather`) and the identifying User-Agent.
+- One answer per zone is kept for 30 minutes, failures included, so MET is asked at most twice an hour per zone.
+- Nothing is stored and no location is asked. The privacy policy says so.
+- The VPS needs outbound HTTPS to `api.met.no`. nginx already proxies `/api/`, so after a deploy only `systemctl restart ikoodev-api` is needed.
 
 ## UI skills (from ui-skills.com)
 
