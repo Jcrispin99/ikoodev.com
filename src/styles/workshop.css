@@ -24,6 +24,13 @@
   --lift: calc(var(--mark-h) * -0.148);
   /* How far the rooms part when the hero opens: one room each way. */
   --part: calc(192 * var(--u));
+  /* Kody out of the i: from the i's feet down to the street's (the logo sits centred in the room the street
+     leaves), and the spot on the street under the i where the street's Kody lands. The i's dot is 0.2179 of the
+     logo's width left of the screen's middle, and the screen's middle is, on the street: the coder's room (544,
+     where a phone starts), the street's middle (640, where it all fits), or anywhere between (where it scrolls
+     but cannot reach the coder). */
+  --fall: calc(50svh + 175 * var(--u) - var(--mark-h) / 2);
+  --land: calc(clamp(544 * var(--u), 50cqw, var(--wide) / 2) - var(--mark-w) * 0.2179 - 36 * var(--u));
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -43,12 +50,23 @@
 .hero-pin > :not(.sky) { position: relative; }
 
 /* The logo's three pieces and the words share one cell, centred: drawn over each other the pieces are the logo. */
-.hero-mark { display: grid; place-items: center; margin-top: clamp(16px, 4svh, 44px); }
+/* Above the workshop, so Kody jumping out of the i falls in front of the rooms to the sidewalk. */
+.hero-mark { z-index: 1; display: grid; place-items: center; margin-top: clamp(16px, 4svh, 44px); }
 .hero-mark > * { grid-area: 1 / 1; }
 .mark { width: var(--mark-w); height: auto; overflow: visible; pointer-events: none; }
 .mark-open { transform: translate(calc(-1 * var(--spread)), var(--lift)); }
 .mark-close { transform: translate(var(--spread), var(--lift)); }
 .mark-name { opacity: 0; transform: scale(0.9); }
+/* The name's i is Kody hiding in the logo (Hero.tsx). The still picture is the opened one, so like the name it is
+   hidden there, and Kody is on the street. */
+.mark-i { opacity: 0; }
+.i-stem, .i-dot, .i-eyes { transform-box: fill-box; }
+.i-stem { transform-origin: 50% 100%; }
+.i-dot { transform-origin: center; }
+.i-eyes { fill: var(--mark-eyes); transform-origin: center; transform: scaleY(0); }
+.mark-box { position: relative; width: var(--mark-w); aspect-ratio: 2412 / 1036; pointer-events: none; }
+.mark-kody { position: absolute; opacity: 0; transform-origin: 50% 98%; }
+.mark-kody .kody-arm { transform: rotate(122deg); }
 
 .hero-words { display: grid; justify-items: center; gap: clamp(10px, 1.6svh, 16px); width: var(--words-w); text-align: center; }
 .hero-title { font-size: clamp(1.75rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.01em; text-wrap: balance; }
@@ -78,7 +96,54 @@
     .hero .part-right { animation-name: part-right; animation-range: contain 30% contain 92%; }
     /* Pausing the workshop's motion must not stop the scroll. */
     .hero .is-still .part-left, .hero .is-still .part-right { animation-play-state: running !important; }
+
+    /* The i turns into Kody: its stem widens into Kody's body and fades, its dot shrinks into the antenna light,
+       Kody waves, then jumps down into the street, where the street's Kody lands under it and walks to the middle
+       as the rooms part. Until then the street has no Kody: there is only ever one. */
+    .mark-i { opacity: 1; }
+    .mark-i, .i-stem, .i-dot, .mark-kody, .hero .mover-kody .walker {
+      /* The street's stroll gives the walker a 22 s endless loop: the scroll owns it here. */
+      animation-duration: auto;
+      animation-delay: 0s;
+      animation-iteration-count: 1;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero-open;
+    }
+    .mark-i { animation-name: i-goes; animation-range: contain 2% contain 12%; }
+    .i-stem { animation-name: stem-widens; animation-range: contain 2% contain 12%; }
+    .i-dot { animation-name: dot-shrinks; animation-range: contain 2% contain 12%; }
+    .mark-kody { animation-name: kody-from-i; animation-range: contain 2% contain 36%; }
+    .mark-kody .kody-arm { animation: kody-wave 0.4s ease-in-out infinite alternate; }
+    .hero .i-eyes { animation: i-peeks 8s ease-in-out 2s infinite; }
+    .hero .mover-kody .walker { animation-name: kody-lands; animation-range: contain 35% contain 92%; }
+    /* Pointing at Kody, focusing it or pausing the workshop must not stop it following the scroll. */
+    .hero .street .mover-kody .walker, .hero .is-still .mover-kody .walker { animation-play-state: running !important; }
   }
+}
+@keyframes i-goes { to { opacity: 0; } }
+@keyframes stem-widens { to { transform: scale(1.8, 0.86); } }
+@keyframes dot-shrinks { to { transform: scale(0.44); } }
+@keyframes kody-from-i {
+  0% { opacity: 0; transform: scale(0.5, 0.92); }
+  29% { opacity: 1; transform: none; }
+  50% { transform: translateY(-5%); }
+  94% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--fall)) scale(0.7); }
+}
+@keyframes kody-lands {
+  0% { visibility: hidden; opacity: 0; transform: translate(var(--land), calc(-14 * var(--u))); }
+  1% { visibility: visible; }
+  4% { opacity: 1; transform: translate(var(--land), 0); }
+  100% { opacity: 1; transform: translateX(calc(700 * var(--u))); }
+}
+@keyframes i-peeks {
+  0%, 70%, 100% { transform: scaleY(0); }
+  73%, 77% { transform: scaleY(1); }
+  81%, 84% { transform: translateX(16%); }
+  88% { transform: translateX(-16%); }
+  90% { transform: translateX(-16%) scaleY(0.1); }
+  92%, 96% { transform: scaleY(1); }
 }
 @keyframes logo-shut { from { transform: none; } }
 @keyframes name-shown { from { opacity: 1; transform: none; } }
@@ -104,7 +169,7 @@
   --sky-1: #051622; --sky-2: #071c29; --sky-3: #08202f; --sky-4: #0a2636; --sky-5: #0c2c3e;
   --far: #0a2535; --mid: #0b2a3c; --near: #0e3247; --win: 0.55;
   --sky-ink: var(--color-niebla); --sky-soft: var(--color-bruma); --sky-code: var(--color-teal);
-  --mark-teal: var(--color-teal); --mark-ink: var(--color-niebla);
+  --mark-teal: var(--color-teal); --mark-ink: var(--color-niebla); --mark-eyes: var(--color-abismo);
   --cloud: #16384d; --sun-disc: var(--color-niebla); --sun-halo: rgb(238 244 245 / 0.08); --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%239db4c0' stroke-opacity='.45' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 18M70 60l-3 18M130 20l-3 18M190 80l-3 18M40 130l-3 18M100 170l-3 18M160 140l-3 18M220 200l-3 18M10 210l-3 18M120 100l-3 18'/%3E%3C/g%3E%3C/svg%3E");
   transition: --sky-1 1.2s, --sky-2 1.2s, --sky-3 1.2s, --sky-4 1.2s, --sky-5 1.2s, --far 1.2s, --mid 1.2s, --near 1.2s;
 }
@@ -117,7 +182,7 @@
   --sky-1: #9fdde1; --sky-2: #b1e4e7; --sky-3: #c3eaec; --sky-4: #d5f0f1; --sky-5: #e6f6f7;
   --far: #b3dbe0; --mid: #86bcc7; --near: #5f9dad; --win: 0;
   --sky-ink: var(--color-tinta); --sky-soft: #2c4658; --sky-code: var(--color-teal-texto);
-  --mark-teal: var(--color-teal-texto); --mark-ink: var(--color-tinta);
+  --mark-teal: var(--color-teal-texto); --mark-ink: var(--color-tinta); --mark-eyes: var(--color-brillo);
   --cloud: #ffffff; --sun-disc: #ffffff; --sun-halo: rgb(255 255 255 / 0.4);
   --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%234a6577' stroke-opacity='.5' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 18M70 60l-3 18M130 20l-3 18M190 80l-3 18M40 130l-3 18M100 170l-3 18M160 140l-3 18M220 200l-3 18M10 210l-3 18M120 100l-3 18'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -225,7 +290,7 @@
 .hero .fog span + span { animation-duration: 55s; animation-direction: alternate-reverse; }
 .hero .bolt { animation: flash 9s steps(1) infinite; }
 .hero .signal path { animation: signal 2.4s ease-out calc(var(--i) * 0.4s) infinite; }
-.hero:has(.workshop.is-still) :is(.sky *, .sky *::before, .signal path) { animation-play-state: paused; }
+.hero:has(.workshop.is-still) :is(.sky *, .sky *::before, .signal path, .i-eyes, .mark-kody .kody-arm) { animation-play-state: paused; }
 
 @keyframes twinkle { to { opacity: calc(var(--stars) * 0.15); transform: scale(0.6); } }
 @keyframes breathe { to { transform: scale(1.04); } }

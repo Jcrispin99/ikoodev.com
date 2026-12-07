@@ -20,7 +20,7 @@ Stack: React 19, Vite, TypeScript (strict), Tailwind CSS v4, React Router, Motio
 
 | Route | File |
 |---|---|
-| `/` | `pages/HomePage.tsx`: hero with our logo over the night workshop, which opens on scroll (the brackets part around the offer, the rooms part), teal band, **Kody's 3D stage** (pillars, process and meeting types), projects, FAQ, closing. Without WebGL or with reduced motion the stage gives way to the drawn sections: pillars, projects, process, meeting types |
+| `/` | `pages/HomePage.tsx`: hero with our logo over the night workshop, which opens on scroll (the brackets part around the offer, the rooms part, the logo's "i" turns into Kody and jumps down into the street), teal band, **Kody's 3D stage** (pillars, process and meeting types), projects, FAQ, closing. Without WebGL or with reduced motion the stage gives way to the drawn sections: pillars, projects, process, meeting types |
 | `/proyectos/:slug` | `pages/ProjectPage.tsx` |
 | `/agendar` (`?tipo=proyecto\|consultoria\|mentoria`) | `pages/BookingPage.tsx` |
 | `/legal/privacidad`, `/legal/terminos`, `/legal/cookies` | `pages/LegalPage.tsx` |
