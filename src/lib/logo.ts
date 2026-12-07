@@ -51,8 +51,9 @@ export function logoParts(teal: string, ink: string): LogoParts {
   }
 }
 
-/** Kody's drawing (Kody in Street.tsx, viewBox "-14 -2 80 120"): its antenna light and its feet, in that box. */
-const KODY = { width: 80, height: 120, light: { x: 46, y: 6 }, feet: 118 }
+/** Kody's drawing (Kody in Street.tsx, viewBox "-14 -2 80 120"): its antenna light and its feet, in that box. Its body is centred under the light. */
+export const KODY_DRAWING = { width: 80, height: 120, light: { x: 46, y: 6 }, feet: 118 } as const
+const KODY = KODY_DRAWING
 
 /**
  * Where Kody stands when the i turns into it, as percentages of the logo's box (its viewBox): its antenna light

@@ -1,23 +1,28 @@
 // Kody on stage: the 3D scene of the home page, in numbers. The page scrolls
-// through one text block per beat (hello, each pillar, each step, the
-// meetings); the scene holds each beat's pose and moves to the next one while
-// the visitor scrolls between their blocks. Everything here is plain numbers,
-// so the 3D components only copy them onto meshes.
+// through one text block per beat (the street, hello, each pillar, each step,
+// the meetings); the scene holds each beat's pose and moves to the next one
+// while the visitor scrolls between their blocks. Everything here is plain
+// numbers, so the 3D components only copy them onto meshes.
 //
 // The stage holds a card per room of the street (web, apps …): the room
-// itself, as on the street. Kody greets among them standing on the floor, three
-// on each side, as the street ends when the hero opens; as the visitor scrolls
-// on they rise into an arc around Kody, and each pillar lights the rooms it is
-// about. There is a tile per meeting type too, which only shows at the end.
+// itself, as on the street. It starts as the hero ends, which fades into it:
+// Kody, out of the logo's i, on the street among the six rooms, and the stage
+// takes the hero's place exactly, its camera where Kody stands as big as drawn
+// and a card on each room (`streetShot`, `streetCards`). Then, as the visitor
+// scrolls, the camera flies in, so Kody grows, and the rooms rise into an arc
+// around it for the hello; each pillar lights the rooms it is about. There is a
+// tile per meeting type too, which only shows at the end.
 //
 // Space: Kody's own, in world units. Kody stands at the origin facing the
 // visitor (+z), about 2.4 tall; "left" and "right" are as the visitor sees them.
+import { KODY_DRAWING } from './logo'
 
 /** Tile numbers, at least one. */
 export type Lit = readonly [number, ...number[]]
 
 /** What a beat of the stage tells. The page has one text block per beat, in this order. */
 export type Beat =
+  | { readonly kind: 'street' }
   | { readonly kind: 'hello' }
   | { readonly kind: 'pillar'; readonly index: number; readonly rooms: Lit }
   | { readonly kind: 'step'; readonly index: number }
@@ -27,6 +32,15 @@ export type Beat =
 export type Stage = { readonly rooms: number; readonly meetings: number; readonly beats: readonly Beat[] }
 
 export type Point = { readonly x: number; readonly y: number; readonly z: number }
+
+/** Something drawn on the screen, in CSS pixels from the top left of the stage's canvas. */
+export type Box = { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
+
+/** The stage's canvas, in CSS pixels. */
+export type Screen = { readonly width: number; readonly height: number }
+
+/** Where the camera stands and what it looks at. */
+export type Shot = { readonly eye: Point; readonly at: Point }
 
 /** How an arm hanging straight down is turned: Euler angles, order XYZ (three.js's default). */
 export type ArmAim = { readonly x: number; readonly z: number }
@@ -66,6 +80,7 @@ export const SHOULDERS = {
 /** `pillars`: the rooms each pillar lights, by their place on the street. */
 export function stageOf({ rooms, pillars, steps, meetings }: { rooms: number; pillars: readonly Lit[]; steps: number; meetings: number }): Stage {
   const beats: Beat[] = [
+    { kind: 'street' },
     { kind: 'hello' },
     ...pillars.map((lit, index) => ({ kind: 'pillar', index, rooms: lit }) as const),
     ...Array.from({ length: steps }, (_, index) => ({ kind: 'step', index }) as const),
@@ -102,8 +117,10 @@ const ARC = { y: 1.45, across: 1.85, up: 2, z: 0.3, spread: 150 }
 /** A room's size while its pillar is told, while another one is, and while it waits at the back. */
 const ROOM = { lit: 0.95, aside: 0.7, back: 0.55 }
 const MEETING = { y: 3.05, z: 0.4, gap: 1.15, scale: 0.9 }
-/** The rooms on the floor as the street leaves them: the nearest this far beside Kody, then one every `gap`. */
-const STREET = { first: 0.9, gap: 0.52, scale: 0.8, glow: 0.3 }
+/** The rooms on the floor as the street leaves them: the nearest this far beside Kody, then one every `gap`, this far behind it. */
+const STREET = { first: 0.9, gap: 0.52, scale: 0.8, glow: 0.3, z: -0.4 }
+/** How lit every room is while Kody says hello. */
+const HELLO_GLOW = 0.3
 
 function arcSpot(i: number, count: number): Point {
   const share = count > 1 ? i / (count - 1) : 0.5
@@ -153,20 +170,25 @@ function streetRow(count: number): Tile[] {
   return Array.from({ length: count }, (_, i) => {
     const offset = i - (count - 1) / 2
     const x = Math.sign(offset) * (STREET.first + (Math.abs(offset) - 0.5) * STREET.gap)
-    return { x, y: (CARD.height * STREET.scale) / 2, z: ARC.z, scale: STREET.scale, glow: STREET.glow }
+    return { x, y: (CARD.height * STREET.scale) / 2, z: STREET.z, scale: STREET.scale, glow: STREET.glow }
   })
 }
 
-function sceneOf(beat: Beat, stage: Stage): Scene {
+/** Kody's right arm up and waving at the visitor. */
+const WAVING = { ...REST, right: aimAt(SHOULDERS.right, { x: 1.5, y: 2.7, z: 0.5 }) }
+
+function sceneOf(beat: Beat, stage: Stage, street: readonly Tile[] | undefined): Scene {
   const spots = Array.from({ length: stage.rooms }, (_, i) => arcSpot(i, stage.rooms))
   switch (beat.kind) {
+    case 'street':
+      return { ...still, wave: 1, arms: WAVING, rooms: street ?? streetRow(stage.rooms), meetings: meetingRow(stage.meetings, false) }
     case 'hello':
       return {
         ...still,
         wave: 1,
         head: { turn: 0, tilt: 0.1 },
-        arms: { ...REST, right: aimAt(SHOULDERS.right, { x: 1.5, y: 2.7, z: 0.5 }) },
-        rooms: streetRow(stage.rooms),
+        arms: WAVING,
+        rooms: spots.map((spot) => ({ ...spot, scale: ROOM.aside, glow: HELLO_GLOW })),
         meetings: meetingRow(stage.meetings, false),
       }
     case 'pillar':
@@ -215,13 +237,13 @@ function hold(t: number): number {
 
 const clampTo = (stage: Stage, position: number) => Math.min(Math.max(position, 0), stage.beats.length - 1)
 
-/** The scene at `position` (from `beatPosition`). */
-export function stageAt(stage: Stage, position: number): Scene {
+/** The scene at `position` (from `beatPosition`). `street`: where the hero left its rooms, as `streetCards` has them. */
+export function stageAt(stage: Stage, position: number, street?: readonly Tile[]): Scene {
   const p = clampTo(stage, position)
   const i = Math.floor(p)
-  const here = sceneOf(stage.beats[i]!, stage)
+  const here = sceneOf(stage.beats[i]!, stage, street)
   const next = stage.beats[i + 1]
-  return next ? mix(here, sceneOf(next, stage), hold(p - i)) : here
+  return next ? mix(here, sceneOf(next, stage, street), hold(p - i)) : here
 }
 
 /** The beat whose text is closest to the visitor. */
@@ -265,6 +287,46 @@ export function stageFrame(aspect: number): { kodyX: number; lookY: number; dist
   // Half of what the camera sees up, at Kody's depth.
   const up = Math.max((1.1 * STAGE_HALF_WIDTH) / aspect, STAGE_TOP / (2 * (ABOVE_TEXT.feet - ABOVE_TEXT.top)))
   return { kodyX: 0, lookY: STAGE_TOP - up * (1 - 2 * ABOVE_TEXT.top), distance: up / tan }
+}
+
+/** How the camera films the stage in Kody's space: from a little above its chest, and left of it on a wide screen, where the text is. */
+export function stageShot(aspect: number): Shot {
+  const { kodyX, lookY, distance } = stageFrame(aspect)
+  return { eye: { x: -0.75 * kodyX, y: lookY + 0.6, z: distance }, at: { x: -kodyX, y: lookY, z: 0 } }
+}
+
+/** How many pixels a world unit spans `depth` in front of a camera, on this screen. */
+const pixelsPerUnit = (screen: Screen, depth: number) => screen.height / (2 * depth * Math.tan((STAGE_FOV / 2) * (Math.PI / 180)))
+
+/**
+ * The shot that sees Kody where the hero drew it on the street, as big (`kody`: the drawing's box): looking
+ * straight ahead, at the distance that makes Kody as tall as drawn, beside it so its feet fall on the drawing's.
+ */
+export function streetShot(kody: Box, screen: Screen): Shot {
+  const across = kody.left + (kody.width * KODY_DRAWING.light.x) / KODY_DRAWING.width
+  const feet = kody.top + (kody.height * KODY_DRAWING.feet) / KODY_DRAWING.height
+  const light = kody.top + (kody.height * KODY_DRAWING.light.y) / KODY_DRAWING.height
+  const perUnit = (feet - light) / KODY_HEIGHT
+  const depth = screen.height / (2 * perUnit * Math.tan((STAGE_FOV / 2) * (Math.PI / 180)))
+  const [x, y] = [(screen.width / 2 - across) / perUnit, (feet - screen.height / 2) / perUnit]
+  return { eye: { x, y, z: depth }, at: { x, y, z: 0 } }
+}
+
+/** A card on each of the hero's rooms (`rooms`: their fronts' boxes), seen from the street's `shot`: behind Kody, as on the street. */
+export function streetCards(rooms: readonly Box[], shot: Shot, screen: Screen): Tile[] {
+  const perUnit = pixelsPerUnit(screen, shot.eye.z - STREET.z)
+  return rooms.map((box) => ({
+    x: shot.eye.x + (box.left + box.width / 2 - screen.width / 2) / perUnit,
+    y: shot.eye.y - (box.top + box.height / 2 - screen.height / 2) / perUnit,
+    z: STREET.z,
+    scale: box.height / perUnit / CARD.height,
+    glow: STREET.glow,
+  }))
+}
+
+/** The shot at `position`: the street's while the stage takes over from the hero, flying to the stage's own by the hello. */
+export function shotAt(position: number, own: Shot, street: Shot | null): Shot {
+  return street ? mix(street, own, hold(Math.min(Math.max(position, 0), 1))) : own
 }
 
 /** The stage needs WebGL, and stays away for visitors who ask for less motion: the flat sections tell the same. */

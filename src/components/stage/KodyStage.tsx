@@ -49,7 +49,7 @@ export function KodyStage() {
   const track = useRef<HTMLDivElement>(null)
   const { process, booking } = site
   return (
-    <section aria-label={stage.label} {...kodyStage} className="relative bg-noche text-niebla">
+    <section aria-label={stage.label} {...kodyStage} className="kody-stage relative bg-noche text-niebla">
       <div aria-hidden="true" className="sticky top-0 h-svh overflow-hidden">
         <WithoutScene>
           <Suspense fallback={null}>
@@ -58,6 +58,9 @@ export function KodyStage() {
         </WithoutScene>
       </div>
       <div ref={track} className="relative -mt-[100svh]">
+        {/* The street: the hero's last screen, which fades into the stage's same street as Kody takes it over. */}
+        <div data-beat aria-hidden="true" className="pointer-events-none h-svh" />
+
         <div data-beat className={beat}>
           <div className="wrap">
             <div className={panel}>
