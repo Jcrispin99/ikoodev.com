@@ -361,9 +361,14 @@ describe('legal pages', () => {
     }
   })
 
-  it('names the company responsible for your data, with its RUC', () => {
+  it('names the company responsible for your data, with its RUC and its address', () => {
     renderAt('/legal/privacidad')
-    expect(screen.getByText(/^KOODI SOLUTIONS S\.A\.C\. \(en adelante, ikoodev\), con RUC 20614550440 /)).toBeInTheDocument()
+    expect(screen.getByText('KOODI SOLUTIONS S.A.C. (en adelante, ikoodev), con RUC 20614550440 y domicilio en Jr. Callao Nro. 545, Urb. Tingo María, Rupa-Rupa, Leoncio Prado, Huánuco, Perú.')).toBeInTheDocument()
+  })
+
+  it.each(legalDocs.map((d) => d.slug))('leaves no data to fill in the %s policy', (slug) => {
+    renderAt(`/legal/${slug}`)
+    expect(screen.getByRole('main')).not.toHaveTextContent(/completar/)
   })
 
   it('says what the sky over the home page sends, and to whom', () => {

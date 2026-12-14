@@ -1,7 +1,6 @@
 // Legal pages: /legal/privacidad, /legal/terminos, /legal/cookies.
 //
-// VERIFY: fill `entity.address` (while null it shows as "[completar: dirección]")
-// and have a lawyer review the texts before publishing.
+// VERIFY: have a lawyer review the texts.
 
 import { site } from './site'
 
@@ -11,15 +10,13 @@ export const entity = {
   legalName: 'KOODI SOLUTIONS S.A.C.',
   /** Its RUC, Peru's tax ID. */
   taxId: '20614550440',
-  address: null as string | null,
+  /** Its legal address, as SUNAT's RUC record has it. */
+  address: 'Jr. Callao Nro. 545, Urb. Tingo María, Rupa-Rupa, Leoncio Prado, Huánuco',
   /** Country whose law applies and whose data-protection authority is competent. */
   country: 'Perú',
   email: site.contactEmail,
   updated: '26 de noviembre de 2026',
 }
-
-const pending = (what: string) => `[completar: ${what}]`
-const address = () => entity.address ?? pending('dirección')
 
 /** Who stands behind the brand, said in the footer of every page. */
 export const behindTheBrand = `${entity.brand} es una marca de ${entity.legalName} · RUC ${entity.taxId}`
@@ -37,7 +34,7 @@ export const legalDocs: readonly LegalDoc[] = [
       {
         heading: 'Quién es responsable de tus datos',
         blocks: [
-          `${entity.legalName} (en adelante, ${entity.brand}), con RUC ${entity.taxId} y domicilio en ${address()}, ${entity.country}.`,
+          `${entity.legalName} (en adelante, ${entity.brand}), con RUC ${entity.taxId} y domicilio en ${entity.address}, ${entity.country}.`,
           `Para cualquier asunto sobre tus datos escríbenos a ${entity.email}.`,
         ],
       },

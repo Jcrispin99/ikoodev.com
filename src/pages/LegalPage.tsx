@@ -74,27 +74,12 @@ export function LegalPage() {
 }
 
 function Block({ block }: { block: LegalBlock }) {
-  if (typeof block === 'string') return <p><Highlighted text={block} /></p>
+  if (typeof block === 'string') return <p>{block}</p>
   return (
     <ul className="chevron-list space-y-2">
       {block.list.map((item) => (
-        <li key={item}><Highlighted text={item} /></li>
+        <li key={item}>{item}</li>
       ))}
     </ul>
-  )
-}
-
-/** "[completar: …]" placeholders stand out until the real data is filled in. */
-function Highlighted({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(\[completar: [^\]]+\])/).map((part, i) =>
-        part.startsWith('[completar') ? (
-          <mark key={i} className="rounded bg-teal/15 px-1 text-teal-texto">{part}</mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
   )
 }
