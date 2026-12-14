@@ -1,28 +1,28 @@
 // Legal pages: /legal/privacidad, /legal/terminos, /legal/cookies.
 //
-// VERIFY: fill `entity` (anything left null shows as "[completar: …]") and have
-// a lawyer review the texts for your country before publishing.
+// VERIFY: fill `entity.address` (while null it shows as "[completar: dirección]")
+// and have a lawyer review the texts before publishing.
 
 import { site } from './site'
 
 export const entity = {
   brand: 'ikoodev',
-  /** Registered name of the person or company behind ikoodev. */
-  legalName: null as string | null,
-  /** Tax ID (RUC, NIT, RFC, CUIT…). */
-  taxId: null as string | null,
+  /** Registered name of the company behind ikoodev, as SUNAT has it. */
+  legalName: 'KOODI SOLUTIONS S.A.C.',
+  /** Its RUC, Peru's tax ID. */
+  taxId: '20614550440',
   address: null as string | null,
   /** Country whose law applies and whose data-protection authority is competent. */
-  country: null as string | null,
+  country: 'Perú',
   email: site.contactEmail,
   updated: '26 de noviembre de 2026',
 }
 
 const pending = (what: string) => `[completar: ${what}]`
-const legalName = () => entity.legalName ?? pending('razón social')
-const taxId = () => entity.taxId ?? pending('número de identificación fiscal')
 const address = () => entity.address ?? pending('dirección')
-const country = () => entity.country ?? pending('país')
+
+/** Who stands behind the brand, said in the footer of every page. */
+export const behindTheBrand = `${entity.brand} es una marca de ${entity.legalName} · RUC ${entity.taxId}`
 
 export type LegalBlock = string | { list: readonly string[] }
 export type LegalSection = { heading: string; blocks: readonly LegalBlock[] }
@@ -37,7 +37,7 @@ export const legalDocs: readonly LegalDoc[] = [
       {
         heading: 'Quién es responsable de tus datos',
         blocks: [
-          `${legalName()} (en adelante, ${entity.brand}), con identificación fiscal ${taxId()} y domicilio en ${address()}, ${country()}.`,
+          `${entity.legalName} (en adelante, ${entity.brand}), con RUC ${entity.taxId} y domicilio en ${address()}, ${entity.country}.`,
           `Para cualquier asunto sobre tus datos escríbenos a ${entity.email}.`,
         ],
       },
@@ -106,7 +106,7 @@ export const legalDocs: readonly LegalDoc[] = [
         heading: 'Tus derechos',
         blocks: [
           `Puedes pedir acceso a tus datos, corregirlos, eliminarlos, oponerte a su uso, solicitar su portabilidad o retirar tu consentimiento escribiendo a ${entity.email}. Respondemos dentro de los plazos que fija la ley.`,
-          `Si crees que no hemos atendido bien tu pedido, puedes presentar un reclamo ante la autoridad de protección de datos de ${country()}.`,
+          `Si crees que no hemos atendido bien tu pedido, puedes presentar un reclamo ante la autoridad de protección de datos de ${entity.country}.`,
         ],
       },
       {
@@ -131,7 +131,7 @@ export const legalDocs: readonly LegalDoc[] = [
       {
         heading: 'Sobre este sitio',
         blocks: [
-          `Este sitio presenta los servicios de desarrollo, tutoriales y asesoría de ${entity.brand}, operado por ${legalName()} (${taxId()}). Al usarlo aceptas estos términos.`,
+          `Este sitio presenta los servicios de desarrollo, tutoriales y asesoría de ${entity.brand}, operado por ${entity.legalName} (RUC ${entity.taxId}). Al usarlo aceptas estos términos.`,
         ],
       },
       {
@@ -183,7 +183,7 @@ export const legalDocs: readonly LegalDoc[] = [
       },
       {
         heading: 'Ley aplicable',
-        blocks: [`Estos términos se rigen por las leyes de ${country()}. Cualquier controversia se resolverá ante los tribunales competentes de ese país.`],
+        blocks: [`Estos términos se rigen por las leyes de ${entity.country}. Cualquier controversia se resolverá ante los tribunales competentes de ese país.`],
       },
       {
         heading: 'Contacto',

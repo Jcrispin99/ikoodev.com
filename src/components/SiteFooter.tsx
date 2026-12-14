@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { legalDocs } from '../content/legal'
+import { behindTheBrand, legalDocs } from '../content/legal'
 import { mailto, site } from '../content/site'
 import { Logo } from './Logo'
 
@@ -35,6 +35,7 @@ export function SiteFooter() {
           </a>
           .
         </p>
+        <p className="text-bruma md:col-span-2">{behindTheBrand}</p>
       </div>
     </footer>
   )

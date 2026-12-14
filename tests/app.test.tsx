@@ -344,6 +344,12 @@ describe('footer', () => {
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByRole('link', { name: 'hello@ikoodev.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:hello@ikoodev\.com\?/))
   })
+
+  it('says which registered company is behind ikoodev, with its RUC, on every page', () => {
+    renderAt('/agendar')
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByText('ikoodev es una marca de KOODI SOLUTIONS S.A.C. · RUC 20614550440')).toBeInTheDocument()
+  })
 })
 
 describe('legal pages', () => {
@@ -353,6 +359,11 @@ describe('legal pages', () => {
     for (const doc of legalDocs) {
       expect(within(footer).getByRole('link', { name: doc.title })).toHaveAttribute('href', `/legal/${doc.slug}`)
     }
+  })
+
+  it('names the company responsible for your data, with its RUC', () => {
+    renderAt('/legal/privacidad')
+    expect(screen.getByText(/^KOODI SOLUTIONS S\.A\.C\. \(en adelante, ikoodev\), con RUC 20614550440 /)).toBeInTheDocument()
   })
 
   it('says what the sky over the home page sends, and to whom', () => {
