@@ -144,6 +144,30 @@ describe('scrolling down the street', () => {
     expect(document.querySelector('.world .kody-count')).toBeNull()
   })
 
+  it('holds the deliveries while Kody tells, so no other room lights up or gets a package', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const packages = () => document.querySelectorAll('.room .upgrade').length
+    const aWhile = () => {
+      for (let i = 0; i < 12; i++) act(() => vi.advanceTimersByTime(5000))
+    }
+    try {
+      renderHome()
+      await scrollTo(OPENING)
+      aWhile()
+      const before = packages()
+      expect(before).toBeGreaterThan(0)
+      await scrollTo(markOf(1))
+      aWhile()
+      expect(packages()).toBe(before)
+      expect(document.querySelectorAll('.room.is-reacting')).toHaveLength(0)
+      await scrollTo(OPENING)
+      aWhile()
+      expect(packages()).toBeGreaterThan(before)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('goes back up the same way', async () => {
     renderHome()
     await scrollTo(markOf(7))

@@ -106,6 +106,12 @@ describe('what the visitor sees at each stop', () => {
     })
   })
 
+  it('takes nearly all the width of a phone for three rooms and Kody', () => {
+    const [stop] = stopsFor(phone)
+    const frame = framesOf([stop!], [120], phone)[1]!
+    expect(sides(frame, phone)[1] - across(stop!.things.left, frame, phone)).toBeCloseTo(0.94 * phone.width)
+  })
+
   it('has Kody stop before the meeting signs, clear of them', () => {
     const frame = framesOf(stopsFor(desktop), texts(8), desktop).at(-1)!
     expect(sides(frame, desktop)[1]).toBeLessThan(across(signsSpan(false).left, frame, desktop))

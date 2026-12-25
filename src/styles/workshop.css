@@ -68,11 +68,14 @@
    The hero's screen stays put while the page scrolls down the way under it: first the logo opens, then a stretch
    per stop. The component moves what follows the scroll (the street, the city, Kody and its feet) and says how far
    the logo has opened (--open, 0 to 1); the classes say where Kody is and what it does. */
-.is-walk { --stop: 65svh; --robot-turns: 330; }
+/* The road's colour shows under the screen while a phone's address bar is folded away. */
+.is-walk { --stop: 65svh; --robot-turns: 330; background: var(--asfalto); }
 .is-walk[data-narrow] { --stop: 47svh; }
-.is-walk .hero-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
-/* The logo and the tagline sit in the middle of the room the street leaves. */
-.is-walk :is(.hero-mark, .workshop) { margin-top: auto; }
+/* The street always stands on the bottom of the screen; the logo and the tagline sit in the middle of the room it
+   leaves, and on a very short phone they reach a little into its sky. */
+.is-walk .hero-pin { position: sticky; top: 0; box-sizing: border-box; height: 100svh; padding-bottom: calc(440 * var(--u)); justify-content: safe center; overflow: clip; }
+.is-walk .hero-mark { margin-top: 10px; }
+.is-walk .workshop { position: absolute; inset: auto 0 0; }
 /* The robot turns back (--robot-turns) before the spot where Kody lands and waits. `walk-open` also keeps the opened hero on screen for a while before Kody sets off. */
 .walk-open { height: 100svh; margin-bottom: 40svh; }
 .walk-mark { height: var(--stop); /* a link to a stop (/#proceso) lands right on it */ scroll-margin-top: calc(100svh - var(--stop) / 2); }
@@ -118,17 +121,20 @@
 .world::before { transition: opacity 0.3s; }
 .is-underway .world::before { opacity: 0; }
 
-/* While Kody tells: the rooms it is not talking about dim, and nothing else flies, pops up or comes out. */
+/* While Kody tells: the rooms it is not talking about dim, unless the visitor clicks one, and nothing else flies or
+   pops up. The deliveries wait (Workshop.tsx). */
 .room::after { content: ''; position: absolute; z-index: 2; inset: 0; background: var(--near); opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 .room.is-dim:not(.is-reacting)::after { opacity: 0.62; }
-.is-walk :is(.mover-dron, .receiver, .bubble, .sky > *) { transition: opacity 0.3s, visibility 0.3s; }
-.is-underway :is(.mover-dron, .receiver, .bubble) { visibility: hidden; opacity: 0; }
+.is-walk :is(.mover-dron, .bubble, .sky > *) { transition: opacity 0.3s, visibility 0.3s; }
+.is-underway :is(.mover-dron, .bubble) { visibility: hidden; opacity: 0; }
 .is-underway .sky > * { opacity: 0.4; }
 .kody-arm-right { transform-origin: 54px 66px; }
 .is-walk :is(.kody-arm, .kody-arm-right) { transition: transform 0.35s var(--ease-out-strong); }
 .walk-waves .kody-arm { transform: rotate(122deg); animation: kody-wave 0.4s ease-in-out infinite alternate; }
 .walk-tells.points-left .kody-arm { transform: rotate(112deg); }
 .walk-tells.points-right .kody-arm-right { transform: rotate(-104deg); }
+/* Kody stands right of what it tells, near the screen's edge on a phone, so its answer opens to the left. */
+.is-underway.points-left .mover-kody .reply { left: auto; right: 0; transform-origin: 100% 100%; }
 .counts .kody-eyes { opacity: 0; }
 .kody-count { font: 900 24px var(--font-display); }
 
@@ -195,11 +201,11 @@
 [data-narrow] .sign-minutes { align-self: center; margin: 0; }
 
 /* The road's dashes: how far along the street the visitor is. Each is taller to the finger than it looks. */
-.progress { --up: calc(9 * var(--u)); position: absolute; inset: auto 0 0; display: flex; gap: clamp(12px, 2vw, 32px); padding-right: max(4.5rem, calc((100% - 78rem) / 2)); opacity: 0; transition: opacity 0.3s; }
+.progress { --up: calc(9 * var(--u)); position: absolute; inset: auto 0 0; display: flex; gap: clamp(8px, 2vw, 32px); padding-right: max(4.5rem, calc((100% - 78rem) / 2)); opacity: 0; transition: opacity 0.3s; }
 .is-underway .progress, .progress:focus-within { opacity: 1; }
 .is-underway .progress-part { pointer-events: auto; }
 .progress-part { flex: var(--n) 1 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 0.5vw, 8px); min-width: max-content; color: var(--color-bruma); }
-.progress-part p { grid-area: 1 / 1 / 2 / -1; align-self: end; margin-bottom: calc(var(--up) + 10px); font-size: 0.75rem; font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; }
+.progress-part p { grid-area: 1 / 1 / 2 / -1; align-self: end; margin-bottom: calc(var(--up) + 10px); font-size: clamp(0.6875rem, 3.1vw, 0.75rem); font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; }
 .progress button { grid-row: 1; position: relative; height: max(calc(38 * var(--u)), 2.75rem); padding: 0; border: 0; background: none; cursor: pointer; }
 .progress button span { position: absolute; inset: auto 0 var(--up); height: 5px; border-radius: 3px; background: var(--color-teal); opacity: 0.4; transition: background-color 0.2s, opacity 0.2s; }
 .progress .is-past span { opacity: 1; }

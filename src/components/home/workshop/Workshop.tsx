@@ -90,15 +90,15 @@ function RoomFacade({ room }: { room: Room }) {
 /** How long each part of a delivery lasts: the flight there, the package going down, the way back in, the upgrade. */
 const PHASE_MS: Record<DeliveryPhase, number> = { arriving: 3400, lowering: 1700, collected: 1300, upgraded: 3000 }
 
-/** The drone's round, while the scene around is moving. With reduced motion it stays where it starts. */
-function useDelivery(stops: number): Delivery {
+/** The drone's round, while the scene around is moving and nothing holds it. With reduced motion it stays where it starts. */
+function useDelivery(stops: number, held: boolean): Delivery {
   const alive = useAlive()
   const [delivery, advance] = useReducer((now: Delivery) => nextDelivery(now, stops), firstDelivery)
   useEffect(() => {
-    if (!alive || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!alive || held || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setTimeout(advance, PHASE_MS[delivery.phase])
     return () => clearTimeout(timer)
-  }, [alive, delivery])
+  }, [alive, held, delivery])
   return delivery
 }
 
@@ -156,7 +156,9 @@ const stopOfRoom = (place: number) => site.pillars.findIndex((pillar) => litRoom
 
 function Scene({ walk }: { walk?: StreetWalkScene }) {
   const scroller = useRef<HTMLDivElement>(null)
-  const delivery = useDelivery(workshopRooms.length)
+  // While Kody tells some rooms, the drone waits out of sight (workshop.css).
+  const lit = walk?.lit ?? null
+  const delivery = useDelivery(workshopRooms.length, lit !== null)
   // What each room has got. The package in hand counts only once it has upgraded the room.
   const packages = workshopRooms.map((_, stop) => received(delivery.done, stop, workshopRooms.length))
   const carried = packages[delivery.stop]! - (delivery.phase === 'upgraded' ? 1 : 0)
@@ -174,33 +176,31 @@ function Scene({ walk }: { walk?: StreetWalkScene }) {
   }, [walks])
 
   return (
-    <>
-      <div ref={scroller} className="scroller">
-        <div className="track">
-          <div className="city">
-            <Skyline />
-            {walk && <Skyline more />}
-          </div>
-          <div className="world">
-            <Rig />
-            <ul className="rooms" aria-label="El taller de ikoodev, de noche">
-              {workshopRooms.map((room, place) => (
-                <RoomItem
-                  key={room.id}
-                  room={room}
-                  delivery={place === delivery.stop ? delivery.phase : undefined}
-                  packages={packages[place]!}
-                  dim={walk?.lit != null && !walk.lit.includes(place)}
-                  stop={stopOfRoom(place)}
-                />
-              ))}
-            </ul>
-            {walk?.further}
-            <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} count={walk?.count} />
-          </div>
+    <div ref={scroller} className="scroller">
+      <div className="track">
+        <div className="city">
+          <Skyline />
+          {walk && <Skyline more />}
+        </div>
+        <div className="world">
+          <Rig />
+          <ul className="rooms" aria-label="El taller de ikoodev, de noche">
+            {workshopRooms.map((room, place) => (
+              <RoomItem
+                key={room.id}
+                room={room}
+                delivery={lit === null && place === delivery.stop ? delivery.phase : undefined}
+                packages={packages[place]!}
+                dim={lit !== null && !lit.includes(place)}
+                stop={stopOfRoom(place)}
+              />
+            ))}
+          </ul>
+          {walk?.further}
+          <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} count={walk?.count} />
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
