@@ -43,6 +43,7 @@ export type Room = RoomWindowLook & {
 const SKIN = { oscura: '#8d5a3b', media: '#a86f48', clara: '#c98a5e' } as const
 const HAIR = { negro: '#20130c', castano: '#4a2413', cano: '#b9b4ac' } as const
 
+/** In the order of the street, which is the pillars' (content/walk.ts): Kody tells them one after the other as it walks by. */
 export const workshopRooms: readonly Room[] = [
   {
     id: 'web',
@@ -68,15 +69,15 @@ export const workshopRooms: readonly Room[] = [
     staff: { skin: SKIN.media, hair: HAIR.negro, top: '#20a3ab', long: true, gesture: 'receives' },
   },
   {
-    id: 'codigo',
-    label: 'Código',
-    caption: 'Código: alguien programa y, de vez en cuando, voltea a saludarte.',
-    wall: '#dff1f2',
+    id: 'sistemas',
+    label: 'Sistemas',
+    caption: 'Sistemas: un panel cuyas barras suben.',
+    wall: '#8fd8dc',
     ink: '#112e43',
-    glass: '#0c2a3d',
-    reaction: { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' },
-    bubble: { title: 'Tests en verde', detail: 'todo pasa', turn: 6.4 },
-    staff: { skin: SKIN.oscura, hair: HAIR.negro, top: '#20a3ab', gesture: 'receives' },
+    glass: '#ffffff',
+    reaction: { button: 'Actualizar el panel', reply: 'Listo: el panel está al día.' },
+    visitor: { skin: SKIN.clara, hair: HAIR.cano, top: '#112e43', gesture: 'points' },
+    staff: { skin: SKIN.oscura, hair: HAIR.castano, top: '#127880', gesture: 'receives' },
   },
   {
     id: 'tutoriales',
@@ -90,15 +91,15 @@ export const workshopRooms: readonly Room[] = [
     staff: { skin: SKIN.clara, hair: HAIR.negro, top: '#ffffff', long: true, gesture: 'receives' },
   },
   {
-    id: 'sistemas',
-    label: 'Sistemas',
-    caption: 'Sistemas: un panel cuyas barras suben.',
-    wall: '#8fd8dc',
+    id: 'codigo',
+    label: 'Código',
+    caption: 'Código: alguien programa y, de vez en cuando, voltea a saludarte.',
+    wall: '#dff1f2',
     ink: '#112e43',
-    glass: '#ffffff',
-    reaction: { button: 'Actualizar el panel', reply: 'Listo: el panel está al día.' },
-    visitor: { skin: SKIN.clara, hair: HAIR.cano, top: '#112e43', gesture: 'points' },
-    staff: { skin: SKIN.oscura, hair: HAIR.castano, top: '#127880', gesture: 'receives' },
+    glass: '#0c2a3d',
+    reaction: { button: 'Saludar a quien programa', reply: '¡Hola! Gracias por pasar.' },
+    bubble: { title: 'Tests en verde', detail: 'todo pasa', turn: 6.4 },
+    staff: { skin: SKIN.oscura, hair: HAIR.negro, top: '#20a3ab', gesture: 'receives' },
   },
   {
     id: 'despliegue',

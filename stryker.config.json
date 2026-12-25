@@ -14,7 +14,7 @@
     "src/lib/gaze.ts",
     "src/lib/delivery.ts",
     "src/lib/companion.ts",
-    "src/lib/stage.ts",
+    "src/lib/walk.ts",
     "src/lib/logo.ts",
     "src/lib/sky.ts",
     "src/lib/sun.ts",
