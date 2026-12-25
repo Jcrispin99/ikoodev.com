@@ -28,6 +28,8 @@ const pillars = [[0, 1, 2], [3], [4, 5]] as const
 const stopsFor = (screen: Screen) => stopsOf({ pillars, steps: 4, narrow: isNarrow(screen) })
 /** Where a place of the street falls across the screen, in pixels. */
 const across = (x: number, frame: View, screen: Screen) => screen.width / 2 + (x - frame.middle) * frame.zoom * screen.unit
+/** Kody's two sides on the screen: it does not shrink with the street. */
+const sides = (frame: View, screen: Screen) => [-36, 36].map((side) => across(frame.kody, frame, screen) + side * frame.size * screen.unit) as [number, number]
 const texts = (n: number, tall = 200) => Array.from({ length: n }, () => tall)
 
 describe('what stands along the street', () => {
@@ -54,28 +56,6 @@ describe('the stops of the walk', () => {
   it('are the pillars, the steps and the meetings, in the order of the street', () => {
     const stops = stopsFor(desktop)
     expect(stops.map((stop) => stop.things)).toEqual([...pillars.map((lit) => roomSpan(lit)), ...[0, 1, 2, 3].map(boardSpan), signsSpan(false)])
-    stops.slice(1).forEach((stop, i) => expect(stop.kody).toBeGreaterThan(stops[i]!.kody))
-  })
-
-  it('have Kody stand just past what it tells, pointing back at it, clear of its middle', () => {
-    for (const { things, kody, points } of stopsFor(desktop).slice(0, -1)) {
-      expect(kody).toBeGreaterThan(things.right)
-      expect(kody - things.right).toBeLessThan(60)
-      expect(points).toBe('left')
-    }
-  })
-
-  it('have Kody stop before the meeting signs and point on at them', () => {
-    const last = stopsFor(desktop).at(-1)!
-    expect(last.kody).toBeLessThan(last.things.left)
-    expect(last.points).toBe('right')
-  })
-
-  it('have Kody stand under the meeting board where it is one', () => {
-    const last = stopsFor(phone).at(-1)!
-    expect(last.kody).toBeGreaterThan(last.things.left)
-    expect(last.kody).toBeLessThan(last.things.right)
-    expect(last.points).toBe('right')
   })
 })
 
@@ -105,14 +85,35 @@ describe('what the visitor sees at each stop', () => {
     expect(street!.kody).toBeLessThan(640)
   })
 
-  it.each(Object.entries(screens))('fits what Kody tells, and Kody, across a %s', (_, screen) => {
+  describe.each(Object.entries(screens))('on a %s', (_, screen) => {
     const stops = stopsFor(screen)
     const frames = framesOf(stops, texts(8, 120), screen).slice(1)
-    frames.forEach((frame, i) => {
-      const { things, kody } = stops[i]!
-      expect(across(Math.min(things.left, kody - 40), frame, screen), `stop ${i} left`).toBeGreaterThanOrEqual(0)
-      expect(across(Math.max(things.right, kody + 40), frame, screen), `stop ${i} right`).toBeLessThanOrEqual(screen.width)
+
+    it('fits what Kody tells, and Kody, across the screen', () => {
+      frames.forEach((frame, i) => {
+        const [left, right] = sides(frame, screen)
+        expect(Math.min(across(stops[i]!.things.left, frame, screen), left), `stop ${i} left`).toBeGreaterThanOrEqual(0)
+        expect(Math.max(across(stops[i]!.things.right, frame, screen), right), `stop ${i} right`).toBeLessThanOrEqual(screen.width)
+      })
     })
+
+    it('has Kody stand just past what it tells, at the same distance on the screen, so it can point back at it', () => {
+      frames.slice(0, -1).forEach((frame, i) => expect(across(frame.kody, frame, screen) - across(stops[i]!.things.right, frame, screen)).toBeCloseTo(39 * screen.unit))
+    })
+
+    it('has Kody walk always onward', () => {
+      frames.slice(1).forEach((frame, i) => expect(frame.kody).toBeGreaterThan(frames[i]!.kody))
+    })
+  })
+
+  it('has Kody stop before the meeting signs, clear of them', () => {
+    const frame = framesOf(stopsFor(desktop), texts(8), desktop).at(-1)!
+    expect(sides(frame, desktop)[1]).toBeLessThan(across(signsSpan(false).left, frame, desktop))
+  })
+
+  it('has Kody stand under the middle of the meeting board where it is one', () => {
+    const { left, right } = signsSpan(true)
+    expect(framesOf(stopsFor(phone), texts(8), phone).at(-1)!.kody).toBe((left + right) / 2)
   })
 
   it('comes a little closer than the hero where there is room, and never closer than that', () => {
@@ -126,13 +127,14 @@ describe('what the visitor sees at each stop', () => {
     expect(first!.middle).toBeGreaterThan(352)
   })
 
-  it('centres what it tells everywhere else', () => {
+  it('centres what it tells, with Kody, everywhere else', () => {
     const stops = stopsFor(desktop)
     const frames = framesOf(stops, texts(8), desktop)
-    const { things, kody } = stops[4]!
-    expect(frames[5]!.middle).toBeCloseTo((things.left + kody + 40) / 2)
-    const last = stops[7]!
-    expect(frames[8]!.middle).toBeCloseTo((last.kody - 40 + last.things.right) / 2)
+    const [board, signs] = [frames[5]!, frames[8]!]
+    expect(across(stops[4]!.things.left, board, desktop)).toBeCloseTo(1440 - sides(board, desktop)[1], -0.5)
+    expect(sides(signs, desktop)[0]).toBeCloseTo(1440 - across(stops[7]!.things.right, signs, desktop), -0.5)
+    const under = framesOf(stopsFor(phone), texts(8), phone).at(-1)!
+    expect(under.middle).toBe(under.kody)
   })
 
   it.each(Object.entries(screens))('leaves each text room between the header and the street on a %s', (_, screen) => {

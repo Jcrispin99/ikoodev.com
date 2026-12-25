@@ -16,8 +16,8 @@ export type Span = { readonly left: number; readonly right: number }
 /** The hero's pinned screen: its size in pixels, and how many of them a street unit takes. */
 export type Screen = { readonly width: number; readonly height: number; readonly unit: number }
 
-/** Where Kody stops: what it tells there, how high that reaches over the ground, where it stands and which way it points. */
-export type Stop = { readonly things: Span; readonly tall: number; readonly kody: number; readonly points: 'left' | 'right' }
+/** Where Kody stops: what it tells there, how high that reaches over the ground, and which side of it Kody stands on (or right under its middle). */
+export type Stop = { readonly things: Span; readonly tall: number; readonly kody: 'before' | 'under' | 'past' }
 
 /** The street as seen: the spot in the middle of the screen, how close, where Kody stands and how big (1: as drawn). */
 export type View = { readonly middle: number; readonly zoom: number; readonly kody: number; readonly size: number }
@@ -57,8 +57,8 @@ const ROOMS = { left: 64, width: 192, tall: 284 }
 const BOARDS = { left: 1380, every: 340, width: 240, tall: 262 }
 /** The three meeting signs side by side, or stacked on one board over Kody's head. */
 const SIGNS = {
-  wide: { things: { left: 2870, right: 3746 }, tall: 240, kody: 2800 },
-  narrow: { things: { left: 2860, right: 3220 }, tall: 390, kody: 2940 },
+  wide: { things: { left: 2870, right: 3746 }, tall: 240, kody: 'before' },
+  narrow: { things: { left: 2860, right: 3220 }, tall: 390, kody: 'under' },
 } as const
 
 /** Below this width the three signs do not fit side by side. */
@@ -78,16 +78,13 @@ export function boardSpan(step: number): Span {
 
 export const signsSpan = (narrow: boolean): Span => SIGNS[narrow ? 'narrow' : 'wide'].things
 
-/** How far past what it tells Kody stops, so it covers none of it and can point back at it. */
-const PAST = 34
-
 /** `pillars`: the rooms each one lights, by their place on the street. */
 export function stopsOf({ pillars, steps, narrow }: { pillars: readonly (readonly number[])[]; steps: number; narrow: boolean }): Stop[] {
-  const pastIt = (things: Span, tall: number): Stop => ({ things, tall, kody: things.right + PAST, points: 'left' })
+  const pastIt = (things: Span, tall: number): Stop => ({ things, tall, kody: 'past' })
   return [
     ...pillars.map((rooms) => pastIt(roomSpan(rooms), ROOMS.tall)),
     ...Array.from({ length: steps }, (_, step) => pastIt(boardSpan(step), BOARDS.tall)),
-    { ...SIGNS[narrow ? 'narrow' : 'wide'], points: 'right' },
+    SIGNS[narrow ? 'narrow' : 'wide'],
   ]
 }
 
@@ -119,25 +116,36 @@ const FARTHEST = 0.5
 const ACROSS = 0.94
 /** Pixels between the text and what it tells, at least. */
 const AIR = 20
-/** Half of Kody, arm included. */
-const HALF_KODY = 40
+/**
+ * How far from the edge of what it tells Kody stands: just past it, to point back at it, or clear of it, before.
+ * As seen: Kody does not shrink with the street, so on the street it is more the farther we are.
+ */
+const GAP = { before: -80, under: 0, past: 39 } as const
+/** Half of Kody, as seen. */
+const HALF_KODY = (KODY.width / 2) * GROWN
 /** How much we may see left of where the street starts. */
 const BEFORE_STREET = 20
 
 /** How far the hero's street reaches below what stands on it. */
 const SIDEWALK = STREET.height - STREET.ground
 
-/** The street from a stop whose text is `text` pixels tall: as close as lets both what is told and the text fit. */
+/** The street from a stop whose text is `text` pixels tall: as close as lets both what is told, with Kody beside it, and the text fit. */
 function frameOf({ things, tall, kody }: Stop, text: number, { width, height, unit }: Screen): Frame {
-  const told = { left: Math.min(things.left, kody - HALF_KODY), right: Math.max(things.right, kody + HALF_KODY) }
+  const gap = GAP[kody]
+  const beside = Math.sign(gap) * (Math.abs(gap) + HALF_KODY)
   const above = height - HEADER - SIDEWALK * unit
-  const zoom = clamp(Math.min((ACROSS * width) / (unit * (told.right - told.left)), (above - text - 2 * AIR) / (unit * tall)), FARTHEST, CLOSEST)
-  const half = width / (2 * unit * zoom)
+  const zoom = clamp(
+    Math.min(((ACROSS * width) / unit - Math.abs(beside)) / (things.right - things.left), (above - text - 2 * AIR) / (unit * tall)),
+    FARTHEST,
+    CLOSEST,
+  )
+  const centre = (things.left + things.right) / 2
+  const edge = { before: things.left, under: centre, past: things.right }[kody]
   const free = above - tall * zoom * unit
   return {
-    middle: Math.max((told.left + told.right) / 2, half - BEFORE_STREET),
+    middle: Math.max(centre + beside / (2 * zoom), width / (2 * unit * zoom) - BEFORE_STREET),
     zoom,
-    kody,
+    kody: edge + gap / zoom,
     size: GROWN,
     textTop: HEADER + Math.max((free - text) / 2, 0),
   }

@@ -1,24 +1,25 @@
 import { Hero } from '../components/home/Hero'
 import { Projects } from '../components/home/Projects'
 import { Closing, Faq, Meetings, Pillars, ProcessSteps } from '../components/home/Sections'
-import { KodyStage, useStage } from '../components/stage/KodyStage'
+import { StreetWalk } from '../components/home/walk/StreetWalk'
+import { useCanWalk } from '../components/home/walk/useWalk'
 import { projects } from '../content/projects'
 import { siteVisibility, visibleProjects } from '../lib/projects'
 
 export function HomePage() {
-  const staged = useStage()
+  const walks = useCanWalk()
   const work = <Projects projects={visibleProjects(projects, siteVisibility)} />
   return (
     <>
       <title>ikoodev · Desarrollo de software a medida y tutoriales</title>
-      <Hero staged={staged} />
-      {staged ? (
+      {walks ? (
         <>
-          <KodyStage />
+          <StreetWalk />
           {work}
         </>
       ) : (
         <>
+          <Hero />
           <Pillars />
           {work}
           <ProcessSteps />

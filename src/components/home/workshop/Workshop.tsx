@@ -1,8 +1,10 @@
 // The night workshop: a row of lit rooms, one per thing ikoodev does, on a
 // street that scrolls sideways on phones. Everything is measured in --u (one
-// unit of a 1280-wide drawing), so it scales as one picture.
-import { useEffect, useReducer, useRef, type CSSProperties } from 'react'
-import { handoverMark } from '../../../content/stage'
+// unit of a 1280-wide drawing), so it scales as one picture. On the walk
+// (components/home/walk/) the street goes on past the rooms, and moves by.
+import { useEffect, useReducer, useRef, type CSSProperties, type ReactNode } from 'react'
+import { litRooms } from '../../../content/walk'
+import { site } from '../../../content/site'
 import { upgradeLabel, workshopRooms, type Room } from '../../../content/workshop'
 import { firstDelivery, nextDelivery, received, version, type Delivery, type DeliveryPhase } from '../../../lib/delivery'
 import { Check } from '../../ui/icons'
@@ -29,12 +31,13 @@ const LowSun = ({ when, x }: { when: 'dawn' | 'dusk'; x: number }) => (
 
 /**
  * The city behind, in three rows that fade into the sky the farther they stand, with roofs, an antenna
- * that sends its signal, and a few lit windows. Its colours follow the hero's sky (workshop.css).
+ * that sends its signal, and a few lit windows. Its colours follow the hero's sky (workshop.css). `more`: the
+ * blocks further along, without the sun, since there is only one.
  */
-const Skyline = () => (
-  <svg className="skyline" viewBox="0 0 1280 366" preserveAspectRatio="none" aria-hidden="true">
-    <LowSun when="dawn" x={400} />
-    <LowSun when="dusk" x={860} />
+const Skyline = ({ more = false }: { more?: boolean }) => (
+  <svg className={`skyline${more ? ' skyline-more' : ''}`} viewBox="0 0 1280 366" preserveAspectRatio="none" aria-hidden="true">
+    {!more && <LowSun when="dawn" x={400} />}
+    {!more && <LowSun when="dusk" x={860} />}
     <path
       className="city-far"
       d="M0 366V150h40v-50h24v50h50V60h22V26h8v34h28v90h60v-44h40v64h70V96h50v-24h30v24h40v124h80V104h60V48h18v56h40v84h70v-50h60v34h90V76h40V36h16v40h50v110h80v-64h70v56h60V112h50V80h40v66h80V366z"
@@ -57,39 +60,24 @@ const Skyline = () => (
   </svg>
 )
 
-/** The cornice over the rooms and the lamp posts at both ends, in two halves that part with their rooms. */
+/** The cornice over the rooms and the lamp posts at both ends. */
 const Rig = () => (
-  <>
-    <svg className="rig part-left" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
-      <path d="M40 92h600" strokeWidth="10" />
-      <path d="M30 380V120" strokeWidth="7" />
-      <path d="M18 128h28" strokeWidth="5" />
-    </svg>
-    <svg className="rig part-right" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
-      <path d="M640 92h600" strokeWidth="10" />
-      <path d="M1250 380V120" strokeWidth="7" />
-      <path d="M1234 128h28" strokeWidth="5" />
-    </svg>
-  </>
+  <svg className="rig" viewBox="0 0 1280 440" aria-hidden="true" fill="none" stroke={DARK}>
+    <path d="M40 92h1200" strokeWidth="10" />
+    <path d="M30 380V120M1250 380V120" strokeWidth="7" />
+    <path d="M18 128h28M1234 128h28" strokeWidth="5" />
+  </svg>
 )
 
-/** The sign over a room: its name in capitals, squeezed to fit (`width`), centred at (96, 40) of the facade. */
-export const roomSign = (room: Room) => {
+/** A room's front: its wall, its sign (its name in capitals, squeezed to fit), its window. */
+function RoomFacade({ room }: { room: Room }) {
   const label = room.label.toUpperCase()
-  return { label, width: Math.min(156, label.length * 15) }
-}
-
-/** A room's front: its wall, its sign, its window. The stage's cards draw it without the sign, which they paint in the brand's font. */
-export function RoomFacade({ room, signed = true }: { room: Room; signed?: boolean }) {
-  const { label, width } = roomSign(room)
   return (
     <svg className="facade" viewBox="0 0 192 270" aria-hidden="true">
       <rect y="0" width="192" height="270" fill={room.wall} />
-      {signed && (
-        <text className="room-sign" x="96" y="40" textAnchor="middle" textLength={width} lengthAdjust="spacingAndGlyphs" fill={room.ink}>
-          {label}
-        </text>
-      )}
+      <text className="room-sign" x="96" y="40" textAnchor="middle" textLength={Math.min(156, label.length * 15)} lengthAdjust="spacingAndGlyphs" fill={room.ink}>
+        {label}
+      </text>
       <rect x="28" y="50" width="136" height="3" rx="1.5" fill={room.ink} opacity="0.3" />
       <rect x="14" y="62" width="164" height="176" rx="10" fill={room.glass} />
       <Drawing room={room.id} x={14} y={62} width={164} height={176} />
@@ -116,14 +104,14 @@ function useDelivery(stops: number): Delivery {
 
 /**
  * `delivery`: what the drone is doing at this room right now, if it is here. `packages`: how many it has got so far.
- * `side`: the half of the street it parts toward when the hero opens.
+ * `dim`: Kody is telling something else. `stop`: the walk's stop that tells it.
  */
-function RoomItem({ room, delivery, packages, side }: { room: Room; delivery?: DeliveryPhase; packages: number; side: 'left' | 'right' }) {
+function RoomItem({ room, delivery, packages, dim, stop }: { room: Room; delivery?: DeliveryPhase; packages: number; dim: boolean; stop: number }) {
   const [reacting, react] = useReaction()
   const state = `${delivery ? ` is-${delivery}` : ''}${reacting || delivery === 'upgraded' ? ' is-reacting' : ''}`
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li {...handoverMark('room')} className={`room room-${room.id} part-${side} sees-you${state}`} style={turn}>
+    <li data-stop={stop} className={`room room-${room.id} sees-you${state}${dim ? ' is-dim' : ''}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
@@ -157,52 +145,69 @@ function RoomItem({ room, delivery, packages, side }: { room: Room; delivery?: D
   )
 }
 
-function Scene() {
+/**
+ * What the walk changes on the street: the rooms being told, by their place (`null`: none in particular, so all are
+ * lit), the number on Kody's screen, and what stands further along (`children`).
+ */
+export type StreetWalkScene = { lit: readonly number[] | null; count?: number; further: ReactNode }
+
+/** The stop of the walk that tells a room: its pillar's. */
+const stopOfRoom = (place: number) => site.pillars.findIndex((pillar) => litRooms(pillar.id).includes(place))
+
+function Scene({ walk }: { walk?: StreetWalkScene }) {
   const scroller = useRef<HTMLDivElement>(null)
   const delivery = useDelivery(workshopRooms.length)
   // What each room has got. The package in hand counts only once it has upgraded the room.
   const packages = workshopRooms.map((_, stop) => received(delivery.done, stop, workshopRooms.length))
   const carried = packages[delivery.stop]! - (delivery.phase === 'upgraded' ? 1 : 0)
 
-  // On narrow screens the street is wider than the screen: start with the coder in the middle.
+  // On narrow screens the street is wider than the screen: start with the coder in the middle. The walk moves it itself.
+  const walks = walk !== undefined
   useEffect(() => {
     const box = scroller.current
     const coder = box?.querySelector<HTMLElement>('.room-codigo')
-    if (!box || !coder || box.scrollWidth <= box.clientWidth) return
+    if (walks || !box || !coder || box.scrollWidth <= box.clientWidth) return
     // Measured on screen: offsetLeft would count from the row of rooms, which starts 64 units into the street.
     const room = coder.getBoundingClientRect()
     const view = box.getBoundingClientRect()
     box.scrollLeft += room.left + room.width / 2 - (view.left + view.width / 2)
-  }, [])
+  }, [walks])
 
   return (
     <>
       <div ref={scroller} className="scroller">
         <div className="track">
-          <Skyline />
-          <Rig />
-          <ul className="rooms" aria-label="El taller de ikoodev, de noche">
-            {workshopRooms.map((room, stop) => (
-              <RoomItem
-                key={room.id}
-                room={room}
-                delivery={stop === delivery.stop ? delivery.phase : undefined}
-                packages={packages[stop]!}
-                side={stop < workshopRooms.length / 2 ? 'left' : 'right'}
-              />
-            ))}
-          </ul>
-          <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} />
+          <div className="city">
+            <Skyline />
+            {walk && <Skyline more />}
+          </div>
+          <div className="world">
+            <Rig />
+            <ul className="rooms" aria-label="El taller de ikoodev, de noche">
+              {workshopRooms.map((room, place) => (
+                <RoomItem
+                  key={room.id}
+                  room={room}
+                  delivery={place === delivery.stop ? delivery.phase : undefined}
+                  packages={packages[place]!}
+                  dim={walk?.lit != null && !walk.lit.includes(place)}
+                  stop={stopOfRoom(place)}
+                />
+              ))}
+            </ul>
+            {walk?.further}
+            <Street drone={{ stop: delivery.stop, phase: delivery.phase, carries: version(carried) }} count={walk?.count} />
+          </div>
         </div>
       </div>
     </>
   )
 }
 
-export function Workshop() {
+export function Workshop({ walk }: { walk?: StreetWalkScene }) {
   return (
     <LiveScene name="el taller" className="workshop">
-      <Scene />
+      <Scene walk={walk} />
     </LiveScene>
   )
 }

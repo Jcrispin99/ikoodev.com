@@ -81,8 +81,8 @@ const GLYPHS: Record<Glyph, ReactNode> = {
   ),
 }
 
-/** Kody's head: antenna, a screen for a face whose eyes follow you, "¡Hola!" when it greets, a picture when it tells. */
-const KodyHead = ({ shows }: { shows?: Glyph }) => (
+/** Kody's head: antenna, a screen for a face whose eyes follow you, "¡Hola!" when it greets, a picture or a number when it tells. */
+const KodyHead = ({ shows, count }: { shows?: Glyph; count?: number }) => (
   <g className="kody-head">
     <path d="M32 0v12" stroke={DARK} strokeWidth="3" />
     <circle className="kody-light" cx="32" cy="4" r="5" fill={INK.brillo} stroke={DARK} strokeWidth="2" />
@@ -96,23 +96,30 @@ const KodyHead = ({ shows }: { shows?: Glyph }) => (
     </g>
     <text className="kody-hello" x="32" y="36" textAnchor="middle" fill={INK.brillo}>¡Hola!</text>
     {shows && <g className="kody-glyph" fill={INK.brillo}>{GLYPHS[shows]}</g>}
+    {count && <text className="kody-count" x="32" y="40" textAnchor="middle" fill={INK.brillo}>{count}</text>}
   </g>
 )
 
-/** Kody: ikoodev's mascot. A screen for a face, the logo's ">" on the chest, a little taller than people. */
-export function Kody({ shows }: { shows?: Glyph }) {
+/** Kody: ikoodev's mascot. A screen for a face, the logo's ">" on the chest, a little taller than people. `count`: a number instead of its eyes. */
+export function Kody({ shows, count }: { shows?: Glyph; count?: number }) {
   return (
-    <svg className="kody" viewBox="-14 -2 80 120" aria-hidden="true">
+    <svg className={`kody${count ? ' counts' : ''}`} viewBox="-14 -2 80 120" aria-hidden="true">
       <g className="kody-body">
-        <Limb d="M54 66l10 22" />
-        <rect x="16" y="92" width="11" height="18" rx="4" fill={DARK} />
-        <rect x="37" y="92" width="11" height="18" rx="4" fill={DARK} />
-        <rect x="10" y="106" width="20" height="10" rx="5" fill={INK.teal} stroke={DARK} strokeWidth="3" />
-        <rect x="33" y="106" width="20" height="10" rx="5" fill={INK.teal} stroke={DARK} strokeWidth="3" />
+        <g className="kody-arm-right">
+          <Limb d="M54 66l10 22" />
+        </g>
+        <g className="kody-leg-a">
+          <rect x="16" y="92" width="11" height="18" rx="4" fill={DARK} />
+          <rect x="10" y="106" width="20" height="10" rx="5" fill={INK.teal} stroke={DARK} strokeWidth="3" />
+        </g>
+        <g className="kody-leg-b">
+          <rect x="37" y="92" width="11" height="18" rx="4" fill={DARK} />
+          <rect x="33" y="106" width="20" height="10" rx="5" fill={INK.teal} stroke={DARK} strokeWidth="3" />
+        </g>
         <rect x="27" y="48" width="10" height="10" fill={DARK} />
         <rect x="8" y="56" width="48" height="40" rx="12" fill={INK.teal} stroke={DARK} strokeWidth="4" />
         <path d="M26 67l10 9-10 9" {...line(4, DARK)} />
-        <KodyHead shows={shows} />
+        <KodyHead shows={shows} count={count} />
         <g className="kody-arm">
           <Limb d="M10 66L0 88" />
         </g>
@@ -196,8 +203,9 @@ function MoverItem({ mover, state = '', style, children }: { mover: Mover; state
   )
 }
 
-export function Street({ drone }: { drone: DroneRound }) {
-  const pictures: Record<MoverId, ReactNode> = { kody: <Kody />, robot: <DeliveryRobot />, dron: <Drone carries={drone.carries} /> }
+/** `count`: the number on Kody's screen, while it counts a step of the walk. */
+export function Street({ drone, count }: { drone: DroneRound; count?: number }) {
+  const pictures: Record<MoverId, ReactNode> = { kody: <Kody count={count} />, robot: <DeliveryRobot />, dron: <Drone carries={drone.carries} /> }
   const round = { state: ` is-${drone.phase}`, style: { '--at': overBusiness(drone.stop) } as CSSProperties }
   return (
     <ul className="street" aria-label="En la calle" {...kodyStage}>

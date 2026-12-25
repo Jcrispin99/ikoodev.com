@@ -1,9 +1,9 @@
-/* The hero: our logo over the night workshop, opened by scrolling.
+/* The hero: our logo over the night workshop, and the street Kody walks down.
    Same language as Reeleando's street (flat drawing, everything measured in --u,
    motion in transform and opacity only), in ikoodev's colours.
    The still picture is the opened one: the offer between the logo's brackets, the
-   rooms in a row. Scrolling plays it from the closed logo where the browser has
-   scroll-driven animation and the visitor has not asked for less motion. */
+   rooms in a row. The walk (`is-walk`, components/home/walk/) plays it from the
+   closed logo as the page scrolls, and goes on down the street. */
 
 .hero {
   --edge: max(clamp(20px, 5vw, 40px), calc((100vw - 78rem) / 2 + 40px));
@@ -22,15 +22,6 @@
      words, and up a little: in the logo's box they sit low, under the dot of the i. */
   --spread: calc(var(--words-w) / 2 + var(--mark-gap) + var(--bracket-w) / 2 - var(--mark-w) * 0.405);
   --lift: calc(var(--mark-h) * -0.148);
-  /* How far the rooms part when the hero opens: one room each way. */
-  --part: calc(192 * var(--u));
-  /* Kody out of the i: from the i's feet down to the street's (the logo sits centred in the room the street
-     leaves), and the spot on the street under the i where the street's Kody lands. The i's dot is 0.2179 of the
-     logo's width left of the screen's middle, and the screen's middle is, on the street: the coder's room (544,
-     where a phone starts), the street's middle (640, where it all fits), or anywhere between (where it scrolls
-     but cannot reach the coder). */
-  --fall: calc(50svh + 175 * var(--u) - var(--mark-h) / 2);
-  --land: calc(clamp(544 * var(--u), 50cqw, var(--wide) / 2) - var(--mark-w) * 0.2179 - 36 * var(--u));
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -50,8 +41,7 @@
 .hero-pin > :not(.sky) { position: relative; }
 
 /* The logo's three pieces and the words share one cell, centred: drawn over each other the pieces are the logo. */
-/* Above the workshop, so Kody jumping out of the i falls in front of the rooms to the sidewalk. */
-.hero-mark { z-index: 1; display: grid; place-items: center; margin-top: clamp(16px, 4svh, 44px); }
+.hero-mark { display: grid; place-items: center; margin-top: clamp(16px, 4svh, 44px); }
 .hero-mark > * { grid-area: 1 / 1; }
 .mark { width: var(--mark-w); height: auto; overflow: visible; pointer-events: none; }
 .mark-open { transform: translate(calc(-1 * var(--spread)), var(--lift)); }
@@ -64,9 +54,6 @@
 .i-stem { transform-origin: 50% 100%; }
 .i-dot { transform-origin: center; }
 .i-eyes { fill: var(--mark-eyes); transform-origin: center; transform: scaleY(0); }
-.mark-box { position: relative; width: var(--mark-w); aspect-ratio: 2412 / 1036; pointer-events: none; }
-.mark-kody { position: absolute; opacity: 0; transform-origin: 50% 98%; }
-.mark-kody .kody-arm { transform: rotate(122deg); }
 
 .hero-words { display: grid; justify-items: center; gap: clamp(10px, 1.6svh, 16px); width: var(--words-w); text-align: center; }
 .hero-title { font-size: clamp(1.75rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.01em; text-wrap: balance; }
@@ -77,98 +64,151 @@
 .hero-tagline { margin-top: clamp(12px, 2.6svh, 28px); color: var(--sky-soft); font-size: 1rem; text-align: center; }
 .sky-note { margin-top: 0.35rem; color: var(--sky-soft); font-size: 0.875rem; text-align: center; }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* The hero stays on screen for a screen and a bit of scrolling, and plays the opening along it. The stage
-       that follows knows its height too: it pulls up under the hero's last stretch (below). */
-    .hero, .kody-stage { --hero-h: 215svh; }
-    .hero { height: var(--hero-h); view-timeline: --hero-open block; }
-    .hero-pin { position: sticky; top: 0; height: 100svh; }
-    /* The logo and the tagline sit in the middle of the room the street leaves. */
-    .hero-mark, .hero .workshop { margin-top: auto; }
-    .mark-open, .mark-close, .mark-name, .hero-words, .hero .part-left, .hero .part-right {
-      animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
-      animation-fill-mode: both;
-      animation-timeline: --hero-open;
-    }
-    .mark-open, .mark-close { animation-name: logo-shut; animation-range: contain 0% contain 45%; }
-    .mark-name { animation-name: name-shown; animation-range: contain 0% contain 26%; }
-    .hero-words { animation-name: words-hidden; animation-range: contain 20% contain 52%; }
-    .hero .part-left { animation-name: part-left; animation-range: contain 30% contain 92%; }
-    .hero .part-right { animation-name: part-right; animation-range: contain 30% contain 92%; }
-    /* Pausing the workshop's motion must not stop the scroll. */
-    .hero .is-still .part-left, .hero .is-still .part-right { animation-play-state: running !important; }
+/* ---------- The walk (components/home/walk/, lib/walk.ts) ----------
+   The hero's screen stays put while the page scrolls down the way under it: first the logo opens, then a stretch
+   per stop. The component moves what follows the scroll (the street, the city, Kody and its feet) and says how far
+   the logo has opened (--open, 0 to 1); the classes say where Kody is and what it does. */
+.is-walk { --stop: 65svh; --robot-turns: 330; }
+.is-walk[data-narrow] { --stop: 47svh; }
+.is-walk .hero-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+/* The logo and the tagline sit in the middle of the room the street leaves. */
+.is-walk :is(.hero-mark, .workshop) { margin-top: auto; }
+/* The robot turns back (--robot-turns) before the spot where Kody lands and waits. `walk-open` also keeps the opened hero on screen for a while before Kody sets off. */
+.walk-open { height: 100svh; margin-bottom: 40svh; }
+.walk-mark { height: var(--stop); /* a link to a stop (/#proceso) lands right on it */ scroll-margin-top: calc(100svh - var(--stop) / 2); }
 
-    /* The i turns into Kody: its stem widens into Kody's body and fades, its dot shrinks into the antenna light,
-       Kody waves, then jumps down into the street, where the street's Kody lands under it and walks to the middle
-       as the rooms part. Until then the street has no Kody: there is only ever one. */
-    .mark-i { opacity: 1; }
-    .mark-i, .i-stem, .i-dot, .mark-kody, .hero .mover-kody .walker {
-      /* The street's stroll gives the walker a 22 s endless loop: the scroll owns it here. */
-      animation-duration: auto;
-      animation-delay: 0s;
-      animation-iteration-count: 1;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --hero-open;
-    }
-    .mark-i { animation-name: i-goes; animation-range: contain 2% contain 12%; }
-    .i-stem { animation-name: stem-widens; animation-range: contain 2% contain 12%; }
-    .i-dot { animation-name: dot-shrinks; animation-range: contain 2% contain 12%; }
-    .mark-kody { animation-name: kody-from-i; animation-range: contain 2% contain 36%; }
-    .mark-kody .kody-arm { animation: kody-wave 0.4s ease-in-out infinite alternate; }
-    .hero .i-eyes { animation: i-peeks 8s ease-in-out 2s infinite; }
-    .hero .mover-kody .walker { animation-name: kody-lands; animation-range: contain 35% contain 92%; }
-    /* Pointing at Kody, focusing it or pausing the workshop must not stop it following the scroll. */
-    .hero .street .mover-kody .walker, .hero .is-still .mover-kody .walker { animation-play-state: running !important; }
+/* The logo opens: each piece plays its part of --open, from `--from` on, as a paused animation set to that instant. */
+.is-walk :is(.mark-open, .mark-close, .mark-name, .hero-words, .mark-i, .i-stem, .i-dot) {
+  animation: 1s linear calc((var(--from) - var(--open, 0)) * 1s) both paused;
+}
+.is-walk :is(.mark-open, .mark-close, .mark-name, .hero-words) { animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+.is-walk :is(.mark-open, .mark-close) { --from: 0; animation-name: logo-shut; animation-duration: 0.45s; }
+.is-walk .mark-name { --from: 0; animation-name: name-shown; animation-duration: 0.26s; }
+.is-walk .hero-words { --from: 0.2; animation-name: words-hidden; animation-duration: 0.32s; }
+/* The i turns into Kody: its stem widens into Kody's body and fades, its dot shrinks into the antenna light. */
+.is-walk .mark-i { opacity: 1; }
+.is-walk :is(.mark-i, .i-stem, .i-dot) { --from: 0.02; animation-duration: 0.1s; }
+.is-walk .mark-i { animation-name: i-goes; }
+.is-walk .i-stem { animation-name: stem-widens; }
+.is-walk .i-dot { animation-name: dot-shrinks; }
+.is-walk .i-eyes { animation: i-peeks 8s ease-in-out 2s infinite; }
+/* Once Kody sets off, the hero's words leave their place to what it tells. */
+.is-walk :is(.hero-mark, .hero-tagline, .sky-note) { transition: opacity 0.3s; }
+.is-underway :is(.hero-mark, .hero-tagline, .sky-note) { opacity: 0; pointer-events: none; }
 
-    /* When Kody's 3D stage follows (Hero.tsx, `staged`), the hero hands its street over to the stage, so there is
-       one Kody and one scene. Kody out of the i falls to the street and walks to its middle as the rooms part; the
-       street's own Kody stays away. Then the hero, still on screen, fades: the stage has slid under it (pulled up
-       by the hero's last stretch) and shows the same street in 3D, its Kody and cards exactly on the drawn ones
-       (StageCanvas measures them), and takes it on from there. The sky's colour moves to the pinned screen, so
-       the hero's own box can let the stage through. */
-    .hero.is-staged { z-index: 1; background: none; pointer-events: none; }
-    .hero.is-staged .hero-pin {
-      background: var(--sky-3);
-      pointer-events: auto;
-      animation: hero-hands-over linear both;
-      animation-timeline: --hero-open;
-      animation-range: contain 82% contain 100%;
-    }
-    .hero.is-staged + .kody-stage { margin-top: calc(-1 * var(--hero-h) + 0.82 * (var(--hero-h) - 100svh)); }
-    .hero.is-staged .part-left, .hero.is-staged .part-right { animation-range: contain 30% contain 78%; }
-    .hero.is-staged .mark-kody { animation-name: kody-to-street; animation-range: contain 2% contain 80%; }
-    .hero.is-staged .mover-kody { visibility: hidden; }
-    .hero.is-staged .mover-kody .walker { animation: none; }
-  }
+/* The street moves by itself, not with a sideways scroll, and goes past the screen on both sides. It is over the
+   logo, so Kody jumping out of the i falls in front of the rooms to the sidewalk. */
+.is-walk .workshop { z-index: 1; }
+.is-walk :is(.scroller, .street) { overflow: visible; }
+.is-walk .track { margin-inline: 0; }
+.is-walk .city { left: calc(50cqw - var(--wide) / 2); }
+.city .skyline-more { left: 100%; }
+.is-walk :is(.world, .signs-street) { transform-origin: 0 calc(366 * var(--u)); }
+.is-walk .mover-kody .walker { animation: none; transform-origin: 57.5% 98.33%; }
+/* Only while they move: a drawing kept as a layer is blurry once it has grown. */
+.walk-waves .mover-kody .walker, .walk-walks :is(.world, .city, .signs-street, .mover-kody .walker) { will-change: transform; }
+.slabs {
+  position: absolute;
+  left: calc(-1000 * var(--u));
+  top: calc(366 * var(--u));
+  width: calc(6000 * var(--u));
+  height: calc(36 * var(--u));
+  background: repeating-linear-gradient(90deg, rgb(4 17 25 / 0.16) 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(80 * var(--u)));
 }
-@keyframes hero-hands-over { to { opacity: 0; visibility: hidden; } }
-/* Over the hero's 2% to 80%: out of the i by 12%, a hop, on the street by 34%, in its middle by 78%. The i's dot is
-   0.2179 of the logo's width left of the screen's middle. */
-@keyframes kody-to-street {
-  0% { opacity: 0; transform: scale(0.5, 0.92); }
-  13% { opacity: 1; transform: none; }
-  22% { transform: translateY(-5%); }
-  41% { transform: translateY(var(--fall)); }
-  97%, 100% { opacity: 1; transform: translate(calc(var(--mark-w) * 0.2179), var(--fall)); }
+.world::before { transition: opacity 0.3s; }
+.is-underway .world::before { opacity: 0; }
+
+/* While Kody tells: the rooms it is not talking about dim, and nothing else flies, pops up or comes out. */
+.room::after { content: ''; position: absolute; z-index: 2; inset: 0; background: var(--near); opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.room.is-dim:not(.is-reacting)::after { opacity: 0.62; }
+.is-walk :is(.mover-dron, .receiver, .bubble, .sky > *) { transition: opacity 0.3s, visibility 0.3s; }
+.is-underway :is(.mover-dron, .receiver, .bubble) { visibility: hidden; opacity: 0; }
+.is-underway .sky > * { opacity: 0.4; }
+.kody-arm-right { transform-origin: 54px 66px; }
+.is-walk :is(.kody-arm, .kody-arm-right) { transition: transform 0.35s var(--ease-out-strong); }
+.walk-waves .kody-arm { transform: rotate(122deg); animation: kody-wave 0.4s ease-in-out infinite alternate; }
+.walk-tells.points-left .kody-arm { transform: rotate(112deg); }
+.walk-tells.points-right .kody-arm-right { transform: rotate(-104deg); }
+.counts .kody-eyes { opacity: 0; }
+.kody-count { font: 900 24px var(--font-display); }
+
+/* A board shows its number until Kody gets to it; then its picture is painted, top to bottom. */
+.board { position: absolute; left: calc(var(--at) * var(--u)); top: calc(106 * var(--u)); width: calc(240 * var(--u)); overflow: visible; }
+.board-number { font: 900 76px var(--font-display); fill: var(--color-teal); transition: opacity 0.3s 0.2s; }
+.board-picture { clip-path: inset(0 0 100% 0); transition: clip-path 0.6s var(--ease-out-strong); }
+.board.is-painted .board-number { opacity: 0; transition-delay: 0s; }
+.board.is-painted .board-picture { clip-path: inset(0); }
+
+/* What Kody tells, over the street: one text at a time, always in the same place (`top`, set by the component). */
+.hero-pin > .tale { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.telling { position: absolute; inset-inline: 0; opacity: 0; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s; }
+.telling.is-current { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.35s 0.12s, transform 0.45s var(--ease-out-strong) 0.12s; }
+.telling h2 { font-size: clamp(1.625rem, 3.2vw, 2.75rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.telling-lead, .pillar-text > p:not(:first-child) { margin-top: 0.75rem; max-width: 38rem; color: var(--sky-soft); font-size: clamp(1rem, 1.35vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; }
+.pillar-text > ul { margin-top: 1rem; }
+.is-walk:not([data-narrow]) .pillar-text { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 4rem; }
+.is-walk:not([data-narrow]) .pillar-text > ul { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; font-size: 1.125rem; }
+.process-title { max-width: 44rem; }
+.steps { display: grid; margin-top: 1.25rem; }
+.step { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 34rem); column-gap: 1rem; place-content: start; opacity: 0; transition: opacity 0.18s; }
+.step.is-current { opacity: 1; transition: opacity 0.35s 0.12s; }
+.step-number { grid-row: span 2; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 10px; background: var(--color-abismo); color: var(--color-brillo); font-size: 1.75rem; font-weight: 900; }
+.step h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.step p { margin-top: 0.25rem; color: var(--sky-soft); font-size: clamp(1rem, 1.35vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; }
+
+/* The meeting types: three signs on their posts, or one board over Kody's head where three do not fit. They stand on
+   the street (SIGNS in lib/walk.ts), so they move with it. */
+.signs-street { position: absolute; left: 0; bottom: 0; width: var(--wide); height: calc(440 * var(--u)); }
+.signs { position: absolute; left: calc(2870 * var(--u)); bottom: calc(74 * var(--u)); display: flex; gap: calc(24 * var(--u)); width: calc(876 * var(--u)); }
+.sign { position: relative; flex: 1; padding-bottom: calc(62 * var(--u)); }
+.sign::before { content: ''; position: absolute; z-index: -1; inset: auto calc(34 * var(--u)) 0; height: calc(80 * var(--u)); border: solid var(--color-abismo); border-width: 0 calc(10 * var(--u)); }
+.sign a {
+  display: flex;
+  flex-direction: column;
+  height: calc(178 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+  border: calc(5 * var(--u)) solid var(--color-abismo);
+  border-radius: calc(14 * var(--u));
+  background: var(--color-niebla);
+  color: var(--color-tinta);
+  font-size: calc(16 * var(--u));
+  line-height: 1.35;
+  transition: background-color 0.15s;
 }
+.is-underway .sign a { pointer-events: auto; }
+.sign a:hover, .sign a:focus-visible { background: var(--color-brillo); }
+.sign strong { font-size: calc(22 * var(--u)); font-weight: 800; line-height: 1.15; }
+.sign-summary { margin-top: calc(6 * var(--u)); color: var(--color-pizarra); }
+.sign-minutes { margin-top: auto; font-weight: 700; }
+.sign a:is(:hover, :focus-visible) .sign-summary { color: inherit; }
+/* One board: the three links in a column, on two posts tall enough for Kody. */
+[data-narrow] .signs { left: calc(2860 * var(--u)); flex-direction: column; gap: 0; box-sizing: border-box; width: calc(360 * var(--u)); height: calc(248 * var(--u)); margin-bottom: calc(142 * var(--u)); border: calc(5 * var(--u)) solid var(--color-abismo); border-radius: calc(14 * var(--u)); background: var(--color-niebla); }
+[data-narrow] .signs::before { content: ''; position: absolute; z-index: -1; inset: 100% calc(34 * var(--u)) auto; height: calc(147 * var(--u)); border: solid var(--color-abismo); border-width: 0 calc(10 * var(--u)); }
+[data-narrow] .sign { padding: 0; }
+[data-narrow] .sign::before { content: none; }
+[data-narrow] .sign a { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: calc(8 * var(--u)); height: 100%; padding: 0 calc(16 * var(--u)); border: 0; border-radius: 0; font-size: calc(15 * var(--u)); line-height: 1.25; }
+[data-narrow] .sign + .sign a { border-top: calc(2 * var(--u)) solid var(--color-hielo); }
+[data-narrow] .sign:first-child a { border-radius: calc(9 * var(--u)) calc(9 * var(--u)) 0 0; }
+[data-narrow] .sign:last-child a { border-radius: 0 0 calc(9 * var(--u)) calc(9 * var(--u)); }
+[data-narrow] .sign strong { font-size: calc(19 * var(--u)); }
+[data-narrow] .sign-summary { grid-area: 2 / 1 / 3 / -1; margin-top: calc(2 * var(--u)); }
+[data-narrow] .sign-minutes { align-self: center; margin: 0; }
+
+/* The road's dashes: how far along the street the visitor is. Each is taller to the finger than it looks. */
+.progress { --up: calc(9 * var(--u)); position: absolute; inset: auto 0 0; display: flex; gap: clamp(12px, 2vw, 32px); padding-right: max(4.5rem, calc((100% - 78rem) / 2)); opacity: 0; transition: opacity 0.3s; }
+.is-underway .progress, .progress:focus-within { opacity: 1; }
+.is-underway .progress-part { pointer-events: auto; }
+.progress-part { flex: var(--n) 1 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(4px, 0.5vw, 8px); min-width: max-content; color: var(--color-bruma); }
+.progress-part p { grid-area: 1 / 1 / 2 / -1; align-self: end; margin-bottom: calc(var(--up) + 10px); font-size: 0.75rem; font-weight: 600; line-height: 1; white-space: nowrap; pointer-events: none; }
+.progress button { grid-row: 1; position: relative; height: max(calc(38 * var(--u)), 2.75rem); padding: 0; border: 0; background: none; cursor: pointer; }
+.progress button span { position: absolute; inset: auto 0 var(--up); height: 5px; border-radius: 3px; background: var(--color-teal); opacity: 0.4; transition: background-color 0.2s, opacity 0.2s; }
+.progress .is-past span { opacity: 1; }
+.progress [aria-current] span { background: var(--color-brillo); opacity: 1; }
+.progress button:is(:hover, :focus-visible) span { background: var(--color-niebla); opacity: 1; }
+
 @keyframes i-goes { to { opacity: 0; } }
 @keyframes stem-widens { to { transform: scale(1.8, 0.86); } }
 @keyframes dot-shrinks { to { transform: scale(0.44); } }
-@keyframes kody-from-i {
-  0% { opacity: 0; transform: scale(0.5, 0.92); }
-  29% { opacity: 1; transform: none; }
-  50% { transform: translateY(-5%); }
-  94% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(var(--fall)) scale(0.7); }
-}
-@keyframes kody-lands {
-  0% { visibility: hidden; opacity: 0; transform: translate(var(--land), calc(-14 * var(--u))); }
-  1% { visibility: visible; }
-  4% { opacity: 1; transform: translate(var(--land), 0); }
-  100% { opacity: 1; transform: translateX(calc(700 * var(--u))); }
-}
 @keyframes i-peeks {
   0%, 70%, 100% { transform: scaleY(0); }
   73%, 77% { transform: scaleY(1); }
@@ -180,8 +220,6 @@
 @keyframes logo-shut { from { transform: none; } }
 @keyframes name-shown { from { opacity: 1; transform: none; } }
 @keyframes words-hidden { from { opacity: 0; transform: translateY(16px); } }
-@keyframes part-left { to { transform: translateX(calc(-1 * var(--part))); } }
-@keyframes part-right { to { transform: translateX(var(--part)); } }
 
 /* ---------- The sky: the visitor's hour and weather (components/home/Sky.tsx) ----------
    Flat bands of colour, one set per hour; a cover of cloud greys them. The colours are registered so that
@@ -322,7 +360,7 @@
 .hero .fog span + span { animation-duration: 55s; animation-direction: alternate-reverse; }
 .hero .bolt { animation: flash 9s steps(1) infinite; }
 .hero .signal path { animation: signal 2.4s ease-out calc(var(--i) * 0.4s) infinite; }
-.hero:has(.workshop.is-still) :is(.sky *, .sky *::before, .signal path, .i-eyes, .mark-kody .kody-arm) { animation-play-state: paused; }
+.hero:has(.workshop.is-still) :is(.sky *, .sky *::before, .signal path, .i-eyes) { animation-play-state: paused; }
 
 @keyframes twinkle { to { opacity: calc(var(--stars) * 0.15); transform: scale(0.6); } }
 @keyframes breathe { to { transform: scale(1.04); } }
@@ -342,11 +380,13 @@
 }
 .scroller { isolation: isolate; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
-.track {
-  position: relative;
-  width: var(--wide);
-  height: calc(440 * var(--u));
-  margin-inline: auto;
+.track { position: relative; width: var(--wide); height: calc(440 * var(--u)); margin-inline: auto; }
+.city, .world { position: absolute; inset: 0; width: 100%; }
+/* The road's dashes. */
+.world::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: repeating-linear-gradient(90deg, transparent 0 calc(20 * var(--u)), var(--color-teal) calc(20 * var(--u)) calc(74 * var(--u)), transparent calc(74 * var(--u)) calc(110 * var(--u))) 0 calc(420 * var(--u)) / 100% calc(6 * var(--u)) no-repeat;
 }
 .skyline, .rig { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -744,7 +784,7 @@
 @keyframes grow { 0% { transform: scaleY(0.15); } 12%, 85% { transform: none; } 100% { transform: scaleY(0.15); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes kody-walk { 0%, 14% { transform: translateX(calc(1090 * var(--u))); } 40%, 60% { transform: translateX(calc(700 * var(--u))); } 86%, 100% { transform: translateX(calc(1090 * var(--u))); } }
-@keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(560 * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
+@keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(var(--robot-turns, 560) * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
 @keyframes upgrade-pop { from { transform: scale(0); } 60% { transform: scale(1.3); } }
 @keyframes upgrade-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.9, 2.6); } }
 @keyframes idle { to { transform: translateY(-1.5px); } }

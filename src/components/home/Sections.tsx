@@ -31,13 +31,13 @@ function PillarWindow({ pillar }: { pillar: Pillar }) {
   )
 }
 
-/** Text colours for a light section and for the night stage. */
+/** Text colours for a light section, and over the hero's sky, whatever its hour. */
 const TONES = {
   light: { chip: 'bg-niebla text-teal-texto', quiet: 'text-pizarra', link: 'text-teal-texto' },
-  dark: { chip: 'bg-noche-2 text-brillo', quiet: 'text-bruma', link: 'text-brillo' },
+  sky: { chip: 'bg-[color-mix(in_srgb,var(--sky-code)_24%,transparent)]', quiet: 'text-(--sky-soft)', link: 'text-(--sky-ink)' },
 } as const
 
-/** What a pillar says: its word, headline, what it covers and, for tutorials, where to find them. Shared with the stage. */
+/** What a pillar says: its word, headline, what it covers and, for tutorials, where to find them. Shared with the walk. */
 export function PillarText({ pillar, tone, className = '' }: { pillar: Pillar; tone: keyof typeof TONES; className?: string }) {
   const colours = TONES[tone]
   return (
@@ -141,8 +141,8 @@ export function ProcessSteps() {
 
 const MEETING_TINTS = ['bg-hielo', 'bg-[#cdeef0]', 'bg-[#e1ecf3]'] as const
 
-/** One link per meeting type, each opening the booking page with it chosen. Shared with the stage. */
-export function MeetingList() {
+/** One link per meeting type, each opening the booking page with it chosen. */
+function MeetingList() {
   return (
     <ul className="grid gap-3 text-tinta">
       {meetingTypes.map((type, i) => (
