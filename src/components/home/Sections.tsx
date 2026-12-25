@@ -1,11 +1,11 @@
-// What follows the workshop, in Reeleando's rhythm: the three pillars, the
-// steps on night blue, the meeting types, the questions and the
+// What follows the workshop, in Reeleando's rhythm: what each room of
+// the workshop is about, the steps on night blue, the meeting types, the questions and the
 // closing block. Words come from content/; these components only render.
 import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { meetingTypes } from '../../content/booking'
-import { mailto, site, type Pillar } from '../../content/site'
-import { kodyScene, kodyStage, street, workshopRooms, type RoomId } from '../../content/workshop'
+import { mailto, site, type Business } from '../../content/site'
+import { kodyScene, kodyStage, street, workshopRooms, type Room } from '../../content/workshop'
 import { buttonOnLight, sectionTitle } from '../ui'
 import { ArrowUpRight, Check, ChevronDown } from '../ui/icons'
 import { RoomWindow } from './workshop/Drawings'
@@ -16,15 +16,11 @@ import { Kody } from './workshop/Street'
 const block = 'py-[clamp(56px,7.5vw,96px)]'
 const lede = 'max-w-[38rem] text-[clamp(1.0625rem,1.5vw,1.1875rem)] text-pretty'
 
-/** Which workshop room illustrates each pillar. Its window moves, as in the workshop. */
-const PILLAR_ROOM: Record<Pillar['id'], RoomId> = { codigo: 'codigo', tutoriales: 'tutoriales', tecnologia: 'despliegue' }
-
-/** The pillar's room window: it moves, looks at you and answers a click, as in the workshop. */
-function PillarWindow({ pillar }: { pillar: Pillar }) {
-  const room = workshopRooms.find((r) => r.id === PILLAR_ROOM[pillar.id])!
+/** A room's window on its card: it moves, looks at you and answers a click, as in the workshop. */
+function BusinessWindow({ room }: { room: Room }) {
   const [reacting, react] = useReaction()
   return (
-    <LiveScene name={`el dibujo de ${pillar.word}`} className={`sees-you aspect-[4/3] overflow-hidden rounded-2xl${reacting ? ' is-reacting' : ''}`}>
+    <LiveScene name={`el dibujo de ${room.label}`} className={`sees-you aspect-[4/3] overflow-hidden rounded-2xl${reacting ? ' is-reacting' : ''}`}>
       <RoomWindow room={room.id} />
       <Answer reaction={room.reaction} reacting={reacting} onReact={react} />
     </LiveScene>
@@ -37,22 +33,23 @@ const TONES = {
   sky: { chip: 'bg-[color-mix(in_srgb,var(--sky-code)_24%,transparent)]', quiet: 'text-(--sky-soft)', link: 'text-(--sky-ink)' },
 } as const
 
-/** What a pillar says: its word, headline, what it covers and, for tutorials, where to find them. Shared with the walk. */
-export function PillarText({ pillar, tone, className = '' }: { pillar: Pillar; tone: keyof typeof TONES; className?: string }) {
+/** What a room's business is about: its name, headline, what it covers and, for tutorials, where to find them. Shared with the walk. */
+export function BusinessText({ room, tone, className = '' }: { room: Room; tone: keyof typeof TONES; className?: string }) {
+  const { headline, body, includes }: Business = site.businesses[room.id]
   const colours = TONES[tone]
   return (
     <div className={className}>
-      <p className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${colours.chip}`}>{pillar.word}</p>
+      <p className={`w-fit rounded-full px-3 py-1 text-sm font-semibold ${colours.chip}`}>{room.label}</p>
       <h2 className="mt-3 text-[clamp(1.5rem,2.2vw,1.875rem)] font-extrabold leading-tight">
-        {pillar.headline.light} {pillar.headline.bold}
+        {headline.light} {headline.bold}
       </h2>
-      <p className={`mt-3 text-lg text-pretty ${colours.quiet}`}>{pillar.body}</p>
+      <p className={`mt-3 text-lg text-pretty ${colours.quiet}`}>{body}</p>
       <ul className="chevron-list mt-5 space-y-2 font-medium">
-        {pillar.includes.map((item) => (
+        {includes.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-      {pillar.id === 'tutoriales' &&
+      {room.id === 'tutoriales' &&
         (site.tutorialsUrl ? (
           <a href={site.tutorialsUrl} className={`mt-5 inline-flex items-center gap-2 font-bold underline underline-offset-4 ${colours.link}`}>
             {site.tutorialsCta} <ArrowUpRight className="size-4" />
@@ -64,16 +61,16 @@ export function PillarText({ pillar, tone, className = '' }: { pillar: Pillar; t
   )
 }
 
-export function Pillars() {
+export function Businesses() {
   return (
-    <section aria-label="Lo que hacemos" {...kodyScene('pillars')} className={`bg-white text-tinta ${block}`}>
-      <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-3">
-        {site.pillars.map((pillar) => (
-          <li key={pillar.id} className="flex flex-col">
+    <section aria-label="Lo que hacemos" {...kodyScene('businesses')} className={`bg-white text-tinta ${block}`}>
+      <ul className="wrap grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+        {workshopRooms.map((room) => (
+          <li key={room.id} className="flex flex-col">
             <div className="relative">
-              <PillarWindow pillar={pillar} />
+              <BusinessWindow room={room} />
             </div>
-            <PillarText pillar={pillar} tone="light" className="mt-6" />
+            <BusinessText room={room} tone="light" className="mt-6" />
           </li>
         ))}
       </ul>

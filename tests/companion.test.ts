@@ -5,18 +5,18 @@ const through = (...events: Parameters<typeof accompany>[1][]): Companion => eve
 
 describe('where on the page the visitor is', () => {
   const bands = [
-    { scene: 'pillars', top: -400, bottom: 200 },
+    { scene: 'businesses', top: -400, bottom: 200 },
     { scene: 'projects', top: 200, bottom: 900 },
   ]
 
   it('is the scene under the line the visitor reads at', () => {
-    expect(sceneAt(bands, 100)).toBe('pillars')
+    expect(sceneAt(bands, 100)).toBe('businesses')
     expect(sceneAt(bands, 500)).toBe('projects')
   })
 
   it('belongs to the next scene from its very first pixel', () => {
     expect(sceneAt(bands, 200)).toBe('projects')
-    expect(sceneAt(bands, 199)).toBe('pillars')
+    expect(sceneAt(bands, 199)).toBe('businesses')
   })
 
   it('is no scene at all outside every band', () => {

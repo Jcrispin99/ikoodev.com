@@ -69,14 +69,14 @@
    per stop. The component moves what follows the scroll (the street, the city, Kody and its feet) and says how far
    the logo has opened (--open, 0 to 1); the classes say where Kody is and what it does. */
 /* The road's colour shows under the screen while a phone's address bar is folded away. */
-.is-walk { --stop: 65svh; --robot-turns: 330; background: var(--asfalto); }
+.is-walk { --stop: 55svh; background: var(--asfalto); }
 .is-walk[data-narrow] { --stop: 47svh; }
 /* The street always stands on the bottom of the screen; the logo and the tagline sit in the middle of the room it
    leaves, and on a very short phone they reach a little into its sky. */
 .is-walk .hero-pin { position: sticky; top: 0; box-sizing: border-box; height: 100svh; padding-bottom: calc(440 * var(--u)); justify-content: safe center; overflow: clip; }
 .is-walk .hero-mark { margin-top: 10px; }
 .is-walk .workshop { position: absolute; inset: auto 0 0; }
-/* The robot turns back (--robot-turns) before the spot where Kody lands and waits. `walk-open` also keeps the opened hero on screen for a while before Kody sets off. */
+/* `walk-open` also keeps the opened hero on screen for a while before Kody sets off. */
 .walk-open { height: 100svh; margin-bottom: 40svh; }
 .walk-mark { height: var(--stop); /* a link to a stop (/#proceso) lands right on it */ scroll-margin-top: calc(100svh - var(--stop) / 2); }
 
@@ -121,12 +121,12 @@
 .world::before { transition: opacity 0.3s; }
 .is-underway .world::before { opacity: 0; }
 
-/* While Kody tells: the rooms it is not talking about dim, unless the visitor clicks one, and nothing else flies or
-   pops up. The deliveries wait (Workshop.tsx). */
+/* While Kody tells: the rooms it is not talking about dim, unless the visitor clicks one, and nothing else flies,
+   rolls by or pops up. The deliveries wait (Workshop.tsx). */
 .room::after { content: ''; position: absolute; z-index: 2; inset: 0; background: var(--near); opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 .room.is-dim:not(.is-reacting)::after { opacity: 0.62; }
-.is-walk :is(.mover-dron, .bubble, .sky > *) { transition: opacity 0.3s, visibility 0.3s; }
-.is-underway :is(.mover-dron, .bubble) { visibility: hidden; opacity: 0; }
+.is-walk :is(.mover-dron, .mover-robot, .bubble, .sky > *) { transition: opacity 0.3s, visibility 0.3s; }
+.is-underway :is(.mover-dron, .mover-robot, .bubble) { visibility: hidden; opacity: 0; }
 .is-underway .sky > * { opacity: 0.4; }
 .kody-arm-right { transform-origin: 54px 66px; }
 .is-walk :is(.kody-arm, .kody-arm-right) { transition: transform 0.35s var(--ease-out-strong); }
@@ -150,10 +150,10 @@
 .telling { position: absolute; inset-inline: 0; opacity: 0; transform: translateY(10px); transition: opacity 0.18s, transform 0.18s; }
 .telling.is-current { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.35s 0.12s, transform 0.45s var(--ease-out-strong) 0.12s; }
 .telling h2 { font-size: clamp(1.625rem, 3.2vw, 2.75rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
-.telling-lead, .pillar-text > p:not(:first-child) { margin-top: 0.75rem; max-width: 38rem; color: var(--sky-soft); font-size: clamp(1rem, 1.35vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; }
-.pillar-text > ul { margin-top: 1rem; }
-.is-walk:not([data-narrow]) .pillar-text { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 4rem; }
-.is-walk:not([data-narrow]) .pillar-text > ul { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; font-size: 1.125rem; }
+.telling-lead, .business-text > p:not(:first-child) { margin-top: 0.75rem; max-width: 38rem; color: var(--sky-soft); font-size: clamp(1rem, 1.35vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; }
+.business-text > ul { margin-top: 1rem; }
+.is-walk:not([data-narrow]) .business-text { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 4rem; }
+.is-walk:not([data-narrow]) .business-text > ul { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; font-size: 1.125rem; }
 .process-title { max-width: 44rem; }
 .steps { display: grid; margin-top: 1.25rem; }
 .step { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 34rem); column-gap: 1rem; place-content: start; opacity: 0; transition: opacity 0.18s; }
@@ -211,6 +211,14 @@
 .progress .is-past span { opacity: 1; }
 .progress [aria-current] span { background: var(--color-brillo); opacity: 1; }
 .progress button:is(:hover, :focus-visible) span { background: var(--color-niebla); opacity: 1; }
+/* On a phone only the part being told says its name, so every dash is wide enough for a finger. */
+@media (width < 40rem) {
+  .progress { gap: 6px; padding-right: 4.25rem; }
+  .progress-part { min-width: 0; }
+  .progress-part p { justify-self: start; opacity: 0; transition: opacity 0.2s; }
+  .progress-part:last-child p { justify-self: end; }
+  .progress-part:has([aria-current]) p { opacity: 1; }
+}
 
 @keyframes i-goes { to { opacity: 0; } }
 @keyframes stem-widens { to { transform: scale(1.8, 0.86); } }
@@ -443,6 +451,8 @@
 .walker svg { display: block; width: 100%; overflow: visible; }
 .mover-kody { top: calc(289 * var(--u)); width: calc(72 * var(--u)); }
 .mover-kody .walker { transform: translateX(calc(1090 * var(--u))); }
+/* Kody passes in front of the robot, where they meet. */
+.mover-kody { z-index: 1; }
 .mover-robot { top: calc(289 * var(--u)); width: calc(101 * var(--u)); }
 .mover-robot .walker { transform: translateX(calc(80 * var(--u))); }
 .mover-dron { top: calc(4 * var(--u)); width: calc(168 * var(--u)); }
@@ -462,7 +472,7 @@
 
 /* ---------- Drawing parts (anywhere a drawing appears) ---------- */
 
-/* A live scene: the workshop, or a room's window on a pillar card. Its round button pauses it. */
+/* A live scene: the workshop, or a room's window on its card. Its round button pauses it. */
 .live { position: relative; }
 .pause {
   position: absolute;
@@ -790,7 +800,7 @@
 @keyframes grow { 0% { transform: scaleY(0.15); } 12%, 85% { transform: none; } 100% { transform: scaleY(0.15); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes kody-walk { 0%, 14% { transform: translateX(calc(1090 * var(--u))); } 40%, 60% { transform: translateX(calc(700 * var(--u))); } 86%, 100% { transform: translateX(calc(1090 * var(--u))); } }
-@keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(var(--robot-turns, 560) * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
+@keyframes robot-roll { 0%, 8% { transform: translateX(calc(80 * var(--u))); } 42%, 58% { transform: translateX(calc(560 * var(--u))); } 92%, 100% { transform: translateX(calc(80 * var(--u))); } }
 @keyframes upgrade-pop { from { transform: scale(0); } 60% { transform: scale(1.3); } }
 @keyframes upgrade-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.9, 2.6); } }
 @keyframes idle { to { transform: translateY(-1.5px); } }

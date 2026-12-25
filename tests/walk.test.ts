@@ -1,6 +1,3 @@
-import { litRooms } from '../src/content/walk'
-import { site } from '../src/content/site'
-import { workshopRooms } from '../src/content/workshop'
 import {
   boardSpan,
   canWalk,
@@ -24,8 +21,8 @@ const desktop: Screen = { width: 1440, height: 900, unit: 1.125 }
 const phone: Screen = { width: 390, height: 844, unit: 0.859 }
 const screens = { desktop, phone, tablet: { width: 768, height: 1024, unit: 0.859 }, 'small phone': { width: 360, height: 640, unit: 0.859 } }
 
-const pillars = [[0, 1, 2], [3], [4, 5]] as const
-const stopsFor = (screen: Screen) => stopsOf({ pillars, steps: 4, narrow: isNarrow(screen) })
+/** Six rooms, four steps and the meetings: eleven stops. */
+const stopsFor = (screen: Screen) => stopsOf({ rooms: 6, steps: 4, narrow: isNarrow(screen) })
 /** Where a place of the street falls across the screen, in pixels. */
 const across = (x: number, frame: View, screen: Screen) => screen.width / 2 + (x - frame.middle) * frame.zoom * screen.unit
 /** Kody's two sides on the screen: it does not shrink with the street. */
@@ -34,12 +31,12 @@ const texts = (n: number, tall = 200) => Array.from({ length: n }, () => tall)
 
 describe('what stands along the street', () => {
   it('starts with the rooms, 192 wide from 64 on', () => {
-    expect(roomSpan([0])).toEqual({ left: 64, right: 256 })
-    expect(roomSpan([4, 5])).toEqual({ left: 832, right: 1216 })
+    expect(roomSpan(0)).toEqual({ left: 64, right: 256 })
+    expect(roomSpan(5)).toEqual({ left: 1024, right: 1216 })
   })
 
   it('goes on with a board per step, each past the one before, and ends with the meeting signs', () => {
-    const things = [roomSpan([5]), ...[0, 1, 2, 3].map(boardSpan), signsSpan(false)]
+    const things = [roomSpan(5), ...[0, 1, 2, 3].map(boardSpan), signsSpan(false)]
     things.slice(1).forEach((thing, i) => expect(thing.left).toBeGreaterThan(things[i]!.right))
     expect(boardSpan(1).right - boardSpan(1).left).toBe(240)
   })
@@ -53,9 +50,9 @@ describe('what stands along the street', () => {
 })
 
 describe('the stops of the walk', () => {
-  it('are the pillars, the steps and the meetings, in the order of the street', () => {
+  it('are the rooms one by one, the steps and the meetings, in the order of the street', () => {
     const stops = stopsFor(desktop)
-    expect(stops.map((stop) => stop.things)).toEqual([...pillars.map((lit) => roomSpan(lit)), ...[0, 1, 2, 3].map(boardSpan), signsSpan(false)])
+    expect(stops.map((stop) => stop.things)).toEqual([...[0, 1, 2, 3, 4, 5].map(roomSpan), ...[0, 1, 2, 3].map(boardSpan), signsSpan(false)])
   })
 })
 
@@ -79,15 +76,19 @@ describe('how far along the way the visitor is', () => {
 
 describe('what the visitor sees at each stop', () => {
   it('starts with the street as the hero shows it: its middle, as drawn', () => {
-    const [street] = framesOf(stopsFor(desktop), texts(8), desktop)
-    expect(street).toMatchObject({ middle: 640, zoom: 1, size: 1 })
-    expect(street!.kody).toBeGreaterThan(560)
-    expect(street!.kody).toBeLessThan(640)
+    expect(framesOf(stopsFor(desktop), texts(11), desktop)[0]).toMatchObject({ middle: 640, zoom: 1, size: 1 })
+  })
+
+  it('has Kody wait by the first room, or as near to it as the hero shows on a narrow screen', () => {
+    const waits = (screen: Screen) => framesOf(stopsFor(screen), texts(11), screen)[0]!
+    expect(waits(desktop).kody).toBe(roomSpan(0).right + 39)
+    expect(waits(phone).kody).toBeGreaterThan(roomSpan(0).right + 39)
+    expect(sides(waits(phone), phone)[0]).toBeCloseTo(20)
   })
 
   describe.each(Object.entries(screens))('on a %s', (_, screen) => {
     const stops = stopsFor(screen)
-    const frames = framesOf(stops, texts(8, 120), screen).slice(1)
+    const frames = framesOf(stops, texts(11, 120), screen).slice(1)
 
     it('fits what Kody tells, and Kody, across the screen', () => {
       frames.forEach((frame, i) => {
@@ -106,46 +107,46 @@ describe('what the visitor sees at each stop', () => {
     })
   })
 
-  it('takes nearly all the width of a phone for three rooms and Kody', () => {
-    const [stop] = stopsFor(phone)
-    const frame = framesOf([stop!], [120], phone)[1]!
-    expect(sides(frame, phone)[1] - across(stop!.things.left, frame, phone)).toBeCloseTo(0.94 * phone.width)
+  it('takes nearly all the width of a phone for a board and Kody', () => {
+    const board = stopsFor(phone)[6]!
+    const frame = framesOf([board], [120], phone)[1]!
+    expect(sides(frame, phone)[1] - across(board.things.left, frame, phone)).toBeCloseTo(0.94 * phone.width)
   })
 
   it('has Kody stop before the meeting signs, clear of them', () => {
-    const frame = framesOf(stopsFor(desktop), texts(8), desktop).at(-1)!
+    const frame = framesOf(stopsFor(desktop), texts(11), desktop).at(-1)!
     expect(sides(frame, desktop)[1]).toBeLessThan(across(signsSpan(false).left, frame, desktop))
   })
 
   it('has Kody stand under the middle of the meeting board where it is one', () => {
     const { left, right } = signsSpan(true)
-    expect(framesOf(stopsFor(phone), texts(8), phone).at(-1)!.kody).toBe((left + right) / 2)
+    expect(framesOf(stopsFor(phone), texts(11), phone).at(-1)!.kody).toBe((left + right) / 2)
   })
 
-  it('comes a little closer than the hero where there is room, and never closer than that', () => {
-    const frames = framesOf(stopsFor(desktop), texts(8), desktop).slice(1)
-    for (const frame of frames) expect(frame.zoom).toBeCloseTo(1.14)
+  it('comes close to each room and each board where there is room, and never closer than that', () => {
+    const frames = framesOf(stopsFor(desktop), texts(11), desktop).slice(1, -1)
+    for (const frame of frames) expect(frame.zoom).toBeCloseTo(1.5)
   })
 
-  it('does not show the street before it starts, beyond a little margin', () => {
-    const [, first] = framesOf(stopsFor(desktop), texts(8), desktop)
-    expect(across(0, first!, desktop)).toBeCloseTo(20 * 1.14 * 1.125)
-    expect(first!.middle).toBeGreaterThan(352)
+  it('shows a little of the street before the first room, and no more', () => {
+    const [, first, second] = framesOf(stopsFor(desktop), texts(11), desktop)
+    expect(across(0, first!, desktop)).toBeCloseTo(160 * 1.5 * 1.125)
+    expect(second!.middle).toBeGreaterThan(first!.middle)
   })
 
   it('centres what it tells, with Kody, everywhere else', () => {
     const stops = stopsFor(desktop)
-    const frames = framesOf(stops, texts(8), desktop)
-    const [board, signs] = [frames[5]!, frames[8]!]
-    expect(across(stops[4]!.things.left, board, desktop)).toBeCloseTo(1440 - sides(board, desktop)[1], -0.5)
-    expect(sides(signs, desktop)[0]).toBeCloseTo(1440 - across(stops[7]!.things.right, signs, desktop), -0.5)
-    const under = framesOf(stopsFor(phone), texts(8), phone).at(-1)!
+    const frames = framesOf(stops, texts(11), desktop)
+    const [board, signs] = [frames[8]!, frames[11]!]
+    expect(across(stops[7]!.things.left, board, desktop)).toBeCloseTo(1440 - sides(board, desktop)[1], -0.5)
+    expect(sides(signs, desktop)[0]).toBeCloseTo(1440 - across(stops[10]!.things.right, signs, desktop), -0.5)
+    const under = framesOf(stopsFor(phone), texts(11), phone).at(-1)!
     expect(under.middle).toBe(under.kody)
   })
 
   it.each(Object.entries(screens))('leaves each text room between the header and the street on a %s', (_, screen) => {
     const stops = stopsFor(screen)
-    const tall = [260, 240, 240, 150, 150, 150, 150, 130]
+    const tall = [260, 260, 260, 240, 260, 240, 150, 150, 150, 150, 130]
     framesOf(stops, tall, screen).slice(1).forEach((frame, i) => {
       const streetTop = screen.height - (STREET.height - STREET.ground + stops[i]!.tall * frame.zoom) * screen.unit
       expect(frame.textTop, `stop ${i} under the header`).toBeGreaterThanOrEqual(HEADER)
@@ -171,7 +172,7 @@ describe('what the visitor sees at each stop', () => {
   })
 
   it('has Kody grow as the walk starts, and stay that big', () => {
-    const [street, ...stops] = framesOf(stopsFor(phone), texts(8), phone)
+    const [street, ...stops] = framesOf(stopsFor(phone), texts(11), phone)
     for (const stop of stops) expect(stop.size).toBe(stops[0]!.size)
     expect(stops[0]!.size).toBeGreaterThan(street!.size * 1.4)
   })
@@ -201,7 +202,7 @@ describe('between two stops', () => {
 describe('Kody out of the logo\'s i', () => {
   // On the i: a drawing 60 wide, its box's corner at (500, 100).
   const onI = kodyOnI({ left: 500, top: 100, width: 60 }, desktop)
-  const frames = framesOf(stopsFor(desktop), texts(8), desktop)
+  const frames = framesOf(stopsFor(desktop), texts(11), desktop)
   const at = (opened: number, place = 0) => playAt({ opened, place }, frames, onI)
   /** Kody's feet and size on the screen, in pixels. */
   const onScreen = ({ kody, middle, zoom }: ReturnType<typeof at>) => ({
@@ -236,7 +237,7 @@ describe('Kody out of the logo\'s i', () => {
     expect(at(0.28).kody.size).toBeCloseTo((onI.size + 1) / 2)
   })
 
-  it('then walks to the middle of the street, and stays', () => {
+  it('then walks to where it waits, and stays', () => {
     expect(at(0.42).kody.x).toBeCloseTo(onI.x)
     expect(at(0.66).kody.x).toBeCloseTo((onI.x + frames[0]!.kody) / 2)
     expect(at(0.9).kody.x).toBeCloseTo(frames[0]!.kody)
@@ -307,19 +308,6 @@ describe('what is told, and what Kody does', () => {
     expect(momentAt({ opened: 1, place: 1.27 })).toEqual({ stop: 0, does: 'tells' })
     expect(momentAt({ opened: 1, place: 1.29 })).toEqual({ stop: 0, does: 'walks' })
     expect(momentAt({ opened: 1, place: 8 })).toEqual({ stop: 7, does: 'tells' })
-  })
-})
-
-describe('which rooms each pillar lights', () => {
-  it('is what the pillar is about on the street', () => {
-    const names = (id: Parameters<typeof litRooms>[0]) => litRooms(id).map((i) => workshopRooms[i]!.id)
-    expect(names('codigo')).toEqual(['web', 'apps', 'sistemas'])
-    expect(names('tutoriales')).toEqual(['tutoriales'])
-    expect(names('tecnologia')).toEqual(['codigo', 'despliegue'])
-  })
-
-  it('goes down the street in the order of the pillars, so Kody never skips a room or turns back', () => {
-    expect(site.pillars.flatMap((pillar) => litRooms(pillar.id))).toEqual(workshopRooms.map((_, i) => i))
   })
 })
 

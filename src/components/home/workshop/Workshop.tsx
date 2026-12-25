@@ -3,8 +3,7 @@
 // unit of a 1280-wide drawing), so it scales as one picture. On the walk
 // (components/home/walk/) the street goes on past the rooms, and moves by.
 import { useEffect, useReducer, useRef, type CSSProperties, type ReactNode } from 'react'
-import { litRooms } from '../../../content/walk'
-import { site } from '../../../content/site'
+import { stopOf } from '../../../content/walk'
 import { upgradeLabel, workshopRooms, type Room } from '../../../content/workshop'
 import { firstDelivery, nextDelivery, received, version, type Delivery, type DeliveryPhase } from '../../../lib/delivery'
 import { Check } from '../../ui/icons'
@@ -102,16 +101,27 @@ function useDelivery(stops: number, held: boolean): Delivery {
   return delivery
 }
 
+/** Whether a room is doing its thing because Kody has just come to tell it: once each time, unless the visitor paused the scene. */
+function useShow(told: boolean): boolean {
+  const alive = useAlive()
+  const [showing, show] = useReaction()
+  useEffect(() => {
+    if (told && alive) show()
+  }, [told, alive, show])
+  return told && showing
+}
+
 /**
  * `delivery`: what the drone is doing at this room right now, if it is here. `packages`: how many it has got so far.
- * `dim`: Kody is telling something else. `stop`: the walk's stop that tells it.
+ * `told`: whether Kody is telling this room, or something else (undefined: nothing yet). `stop`: the walk's stop that tells it.
  */
-function RoomItem({ room, delivery, packages, dim, stop }: { room: Room; delivery?: DeliveryPhase; packages: number; dim: boolean; stop: number }) {
+function RoomItem({ room, delivery, packages, told, stop }: { room: Room; delivery?: DeliveryPhase; packages: number; told?: boolean; stop: number }) {
   const [reacting, react] = useReaction()
-  const state = `${delivery ? ` is-${delivery}` : ''}${reacting || delivery === 'upgraded' ? ' is-reacting' : ''}`
+  const showing = useShow(told === true)
+  const state = `${delivery ? ` is-${delivery}` : ''}${reacting || showing || delivery === 'upgraded' ? ' is-reacting' : ''}`
   const turn = room.bubble ? ({ '--turn': `${-room.bubble.turn}s` } as CSSProperties) : undefined
   return (
-    <li data-stop={stop} className={`room room-${room.id} sees-you${state}${dim ? ' is-dim' : ''}`} style={turn}>
+    <li data-stop={stop} className={`room room-${room.id} sees-you${state}${told === false ? ' is-dim' : ''}`} style={turn}>
       <span className="sr-only">{room.caption}</span>
       <RoomFacade room={room} />
       {room.bubble && (
@@ -146,19 +156,16 @@ function RoomItem({ room, delivery, packages, dim, stop }: { room: Room; deliver
 }
 
 /**
- * What the walk changes on the street: the rooms being told, by their place (`null`: none in particular, so all are
- * lit), the number on Kody's screen, and what stands further along (`children`).
+ * What the walk changes on the street: whether Kody is telling something (`telling`), the room it tells if it is one,
+ * by its place, the number on Kody's screen, and what stands further along.
  */
-export type StreetWalkScene = { lit: readonly number[] | null; count?: number; further: ReactNode }
-
-/** The stop of the walk that tells a room: its pillar's. */
-const stopOfRoom = (place: number) => site.pillars.findIndex((pillar) => litRooms(pillar.id).includes(place))
+export type StreetWalkScene = { telling: boolean; room?: number; count?: number; further: ReactNode }
 
 function Scene({ walk }: { walk?: StreetWalkScene }) {
   const scroller = useRef<HTMLDivElement>(null)
-  // While Kody tells some rooms, the drone waits out of sight (workshop.css).
-  const lit = walk?.lit ?? null
-  const delivery = useDelivery(workshopRooms.length, lit !== null)
+  // While Kody tells something, the drone waits out of sight (workshop.css).
+  const telling = walk?.telling ?? false
+  const delivery = useDelivery(workshopRooms.length, telling)
   // What each room has got. The package in hand counts only once it has upgraded the room.
   const packages = workshopRooms.map((_, stop) => received(delivery.done, stop, workshopRooms.length))
   const carried = packages[delivery.stop]! - (delivery.phase === 'upgraded' ? 1 : 0)
@@ -189,10 +196,10 @@ function Scene({ walk }: { walk?: StreetWalkScene }) {
               <RoomItem
                 key={room.id}
                 room={room}
-                delivery={lit === null && place === delivery.stop ? delivery.phase : undefined}
+                delivery={!telling && place === delivery.stop ? delivery.phase : undefined}
                 packages={packages[place]!}
-                dim={lit !== null && !lit.includes(place)}
-                stop={stopOfRoom(place)}
+                told={telling ? place === walk?.room : undefined}
+                stop={stopOf('business', place)}
               />
             ))}
           </ul>

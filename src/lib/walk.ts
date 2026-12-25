@@ -1,7 +1,7 @@
 // Kody's walk down the street, in numbers. The home page opens on the street
 // at night (the hero). As the visitor scrolls, the logo opens, its "i" becomes
 // Kody, who drops to the sidewalk; then Kody walks on, the street goes by, and
-// it stops at whatever it tells: the rooms of each pillar, a board per step of
+// it stops at whatever it tells: each room of the street, a board per step of
 // the process, the meeting signs. It is one drawing from start to end.
 // The component (components/home/walk/) measures the page, asks `playAt` and
 // `momentAt` what to show, and copies the answer onto the drawing.
@@ -53,7 +53,7 @@ export const STREET = { height: 440, ground: 366, feet: 395.2, middle: 640 } as 
 /** Kody as the street draws it: how wide, and its middle (its antenna) from its left edge. */
 export const KODY = { width: 72, middle: 41.4 } as const
 
-const ROOMS = { left: 64, width: 192, tall: 284 }
+const ROOMS = { left: 64, every: 192, width: 192, tall: 284 }
 const BOARDS = { left: 1380, every: 340, width: 240, tall: 262 }
 /** The three meeting signs side by side, or stacked on one board over Kody's head. */
 const SIGNS = {
@@ -64,28 +64,24 @@ const SIGNS = {
 /** Below this width the three signs do not fit side by side. */
 export const isNarrow = (screen: Screen) => screen.width < 1000
 
-/** The stretch of some rooms that stand together, by their place on the street. */
-export const roomSpan = (rooms: readonly number[]): Span => ({
-  left: ROOMS.left + ROOMS.width * Math.min(...rooms),
-  right: ROOMS.left + ROOMS.width * (Math.max(...rooms) + 1),
+/** One of a row of equal things, by its place in it. */
+const spanIn = ({ left, every, width }: { left: number; every: number; width: number }) => (place: number): Span => ({
+  left: left + every * place,
+  right: left + every * place + width,
 })
 
+/** Where a room stands, by its place on the street. */
+export const roomSpan = spanIn(ROOMS)
 /** Where the board of a step stands. */
-export function boardSpan(step: number): Span {
-  const left = BOARDS.left + BOARDS.every * step
-  return { left, right: left + BOARDS.width }
-}
+export const boardSpan = spanIn(BOARDS)
 
 export const signsSpan = (narrow: boolean): Span => SIGNS[narrow ? 'narrow' : 'wide'].things
 
-/** `pillars`: the rooms each one lights, by their place on the street. */
-export function stopsOf({ pillars, steps, narrow }: { pillars: readonly (readonly number[])[]; steps: number; narrow: boolean }): Stop[] {
-  const pastIt = (things: Span, tall: number): Stop => ({ things, tall, kody: 'past' })
-  return [
-    ...pillars.map((rooms) => pastIt(roomSpan(rooms), ROOMS.tall)),
-    ...Array.from({ length: steps }, (_, step) => pastIt(boardSpan(step), BOARDS.tall)),
-    SIGNS[narrow ? 'narrow' : 'wide'],
-  ]
+/** Every room and every board, with Kody just past it, and then the signs. */
+export function stopsOf({ rooms, steps, narrow }: { rooms: number; steps: number; narrow: boolean }): Stop[] {
+  const row = (length: number, spanOf: (place: number) => Span, tall: number) =>
+    Array.from({ length }, (_, place): Stop => ({ things: spanOf(place), tall, kody: 'past' }))
+  return [...row(rooms, roomSpan, ROOMS.tall), ...row(steps, boardSpan, BOARDS.tall), SIGNS[narrow ? 'narrow' : 'wide']]
 }
 
 const clamp = (n: number, from: number, to: number) => Math.min(Math.max(n, from), to)
@@ -110,7 +106,7 @@ export function placeOnWay(marks: readonly number[], scrolled: number): number {
 
 /** How big Kody is while it tells, how close we come at most, and at least so the rooms can still be read. */
 const GROWN = 1.6
-const CLOSEST = 1.14
+const CLOSEST = 1.5
 const FARTHEST = 0.5
 /** How much of the screen's width what is told may take. */
 const ACROSS = 0.94
@@ -124,7 +120,7 @@ const GAP = { before: -80, under: 0, past: 39 } as const
 /** Half of Kody, as seen. */
 const HALF_KODY = (KODY.width / 2) * GROWN
 /** How much we may see left of where the street starts. */
-const BEFORE_STREET = 20
+const BEFORE_STREET = 160
 
 /** How far the hero's street reaches below what stands on it. */
 const SIDEWALK = STREET.height - STREET.ground
@@ -151,12 +147,12 @@ function frameOf({ things, tall, kody }: Stop, text: number, { width, height, un
   }
 }
 
-/** A little left of the middle of the street: where Kody waits once the logo has opened. */
-const WAITS = 610
+/** Where Kody waits once the logo has opened: by the first room, or by the edge of the screen where the hero does not show that far. */
+const waitsAt = ({ width, unit }: Screen) => Math.max(roomSpan(0).right + GAP.past, STREET.middle - (width / 2 - AIR) / unit + KODY.width / 2)
 
 /** The street as the hero shows it, then as seen from each stop. `texts`: how tall each stop's text is, in pixels. */
 export const framesOf = (stops: readonly Stop[], texts: readonly number[], screen: Screen): Frame[] => [
-  { middle: STREET.middle, zoom: 1, kody: WAITS, size: 1, textTop: HEADER },
+  { middle: STREET.middle, zoom: 1, kody: waitsAt(screen), size: 1, textTop: HEADER },
   ...stops.map((stop, i) => frameOf(stop, texts[i]!, screen)),
 ]
 

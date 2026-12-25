@@ -5,8 +5,7 @@
 // transforms, opacity and one variable; what changes per stop (the text, the
 // lit rooms, the road) is React's, and CSS moves it.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type RefObject } from 'react'
-import { site } from '../../../content/site'
-import { litRooms, tellings } from '../../../content/walk'
+import { tellings, type Telling } from '../../../content/walk'
 import { kodyOverI, logoParts } from '../../../lib/logo'
 import { LOGO_INK_PATH, LOGO_TEAL_PATH, LOGO_VIEWBOX } from '../../../lib/logo-paths'
 import { canWalk, framesOf, isNarrow, kodyOnI, KODY, momentAt, placeOnWay, playAt, stopsOf, STREET, type Frame, type Moment, type Play, type Screen } from '../../../lib/walk'
@@ -17,8 +16,8 @@ export function useCanWalk(): boolean {
   return walks
 }
 
-const PILLARS = site.pillars.map((pillar) => litRooms(pillar.id))
-const STEPS = tellings.filter((telling) => telling.kind === 'step').length
+const howMany = (kind: Telling['kind']) => tellings.filter((telling) => telling.kind === kind).length
+const [ROOMS, STEPS] = [howMany('business'), howMany('step')]
 
 /** The elements the walk reads and moves. */
 function partsOf(hero: HTMLElement) {
@@ -60,7 +59,7 @@ function measure(hero: HTMLElement, parts: Parts): Plan {
   const onI = kodyOverI(logoParts(LOGO_TEAL_PATH, LOGO_INK_PATH).i, LOGO_VIEWBOX)
   // The process is one text for all its steps, so it stands still while they change.
   const textOf = tellings.map((_, stop) => texts.findLast((text) => Number(text.dataset.stop) <= stop)!)
-  const frames = framesOf(stopsOf({ pillars: PILLARS, steps: STEPS, narrow: isNarrow(screen) }), textOf.map((text) => text.offsetHeight), screen)
+  const frames = framesOf(stopsOf({ rooms: ROOMS, steps: STEPS, narrow: isNarrow(screen) }), textOf.map((text) => text.offsetHeight), screen)
   textOf.forEach((text, stop) => (text.style.top = `${frames[stop + 1]!.textTop}px`))
   return {
     screen,

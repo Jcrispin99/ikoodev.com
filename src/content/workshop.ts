@@ -43,7 +43,7 @@ export type Room = RoomWindowLook & {
 const SKIN = { oscura: '#8d5a3b', media: '#a86f48', clara: '#c98a5e' } as const
 const HAIR = { negro: '#20130c', castano: '#4a2413', cano: '#b9b4ac' } as const
 
-/** In the order of the street, which is the pillars' (content/walk.ts): Kody tells them one after the other as it walks by. */
+/** In the order of the street: Kody stops at each one as it walks by, and tells it in depth (`site.businesses`). */
 export const workshopRooms: readonly Room[] = [
   {
     id: 'web',
@@ -162,7 +162,7 @@ export type KodyAct = { line: string; shows: Glyph; does: KodyMove }
  * page is on screen (`kodyStage`: the street, the closing), so there is only ever one Kody.
  */
 export const kodyActs = {
-  pillars: { line: 'Esto es lo que hacemos.', shows: 'code', does: 'points' },
+  businesses: { line: 'Esto es lo que hacemos.', shows: 'code', does: 'points' },
   projects: { line: '¡Mira lo que hemos construido!', shows: 'chart', does: 'jumps' },
   process: { line: 'Así trabajamos contigo.', shows: 'check', does: 'nods' },
   meetings: { line: '¿Hablamos? Elige una.', shows: 'chat', does: 'points' },

@@ -7,7 +7,8 @@ import { Link } from 'react-router'
 import { meetingTypes } from '../../../content/booking'
 import { site, type Headline } from '../../../content/site'
 import { stopOf, tellings, walk, type Telling } from '../../../content/walk'
-import { PillarText } from '../Sections'
+import { workshopRooms } from '../../../content/workshop'
+import { BusinessText } from '../Sections'
 
 const sentence = ({ light, bold }: Headline) => `${light} ${bold}`
 
@@ -40,12 +41,12 @@ const { progress } = walk
 /** The road's dashes: one per stop. They say how far along the visitor is, and take them to any stop. */
 function Progress({ stop, go }: { stop: number | null; go: (stop: number) => void }) {
   const names: Record<Telling['kind'], (index: number) => string> = {
-    pillar: (index) => site.pillars[index]!.word,
+    business: (index) => workshopRooms[index]!.label,
     step: (index) => site.process.steps[index]!.title,
     meetings: () => progress.meetings,
   }
   const parts = [
-    { label: progress.pillars, kind: 'pillar' },
+    { label: progress.businesses, kind: 'business' },
     { label: progress.process, kind: 'step' },
     { label: progress.meetings, kind: 'meetings' },
   ] as const
@@ -74,9 +75,9 @@ export function Tale({ stop, go }: { stop: number | null; go: (stop: number) => 
   const { process, booking } = site
   return (
     <section className="tale" aria-label={walk.label}>
-      {site.pillars.map((pillar, i) => (
-        <TellingBlock key={pillar.id} stop={stopOf('pillar', i)} current={stop === stopOf('pillar', i)}>
-          <PillarText pillar={pillar} tone="sky" className="pillar-text" />
+      {workshopRooms.map((room, i) => (
+        <TellingBlock key={room.id} stop={stopOf('business', i)} current={stop === stopOf('business', i)}>
+          <BusinessText room={room} tone="sky" className="business-text" />
         </TellingBlock>
       ))}
       <TellingBlock stop={stopOf('step')} current={now?.kind === 'step'}>

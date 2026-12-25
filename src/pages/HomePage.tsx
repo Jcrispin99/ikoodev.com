@@ -1,6 +1,6 @@
 import { Hero } from '../components/home/Hero'
 import { Projects } from '../components/home/Projects'
-import { Closing, Faq, Meetings, Pillars, ProcessSteps } from '../components/home/Sections'
+import { Businesses, Closing, Faq, Meetings, ProcessSteps } from '../components/home/Sections'
 import { StreetWalk } from '../components/home/walk/StreetWalk'
 import { useCanWalk } from '../components/home/walk/useWalk'
 import { projects } from '../content/projects'
@@ -20,7 +20,7 @@ export function HomePage() {
       ) : (
         <>
           <Hero />
-          <Pillars />
+          <Businesses />
           {work}
           <ProcessSteps />
           <Meetings />

@@ -1,5 +1,5 @@
-// Anything drawn that moves: the whole workshop, or one room's window on a
-// pillar card. The motion lives in styles/workshop.css under `.live`; this
+// Anything drawn that moves: the whole workshop, or one room's window on
+// its card. The motion lives in styles/workshop.css under `.live`; this
 // wrapper stops it off screen, gives visitors a round button to pause it, and
 // turns every pair of eyes in it toward the visitor's pointer.
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'

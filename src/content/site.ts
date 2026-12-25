@@ -3,15 +3,15 @@
 //
 // Items marked VERIFY are defaults written without the real ikoodev data.
 
+import type { RoomId } from './workshop'
+
 export type HomeSectionId = 'proyectos' | 'proceso' | 'faq'
 
 /** Two-weight headline, as in the reference: a light line, then a bold one. */
 export type Headline = { light: string; bold: string }
 
-export type Pillar = {
-  id: 'codigo' | 'tutoriales' | 'tecnologia'
-  /** One of the three words of the brand tagline. */
-  word: string
+/** What ikoodev does in one room of the workshop, told in depth. */
+export type Business = {
   headline: Headline
   body: string
   includes: readonly string[]
@@ -40,29 +40,39 @@ export const site = {
     lead: 'Diseñamos y construimos webs, sistemas y apps a medida. Y enseñamos cómo se hacen.',
   },
 
-  pillars: [
-    {
-      id: 'codigo',
-      word: 'Código',
-      headline: { light: 'Software a medida,', bold: 'hecho para durar.' },
-      body: 'Webs, aplicaciones y sistemas internos pensados para tu forma de trabajar, no al revés.',
-      includes: ['Sitios y tiendas web', 'Aplicaciones web y móviles', 'Sistemas internos e integraciones'],
+  /** Each room of the street (content/workshop.ts), told in depth. VERIFY: what each one covers, before publishing. */
+  businesses: {
+    web: {
+      headline: { light: 'Tu negocio,', bold: 'abierto en internet.' },
+      body: 'Sitios y tiendas que cargan rápido, se ven bien en cualquier pantalla y dejan claro qué haces y cómo contactarte.',
+      includes: ['Páginas para presentar tu negocio', 'Tiendas en línea', 'Listas para aparecer en buscadores'],
     },
-    {
-      id: 'tutoriales',
-      word: 'Tutoriales',
+    apps: {
+      headline: { light: 'Una app', bold: 'para el día a día.' },
+      body: 'Partimos de lo que la gente necesita hacer con el celular en la mano, y dejamos solo las pantallas que ayudan a hacerlo.',
+      includes: ['Aplicaciones móviles', 'Aplicaciones web, sin instalar nada', 'Avisos y cuentas de usuario'],
+    },
+    sistemas: {
+      headline: { light: 'Tu operación,', bold: 'en un solo lugar.' },
+      body: 'Sistemas internos pensados para tu forma de trabajar, no al revés: ventas, inventario, clientes o lo que necesites ordenar.',
+      includes: ['Paneles y reportes al día', 'Permisos para cada persona', 'Integraciones con lo que ya usas'],
+    },
+    tutoriales: {
       headline: { light: 'Aprende con nosotros,', bold: 'paso a paso.' },
       body: 'Explicamos en español las herramientas que usamos en proyectos reales, desde cero.',
       includes: ['Guías desde cero', 'Proyectos completos', 'Buenas prácticas'],
     },
-    {
-      id: 'tecnologia',
-      word: 'Tecnología',
+    codigo: {
       headline: { light: 'Decisiones técnicas,', bold: 'sin humo.' },
-      body: 'Te ayudamos a elegir herramientas, ordenar tu stack y automatizar lo repetitivo.',
-      includes: ['Elección de tecnologías', 'Revisión de código', 'Automatización de procesos'],
+      body: 'Te ayudamos a elegir herramientas y a ordenar tu código, para que cualquier persona del equipo pueda seguirlo.',
+      includes: ['Elección de tecnologías', 'Revisión de código', 'Pruebas automáticas'],
     },
-  ] satisfies readonly Pillar[],
+    despliegue: {
+      headline: { light: 'Publicar,', bold: 'sin sustos.' },
+      body: 'Cada cambio pasa sus pruebas y sale en línea por el mismo camino. Si algo falla, se vuelve a la versión anterior.',
+      includes: ['Publicación automática', 'Automatización de lo repetitivo', 'Mejoras después del lanzamiento'],
+    },
+  } satisfies Record<RoomId, Business>,
   tutorialsCta: 'Ver tutoriales',
   tutorialsPending: 'Los primeros tutoriales llegan pronto.',
 

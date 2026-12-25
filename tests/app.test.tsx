@@ -200,36 +200,35 @@ describe('home page', () => {
     expect(screen.getAllByRole('link', { name: site.bookCta })[0]).toHaveAttribute('href', '/agendar')
   })
 
-  it('walks through the three pillars of the tagline', () => {
+  it('tells what each business of the workshop is about', () => {
     renderAt('/')
-    for (const pillar of site.pillars) {
-      expect(screen.getByRole('heading', { level: 2, name: new RegExp(pillar.headline.bold) })).toBeInTheDocument()
+    for (const { id } of workshopRooms) {
+      expect(screen.getByRole('heading', { level: 2, name: new RegExp(site.businesses[id].headline.bold) })).toBeInTheDocument()
     }
   })
 
-  it('moves the drawing of each pillar, like the workshop, and lets visitors pause it', async () => {
+  it('moves the drawing of each business, like the workshop, and lets visitors pause it', async () => {
     renderAt('/')
-    const pillars = screen.getByRole('region', { name: 'Lo que hacemos' })
-    for (const pillar of site.pillars) {
-      await userEvent.click(within(pillars).getByRole('button', { name: `Pausar el dibujo de ${pillar.word}` }))
-      expect(within(pillars).getByRole('button', { name: `Mover el dibujo de ${pillar.word}` })).toBeInTheDocument()
+    const section = screen.getByRole('region', { name: 'Lo que hacemos' })
+    for (const { label } of workshopRooms) {
+      await userEvent.click(within(section).getByRole('button', { name: `Pausar el dibujo de ${label}` }))
+      expect(within(section).getByRole('button', { name: `Mover el dibujo de ${label}` })).toBeInTheDocument()
     }
   })
 
-  it('makes the drawing of each pillar answer a click, like its room in the workshop', async () => {
+  it('makes the drawing of each business answer a click, like its room in the workshop', async () => {
     renderAt('/')
-    const pillars = screen.getByRole('region', { name: 'Lo que hacemos' })
-    for (const id of ['codigo', 'tutoriales', 'despliegue']) {
-      const { reaction } = workshopRooms.find((room) => room.id === id)!
-      await userEvent.click(within(pillars).getByRole('button', { name: reaction.button }))
-      expect(within(pillars).getByText(reaction.reply)).toHaveAttribute('role', 'status')
+    const section = screen.getByRole('region', { name: 'Lo que hacemos' })
+    for (const { reaction } of workshopRooms) {
+      await userEvent.click(within(section).getByRole('button', { name: reaction.button }))
+      expect(within(section).getByText(reaction.reply)).toHaveAttribute('role', 'status')
     }
   })
 
   it('has Kody come along and tell each section below the workshop what it is about', async () => {
     renderAt('/')
     expect(document.querySelectorAll('[data-kody]')).toHaveLength(5)
-    for (const scene of ['pillars', 'projects', 'process', 'meetings', 'faq'] as const) {
+    for (const scene of ['businesses', 'projects', 'process', 'meetings', 'faq'] as const) {
       scrollInto(scene)
       expect(await screen.findByText(kodyActs[scene].line), scene).toBeInTheDocument()
     }

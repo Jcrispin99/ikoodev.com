@@ -1,7 +1,7 @@
 // Anything drawn that answers a click: a room's window, someone on the street.
 // While it answers, its wrapper carries `is-reacting` (the motion lives in
 // styles/workshop.css), and a bubble says what happened, for everyone.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Reaction } from '../../../content/workshop'
 
 const ANSWER_MS = 4200
@@ -14,7 +14,7 @@ export function useReaction(): [boolean, () => void] {
     const timer = setTimeout(() => setReacting(false), ANSWER_MS)
     return () => clearTimeout(timer)
   }, [reacting])
-  return [reacting, () => setReacting(true)]
+  return [reacting, useCallback(() => setReacting(true), [])]
 }
 
 /** The invisible button over the drawing, and the bubble that answers it. */

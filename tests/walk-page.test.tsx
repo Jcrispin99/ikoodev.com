@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../src/routes'
 import { meetingTypes } from '../src/content/booking'
 import { site } from '../src/content/site'
-import { walk } from '../src/content/walk'
+import { stopOf, walk } from '../src/content/walk'
 import { workshopRooms } from '../src/content/workshop'
 
 const { matchMedia } = window
@@ -58,13 +58,14 @@ afterEach(() => {
 const renderHome = () => render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/'] })} />)
 const theWalk = () => screen.queryByRole('region', { name: walk.label })
 const progress = () => screen.getByRole('navigation', { name: walk.progress.label })
+const businesses = workshopRooms.map((room) => site.businesses[room.id])
 const headingOf = ({ light, bold }: { light: string; bold: string }) => `${light} ${bold}`
 
 describe('home page: Kody walks down the street', () => {
-  it('tells each pillar, how we work and the meetings, in that order', () => {
+  it('tells each business, how we work and the meetings, in that order', () => {
     renderHome()
     const headings = within(theWalk()!).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(headings).toEqual([...site.pillars.map((p) => headingOf(p.headline)), headingOf(site.process.headline), headingOf(site.booking.headline)])
+    expect(headings).toEqual([...businesses.map((business) => headingOf(business.headline)), headingOf(site.process.headline), headingOf(site.booking.headline)])
   })
 
   it('counts the steps in order', () => {
@@ -87,7 +88,7 @@ describe('home page: Kody walks down the street', () => {
   it('says each thing once: the flat sections it stands in for are not on the page', () => {
     renderHome()
     expect(screen.queryByRole('region', { name: 'Lo que hacemos' })).toBeNull()
-    expect(screen.getAllByRole('heading', { name: new RegExp(site.pillars[0]!.headline.bold) })).toHaveLength(1)
+    expect(screen.getAllByRole('heading', { name: new RegExp(businesses[0]!.headline.bold) })).toHaveLength(1)
   })
 
   it('walks the hero\'s own street: one Kody, one sky, one row of rooms', () => {
@@ -118,17 +119,42 @@ describe('scrolling down the street', () => {
     expect(within(progress()).queryByRole('button', { current: 'step' })).toBeNull()
   })
 
-  it.each(site.pillars.map((pillar, i) => [pillar.word, pillar, i] as const))('tells %s at its rooms, which stay lit while the rest dim', async (_, pillar, i) => {
+  it.each(workshopRooms.map((room, i) => [room.label, room, i] as const))('tells %s in depth at its room, which stays lit while the rest dim', async (_, room, i) => {
     renderHome()
     await scrollTo(markOf(i))
-    expect(told()).toEqual([headingOf(pillar.headline)])
-    expect(lit()).toEqual(walk.pillarRooms[pillar.id])
+    const { headline, body, includes } = site.businesses[room.id]
+    expect(told()).toEqual([headingOf(headline)])
+    const text = within(document.querySelector<HTMLElement>('.telling.is-current')!)
+    for (const words of [room.label, body, ...includes]) expect(text.getByText(words)).toBeInTheDocument()
+    expect(lit()).toEqual([room.id])
+  })
+
+  it('has the room do its thing as Kody arrives, once and without a word', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      renderHome()
+      await scrollTo(markOf(2))
+      const room = document.querySelector('.room-sistemas')!
+      expect(room).toHaveClass('is-reacting')
+      expect(within(room as HTMLElement).getByRole('status')).toBeEmptyDOMElement()
+      act(() => vi.advanceTimersByTime(5000))
+      expect(room).not.toHaveClass('is-reacting')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('leaves the room still if the visitor paused the workshop', async () => {
+    renderHome()
+    await userEvent.click(screen.getByRole('button', { name: 'Pausar el taller' }))
+    await scrollTo(markOf(2))
+    expect(document.querySelector('.room-sistemas')).not.toHaveClass('is-reacting')
   })
 
   it('counts each step on Kody\'s screen, its board painted as Kody arrives', async () => {
     renderHome()
     for (const [i, step] of site.process.steps.entries()) {
-      await scrollTo(markOf(site.pillars.length + i))
+      await scrollTo(markOf(stopOf('step', i)))
       expect(told()[0]).toBe(headingOf(site.process.headline))
       const current = [...document.querySelectorAll('.step.is-current h3')].map((h) => h.textContent)
       expect(current).toEqual([step.title])
@@ -139,7 +165,7 @@ describe('scrolling down the street', () => {
 
   it('ends at the meeting signs', async () => {
     renderHome()
-    await scrollTo(markOf(7))
+    await scrollTo(markOf(stopOf('meetings')))
     expect(told()).toEqual([headingOf(site.booking.headline)])
     expect(document.querySelector('.world .kody-count')).toBeNull()
   })
@@ -156,7 +182,7 @@ describe('scrolling down the street', () => {
       aWhile()
       const before = packages()
       expect(before).toBeGreaterThan(0)
-      await scrollTo(markOf(1))
+      await scrollTo(markOf(3))
       aWhile()
       expect(packages()).toBe(before)
       expect(document.querySelectorAll('.room.is-reacting')).toHaveLength(0)
@@ -170,9 +196,9 @@ describe('scrolling down the street', () => {
 
   it('goes back up the same way', async () => {
     renderHome()
-    await scrollTo(markOf(7))
+    await scrollTo(markOf(stopOf('meetings')))
     await scrollTo(markOf(0))
-    expect(told()).toEqual([headingOf(site.pillars[0]!.headline)])
+    expect(told()).toEqual([headingOf(businesses[0]!.headline)])
     expect(document.querySelectorAll('.board.is-painted')).toHaveLength(0)
   })
 })
@@ -180,7 +206,7 @@ describe('scrolling down the street', () => {
 describe('knowing where you are on the street', () => {
   it('marks the stop on the road', async () => {
     renderHome()
-    await scrollTo(markOf(4))
+    await scrollTo(markOf(stopOf('step', 1)))
     expect(within(progress()).getByRole('button', { current: 'step' })).toHaveAccessibleName(site.process.steps[1]!.title)
   })
 
@@ -189,12 +215,12 @@ describe('knowing where you are on the street', () => {
     renderHome()
     await scrollTo(200)
     fireEvent.click(within(progress()).getByRole('button', { name: site.process.steps[2]!.title, hidden: true }))
-    expect(scrollToSpy).toHaveBeenLastCalledWith(expect.objectContaining({ top: markOf(5) }))
+    expect(scrollToSpy).toHaveBeenLastCalledWith(expect.objectContaining({ top: markOf(stopOf('step', 2)) }))
   })
 
   it('leads from the header to the first step', () => {
     renderHome()
-    expect(document.getElementById('proceso')).toBe(document.querySelectorAll('.walk-mark')[site.pillars.length])
+    expect(document.getElementById('proceso')).toBe(document.querySelectorAll('.walk-mark')[stopOf('step')])
   })
 
   it('goes to what the keyboard reaches when it is out of sight', async () => {
@@ -202,12 +228,12 @@ describe('knowing where you are on the street', () => {
     renderHome()
     await scrollTo(OPENING)
     act(() => screen.getByRole('button', { name: 'Lanzar el despliegue' }).focus())
-    expect(scrollToSpy).toHaveBeenLastCalledWith(expect.objectContaining({ top: markOf(2) }))
+    expect(scrollToSpy).toHaveBeenLastCalledWith(expect.objectContaining({ top: markOf(stopOf('business', 5)) }))
   })
 
   it('stays put when the keyboard reaches something in sight', async () => {
     renderHome()
-    await scrollTo(markOf(7))
+    await scrollTo(markOf(stopOf('meetings')))
     const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     act(() => screen.getByRole('link', { name: new RegExp(meetingTypes[0]!.title) }).focus())
     expect(scrollToSpy).not.toHaveBeenCalled()
